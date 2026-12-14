@@ -6,8 +6,8 @@ spring:
     name: service-audit-statistiques
   datasource:
     url: jdbc:postgresql://localhost:5436/db_audit
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
+    username: ${DB_USER:madrassa}
+    password: ${DB_PASSWORD:change_me}
   jpa:
     hibernate:
       ddl-auto: validate
