@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: service-besoins
+    name: service-dons-distribution
   datasource:
     url: jdbc:postgresql://localhost:5435/db_dons
     username: ${DB_USER}
@@ -20,3 +20,10 @@ management:
     web:
       exposure:
         include: health,info
+
+# URLs inter-services (guide global §9) ; surchargeables par variable d'environnement
+app:
+  besoins:
+    base-url: ${BESOINS_BASE_URL:http://localhost:8082}
+  audit:
+    base-url: ${AUDIT_BASE_URL:http://localhost:8084}

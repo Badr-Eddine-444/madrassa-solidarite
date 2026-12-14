@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: service-besoins
+    name: service-audit-statistiques
   datasource:
     url: jdbc:postgresql://localhost:5436/db_audit
     username: ${DB_USER}
