@@ -12,7 +12,12 @@ import java.util.UUID;
  * contrat JWT de Badr est figé (semaines 5–7 du guide personnel). L'identité
  * ne viendra jamais du corps de la requête (§9 du guide de Yassir).
  */
-public record UtilisateurCourant(UUID id, Set<String> roles) {
+public record UtilisateurCourant(UUID id, Set<String> roles, UUID structureId) {
+
+    /** Sprint 1 : compatibilité (structureId inconnu, ex. simple donateur). */
+    public UtilisateurCourant(UUID id, Set<String> roles) {
+        this(id, roles, null);
+    }
 
     public boolean aRole(String role) {
         return roles != null && roles.contains(role);

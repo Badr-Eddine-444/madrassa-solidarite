@@ -23,6 +23,16 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.CONFLICT, "CONFLIT_METIER", ex.getMessage());
     }
 
+    @ExceptionHandler(QuantiteDepasseeException.class)
+    ProblemDetail onQuantityOverflow(QuantiteDepasseeException ex) {
+        return problem(HttpStatus.CONFLICT, "QUANTITE_DEPASSE", ex.getMessage());
+    }
+
+    @ExceptionHandler(RegleMetierException.class)
+    ProblemDetail onUnprocessable(RegleMetierException ex) {
+        return problem(HttpStatus.UNPROCESSABLE_ENTITY, "REGLE_METIER", ex.getMessage());
+    }
+
     @ExceptionHandler(AccesRefuseException.class)
     ProblemDetail onForbidden(AccesRefuseException ex) {
         return problem(HttpStatus.FORBIDDEN, "ACCES_REFUSE", ex.getMessage());

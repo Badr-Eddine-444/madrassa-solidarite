@@ -10,10 +10,9 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 /**
- * Client interne vers service-besoins (Badr) : vérifie l'existence du besoin
- * ciblé via {@code GET /internal/v1/besoins/{id}} (guide global §9). Tant que
- * ce service n'expose pas encore cet endpoint, un don ciblé est refusé en 503 —
- * jamais accepté silencieusement.
+ * Client interne vers service-besoins (Badr) : {@code GET /internal/v1/besoins/{id}}
+ * (guide global §9). Un besoin introuvable donne 404, un service injoignable
+ * donne 503 — jamais de réponse inventée localement.
  */
 @Component
 public class BesoinsClient {
@@ -24,14 +23,23 @@ public class BesoinsClient {
         this.restClient = RestClient.create(baseUrl);
     }
 
-    public void verifierBesoinExistant(UUID besoinId) {
+    public BesoinInterne getBesoin(UUID besoinId) {
         try {
-            restClient.get().uri("/internal/v1/besoins/{id}", besoinId).retrieve().toBodilessEntity();
+            return restClient
+                    .get()
+                    .uri("/internal/v1/besoins/{id}", besoinId)
+                    .retrieve()
+                    .body(BesoinInterne.class);
         } catch (HttpClientErrorException.NotFound e) {
-            throw new RessourceIntrouvableException("Besoin ciblé introuvable : " + besoinId);
+            throw new RessourceIntrouvableException("Besoin introuvable : " + besoinId);
         } catch (ResourceAccessException e) {
             throw new ServiceIndisponibleException(
-                    "service-besoins indisponible : vérification du besoin ciblé impossible");
+                    "service-besoins indisponible : lecture du besoin impossible");
         }
+    }
+
+    /** Vérification d'existence (création de don ciblé, Sprint 1). */
+    public void verifierBesoinExistant(UUID besoinId) {
+        getBesoin(besoinId);
     }
 }

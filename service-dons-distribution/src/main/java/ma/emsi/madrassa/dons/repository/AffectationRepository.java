@@ -1,0 +1,51 @@
+package ma.emsi.madrassa.dons.repository;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+import ma.emsi.madrassa.dons.entity.Affectation;
+import ma.emsi.madrassa.dons.entity.DecisionAffectation;
+import ma.emsi.madrassa.dons.entity.StatutAffectation;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface AffectationRepository extends JpaRepository<Affectation, UUID> {
+
+    /** Affectations actives d'un don (ni refusées ni annulées). */
+    List<Affectation> findByDonIdAndStatutNotIn(UUID donId, Collection<StatutAffectation> statuts);
+
+    /** Somme des quantités acceptées pour un besoin (couvertures actives). */
+    @Query("""
+            select coalesce(sum(a.quantiteAcceptee), 0) from Affectation a
+            where a.besoinId = :besoinId
+              and a.decision in :decisions
+            """)
+    long sumQuantiteAccepteeByBesoin(
+            @Param("besoinId") UUID besoinId, @Param("decisions") Collection<DecisionAffectation> decisions);
+
+    /** Somme des quantités réservées (proposées non refusées/annulées) pour un besoin. */
+    @Query("""
+            select coalesce(sum(a.quantiteAffectee), 0) from Affectation a
+            where a.besoinId = :besoinId
+              and a.decision <> :refusee
+              and a.statut <> :annulee
+            """)
+    long sumQuantiteReserveeByBesoin(
+            @Param("besoinId") UUID besoinId,
+            @Param("refusee") DecisionAffectation refusee,
+            @Param("annulee") StatutAffectation annulee);
+
+    /** Affectations en attente de décision pour la structure du représentant. */
+    Page<Affectation> findByStructureIdAndDecision(
+            UUID structureId, DecisionAffectation decision, Pageable pageable);
+
+    /** Idem, en excluant les affectations annulées par cascade (annulation du don). */
+    Page<Affectation> findByStructureIdAndDecisionAndStatut(
+            UUID structureId, DecisionAffectation decision, StatutAffectation statut, Pageable pageable);
+
+    /** Affectations d'un don dans un statut donné (cascade d'annulation, §7.2). */
+    List<Affectation> findByDonIdAndStatut(UUID donId, StatutAffectation statut);
+}

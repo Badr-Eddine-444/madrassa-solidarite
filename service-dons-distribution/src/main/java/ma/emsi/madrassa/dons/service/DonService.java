@@ -33,16 +33,19 @@ public class DonService {
     private final CategorieMaterielRepository categorieRepository;
     private final BesoinsClient besoinsClient;
     private final AuditEvenementPublisher auditPublisher;
+    private final AffectationService affectationService;
 
     public DonService(
             DonRepository donRepository,
             CategorieMaterielRepository categorieRepository,
             BesoinsClient besoinsClient,
-            AuditEvenementPublisher auditPublisher) {
+            AuditEvenementPublisher auditPublisher,
+            AffectationService affectationService) {
         this.donRepository = donRepository;
         this.categorieRepository = categorieRepository;
         this.besoinsClient = besoinsClient;
         this.auditPublisher = auditPublisher;
+        this.affectationService = affectationService;
     }
 
     /** Proposition de don, ciblée (besoinCibleId) ou non (RM-03). Rôle DONATEUR requis. */
@@ -134,6 +137,10 @@ public class DonService {
         don.setMotifAnnulation(request.motif());
         don.setDateAnnulation(Instant.now());
         Don enregistre = donRepository.save(don);
+
+        // §7.2 : libérer les quantités non distribuées (affectations actives
+        // annulées) ; les quantités déjà reçues restent tracées.
+        affectationService.annulerAffectationsActivesDuDon(enregistre.getId(), utilisateur.id());
 
         auditPublisher.publier(
                 utilisateur.id(),

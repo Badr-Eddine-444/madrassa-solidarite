@@ -42,6 +42,7 @@ class DonServiceTest {
     private CategorieMaterielRepository categorieRepository;
     private BesoinsClient besoinsClient;
     private AuditEvenementPublisher auditPublisher;
+    private AffectationService affectationService;
     private DonService service;
 
     private final UUID donateurId = UUID.randomUUID();
@@ -54,7 +55,9 @@ class DonServiceTest {
         categorieRepository = mock(CategorieMaterielRepository.class);
         besoinsClient = mock(BesoinsClient.class);
         auditPublisher = mock(AuditEvenementPublisher.class);
-        service = new DonService(donRepository, categorieRepository, besoinsClient, auditPublisher);
+        affectationService = mock(AffectationService.class);
+        service = new DonService(
+                donRepository, categorieRepository, besoinsClient, auditPublisher, affectationService);
         when(categorieRepository.findByCodeAndActifTrue("CAHIERS"))
                 .thenReturn(Optional.of(new CategorieMateriel("CAHIERS", "Cahiers", "piece", true)));
         when(donRepository.save(any(Don.class))).thenAnswer(inv -> inv.getArgument(0));

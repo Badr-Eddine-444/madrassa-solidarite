@@ -6,8 +6,8 @@ spring:
     name: service-dons-distribution
   datasource:
     url: jdbc:postgresql://localhost:5435/db_dons
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
+    username: ${DB_USER:madrassa}
+    password: ${DB_PASSWORD:change_me}
   jpa:
     hibernate:
       ddl-auto: validate

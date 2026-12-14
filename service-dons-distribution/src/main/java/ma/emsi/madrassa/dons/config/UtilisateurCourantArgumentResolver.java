@@ -22,6 +22,8 @@ public class UtilisateurCourantArgumentResolver implements HandlerMethodArgument
 
     public static final String HEADER_ID = "X-Utilisateur-Id";
     public static final String HEADER_ROLES = "X-Utilisateur-Roles";
+    /** Claim structureId du JWT commun (guide global §5), lu depuis la Gateway. */
+    public static final String HEADER_STRUCTURE = "X-Structure-Id";
 
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
@@ -47,7 +49,12 @@ public class UtilisateurCourantArgumentResolver implements HandlerMethodArgument
                                     .map(s -> s.trim().toUpperCase())
                                     .filter(s -> !s.isEmpty())
                                     .collect(Collectors.toSet());
-            return new UtilisateurCourant(id, roles);
+            String structureHeader = request.getHeader(HEADER_STRUCTURE);
+            UUID structureId = null;
+            if (structureHeader != null && !structureHeader.isBlank()) {
+                structureId = UUID.fromString(structureHeader);
+            }
+            return new UtilisateurCourant(id, roles, structureId);
         } catch (IllegalArgumentException | NullPointerException e) {
             throw new AuthentificationRequiseException(
                     "Identité absente : en-tête " + HEADER_ID + " requis");
