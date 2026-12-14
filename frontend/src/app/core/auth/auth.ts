@@ -1,6 +1,1 @@
-import { Injectable } from '@angular/core';
-
-@Injectable({
-  providedIn: 'root',
-})
-export class Auth {}
+export { AuthService as Auth } from './auth.service';

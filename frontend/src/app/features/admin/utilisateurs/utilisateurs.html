@@ -1,0 +1,115 @@
+<section aria-labelledby="admin-users-title">
+  <div class="page-header">
+    <div>
+      <h1 id="admin-users-title">Administration des utilisateurs</h1>
+      <p>Gérez les rôles et le statut des comptes de la plateforme.</p>
+    </div>
+    <div class="actions-row">
+      <a routerLink="/admin/structures" class="btn btn-secondary">Gérer les structures</a>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="card">Chargement des utilisateurs...</div>
+  } @else if (utilisateurs().length === 0) {
+    <div class="card empty-state">Aucun utilisateur enregistré.</div>
+  } @else {
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Utilisateur</th>
+            <th scope="col">Statut</th>
+            <th scope="col">Structure</th>
+            <th scope="col">Rôles</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of utilisateurs(); track u.id) {
+            <tr>
+              <td>
+                <strong>{{ u.nom }}</strong>
+                <div class="user-email">{{ u.email }}</div>
+                @if (u.dateCreation) {
+                  <div class="field-hint">Créé le {{ u.dateCreation | date: 'dd/MM/yyyy' }}</div>
+                }
+              </td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge-success]="u.statut === 'ACTIF'"
+                  [class.badge-danger]="u.statut === 'SUSPENDU'"
+                >
+                  {{ u.statut }}
+                </span>
+              </td>
+              <td>{{ u.structureId ? u.structureId : '—' }}</td>
+              <td>
+                <fieldset class="roles-fieldset">
+                  <legend class="sr-only">Rôles de {{ u.nom }}</legend>
+                  @for (role of allRoles; track role) {
+                    <label class="role-checkbox">
+                      <input
+                        type="checkbox"
+                        [checked]="isRoleChecked(u.id, role)"
+                        (change)="toggleRole(u.id, role)"
+                      />
+                      <span>{{ role }}</span>
+                    </label>
+                  }
+                </fieldset>
+              </td>
+              <td>
+                <div class="actions-row">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="busyId() === u.id"
+                    (click)="enregistrerRoles(u)"
+                  >
+                    Enregistrer rôles
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [class.btn-danger]="u.statut === 'ACTIF'"
+                    [class.btn-secondary]="u.statut === 'SUSPENDU'"
+                    [disabled]="busyId() === u.id"
+                    (click)="ouvrirChangementStatut(u)"
+                  >
+                    {{ u.statut === 'ACTIF' ? 'Suspendre' : 'Réactiver' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <app-confirm-dialog
+    [open]="pendingStatusChange() !== null"
+    [title]="
+      pendingStatusChange()?.targetStatut === 'SUSPENDU'
+        ? 'Suspendre le compte'
+        : 'Réactiver le compte'
+    "
+    [message]="
+      pendingStatusChange()?.targetStatut === 'SUSPENDU'
+        ? 'Confirmez-vous la suspension du compte de « ' + (pendingStatusChange()?.user?.nom ?? '') + ' » ?'
+        : 'Confirmez-vous la réactivation du compte de « ' + (pendingStatusChange()?.user?.nom ?? '') + ' » ?'
+    "
+    [confirmLabel]="
+      pendingStatusChange()?.targetStatut === 'SUSPENDU' ? 'Suspendre' : 'Réactiver'
+    "
+    [danger]="pendingStatusChange()?.targetStatut === 'SUSPENDU'"
+    (confirmed)="confirmerChangementStatut()"
+    (cancelled)="fermerDialogue()"
+  />
+</section>
