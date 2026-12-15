@@ -203,8 +203,7 @@ class ReceptionServiceTest {
     }
 
     @Test
-    void reception_concurrente_surMemeAffectation_uneSeuleReussit() throws Exception {
-        Affectation a = affectationAcceptee(10);
+    void reception_concurrente_surMemeAffectation_uneSeuleReussit() throws Exception {        Affectation a = affectationAcceptee(10);
         brancher(a, don(20));
 
         ExecutorService pool = Executors.newFixedThreadPool(2);
@@ -239,6 +238,28 @@ class ReceptionServiceTest {
         // de 6 passe (6 ≤ 10), l'autre échoue (6+6 > 10 — RM-08).
         assertThat(succes.get()).isEqualTo(1);
         assertThat(conflits.get()).isEqualTo(1);
+    }
+
+    @Test
+    void historique_accesControles() {
+        // Revue sécurité Sprint 6 : coordinateur autorisé, donateur propriétaire
+        // autorisé, donateur sans lien refusé.
+        Affectation a = affectationAcceptee(15);
+        Don d = don(20);
+        brancher(a, d);
+        when(confirmationRepository.findByAffectationIdOrderByDateReceptionAsc(a.getId()))
+                .thenReturn(List.of());
+
+        var coordinateur = new UtilisateurCourant(UUID.randomUUID(), Set.of("COORDINATEUR"));
+        assertThat(service.historique(a.getId(), coordinateur, 0, 20).totalElements()).isZero();
+
+        var proprietaire =
+                new UtilisateurCourant(d.getDonateurId(), Set.of("DONATEUR"));
+        assertThat(service.historique(a.getId(), proprietaire, 0, 20).totalElements()).isZero();
+
+        var etranger = new UtilisateurCourant(UUID.randomUUID(), Set.of("DONATEUR"));
+        assertThatThrownBy(() -> service.historique(a.getId(), etranger, 0, 20))
+                .isInstanceOf(AccesRefuseException.class);
     }
 
     // ---- Helpers ----

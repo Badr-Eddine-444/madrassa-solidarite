@@ -7,6 +7,7 @@ import {
   DecisionRequest,
 } from '../affectations.service';
 import { messageErreurApi } from '../../dons/don-list/don-list';
+import { PerimetreNav } from '../../navigation/perimetre-nav';
 
 /**
  * Écran représentant de structure (Sprint 4) : affectations en attente de
@@ -15,7 +16,7 @@ import { messageErreurApi } from '../../dons/don-list/don-list';
  */
 @Component({
   selector: 'app-affectation-decisions',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PerimetreNav],
   templateUrl: './affectation-decisions.html',
   styleUrl: './affectation-decisions.scss',
 })

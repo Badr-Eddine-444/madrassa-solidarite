@@ -1,6 +1,7 @@
 package ma.emsi.madrassa.audit.controller;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.UUID;
 import ma.emsi.madrassa.audit.dto.EvenementAuditResponse;
 import ma.emsi.madrassa.audit.dto.PageResponse;
@@ -40,10 +41,24 @@ public class AuditQueryController {
                     Instant fin,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int taille) {
-        if (roles == null || !roles.toUpperCase().contains("ADMIN")) {
+        if (!aRoleAdmin(roles)) {
             throw new AccesRefuseAuditException("Lecture du journal d'audit réservée à l'ADMIN");
         }
         return auditService.consulter(action, cibleType, cibleId, acteurId, debut, fin, page, taille);
+    }
+
+    /**
+     * ADMIN doit être un rôle exact (token séparé par virgule), pas une
+     * sous-chaîne : « NOTADMIN » ou « ADMINISTRATEUR » ne suffisent pas
+     * (revue sécurité Sprint 6, moindre privilège).
+     */
+    static boolean aRoleAdmin(String rolesHeader) {
+        if (rolesHeader == null) {
+            return false;
+        }
+        return Arrays.stream(rolesHeader.split(","))
+                .map(String::trim)
+                .anyMatch("ADMIN"::equalsIgnoreCase);
     }
 
     public static class AccesRefuseAuditException extends RuntimeException {

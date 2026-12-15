@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DonCreationRequest, DonResponse, DonsService } from '../dons.service';
+import { PerimetreNav } from '../../navigation/perimetre-nav';
 
 /**
  * Écran donateur (Sprint 4) : proposer un don (RM-03), suivre ses dons avec
@@ -10,7 +11,7 @@ import { DonCreationRequest, DonResponse, DonsService } from '../dons.service';
  */
 @Component({
   selector: 'app-don-list',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PerimetreNav],
   templateUrl: './don-list.html',
   styleUrl: './don-list.scss',
 })
@@ -108,10 +109,22 @@ export class DonList implements OnInit {
   }
 }
 
-/** Extrait le message du ProblemDetail Spring (champ `detail`), sinon HTTP status. */
+/**
+ * Extrait le message du ProblemDetail Spring (champ `detail`), sinon HTTP status.
+ *
+ * Cas particulier (diagnostic 2026-12-15) : une réponse 2xx non-JSON (ex. le
+ * fallback SPA du dev-server sert du HTML quand `/api` n'est pas proxifié vers
+ * la Gateway) arrive en `HttpErrorResponse` avec `status` 2xx et `error` = la
+ * chaîne HTML. On le signale explicitement plutôt que « Erreur HTTP 200 ».
+ */
 export function messageErreurApi(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
-    const body = err.error as { detail?: string; message?: string } | null;
+    const body = err.error as { detail?: string; message?: string } | string | null;
+    if (typeof body === 'string') {
+      const apercu = body.trim().slice(0, 60);
+      return `Réponse non JSON (HTTP ${err.status}) — réponse reçue : « ${apercu} » ` +
+        `(vérifiez le proxy /api vers la Gateway :8080 et ses routes)`;
+    }
     return body?.detail ?? body?.message ?? `Erreur HTTP ${err.status}`;
   }
   return 'Erreur inattendue';

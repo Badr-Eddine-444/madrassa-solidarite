@@ -99,8 +99,9 @@ public class OperationReceptionController {
     @GetMapping("/affectations/{id}/receptions")
     public PageResponse<ReceptionResponse> historiqueReceptions(
             @PathVariable UUID id,
+            @UtilisateurConnecte UtilisateurCourant utilisateur,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int taille) {
-        return receptionService.historique(id, page, taille);
+        return receptionService.historique(id, utilisateur, page, taille);
     }
 }

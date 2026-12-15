@@ -152,12 +152,10 @@ public class ReceptionService {
 
     @Transactional(readOnly = true)
     public PageResponse<ReceptionResponse> historique(
-            UUID affectationId, int page, int taille) {
+            UUID affectationId, UtilisateurCourant utilisateur, int page, int taille) {
+        AffectionAcces acces = exigerAccesHistorique(affectationId, utilisateur);
         // Historique paginé par date de réception ; cumul/solde par ligne recalculés.
-        Affectation affectation = affectationRepository
-                .findById(affectationId)
-                .orElseThrow(() -> new RessourceIntrouvableException(
-                        "Affectation introuvable : " + affectationId));
+        Affectation affectation = acces.affectation();
         int plafond = affectation.getQuantiteAcceptee() == null ? 0 : affectation.getQuantiteAcceptee();
         List<ConfirmationReception> toutes =
                 confirmationRepository.findByAffectationIdOrderByDateReceptionAsc(affectationId);
@@ -176,6 +174,36 @@ public class ReceptionService {
                 contenu, pageable, toutes.size());
         return PageResponse.of(springPage);
     }
+
+    /**
+     * Autorisation de lecture de l'historique : coordinateur, représentant de
+     * la structure destinataire, ou donateur propriétaire du don (voir son
+     * don suivi). Tout autre utilisateur reçoit un 403 (revue Sprint 6).
+     */
+    private AffectionAcces exigerAccesHistorique(UUID affectationId, UtilisateurCourant utilisateur) {
+        Affectation affectation = affectationRepository
+                .findById(affectationId)
+                .orElseThrow(() -> new RessourceIntrouvableException(
+                        "Affectation introuvable : " + affectationId));
+        if (utilisateur.aRole("COORDINATEUR")) {
+            return new AffectionAcces(affectation);
+        }
+        if (utilisateur.aRole("REPRESENTANT")
+                && utilisateur.structureId() != null
+                && affectation.getStructureId().equals(utilisateur.structureId())) {
+            return new AffectionAcces(affectation);
+        }
+        if (utilisateur.aRole("DONATEUR")) {
+            Don don = donRepository.findById(affectation.getDonId()).orElse(null);
+            if (don != null && don.getDonateurId().equals(utilisateur.id())) {
+                return new AffectionAcces(affectation);
+            }
+        }
+        throw new AccesRefuseException(
+                "Accès à l'historique des réceptions refusé pour cette affectation");
+    }
+
+    private record AffectionAcces(Affectation affectation) {}
 
     /** Recalcule quantiteRecue et le statut global du don (§10.2) depuis les confirmations. */
     void recalculerDon(Don don) {

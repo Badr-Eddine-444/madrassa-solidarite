@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuditService, IndicateurResponse } from '../audit.service';
 import { messageErreurApi } from '../../dons/don-list/don-list';
+import { PerimetreNav } from '../../navigation/perimetre-nav';
 
 /**
  * Vue publique des indicateurs (F9, référentiel §7.3) : statistiques
@@ -9,7 +10,7 @@ import { messageErreurApi } from '../../dons/don-list/don-list';
  */
 @Component({
   selector: 'app-indicateurs-publics',
-  imports: [CommonModule],
+  imports: [CommonModule, PerimetreNav],
   templateUrl: './indicateurs-publics.html',
   styleUrl: './indicateurs-publics.scss',
 })

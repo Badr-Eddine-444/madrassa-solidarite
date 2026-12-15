@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuditService, EvenementAuditResponse } from '../audit.service';
 import { messageErreurApi } from '../../dons/don-list/don-list';
+import { PerimetreNav } from '../../navigation/perimetre-nav';
 
 /**
  * Journal d'audit admin (Sprint 5, RM-12) : lecture réservée ADMIN côté
@@ -10,7 +11,7 @@ import { messageErreurApi } from '../../dons/don-list/don-list';
  */
 @Component({
   selector: 'app-audit-journal',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PerimetreNav],
   templateUrl: './audit-journal.html',
   styleUrl: './audit-journal.scss',
 })

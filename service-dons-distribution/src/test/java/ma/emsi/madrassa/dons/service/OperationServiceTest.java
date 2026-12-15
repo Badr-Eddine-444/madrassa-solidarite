@@ -32,6 +32,8 @@ import ma.emsi.madrassa.dons.repository.AffectationRepository;
 import ma.emsi.madrassa.dons.repository.OperationDistributionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageImpl;
 
 /** Tests unitaires des opérations de distribution (RM-07, RM-09). */
 class OperationServiceTest {
@@ -160,6 +162,24 @@ class OperationServiceTest {
         assertThatThrownBy(() -> service.getParId(inconnu, coordinateur))
                 .isInstanceOf(RessourceIntrouvableException.class);
         verify(affectationRepository, never()).save(any());
+    }
+
+    @Test
+    void lectureOperations_parDonateur_refuse403() {
+        // Revue sécurité Sprint 6 : les lectures d'opérations ne sont pas publiques.
+        var donateur = new UtilisateurCourant(UUID.randomUUID(), Set.of("DONATEUR"));
+        assertThatThrownBy(() -> service.lister(null, donateur, 0, 20))
+                .isInstanceOf(AccesRefuseException.class);
+        assertThatThrownBy(() -> service.getParId(UUID.randomUUID(), donateur))
+                .isInstanceOf(AccesRefuseException.class);
+    }
+
+    @Test
+    void lectureOperations_parRepresentantAutorise() {
+        var representant = new UtilisateurCourant(UUID.randomUUID(), Set.of("REPRESENTANT"));
+        when(operationRepository.findAll(org.mockito.ArgumentMatchers.any(Pageable.class)))
+                .thenReturn(new org.springframework.data.domain.PageImpl<>(List.of()));
+        assertThat(service.lister(null, representant, 0, 20).totalElements()).isZero();
     }
 
     // ---- Helpers ----

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AffectationResponse, AffectationsService } from '../affectations.service';
 import { ReceptionsService, ReceptionResponse } from '../receptions.service';
 import { messageErreurApi } from '../../dons/don-list/don-list';
+import { PerimetreNav } from '../../navigation/perimetre-nav';
 
 interface SaisieReception {
   quantite: number;
@@ -19,7 +20,7 @@ interface SaisieReception {
  */
 @Component({
   selector: 'app-affectation-receptions',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PerimetreNav],
   templateUrl: './affectation-receptions.html',
   styleUrl: './affectation-receptions.scss',
 })

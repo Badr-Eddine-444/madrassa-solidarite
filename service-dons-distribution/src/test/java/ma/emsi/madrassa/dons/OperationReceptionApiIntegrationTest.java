@@ -302,10 +302,19 @@ class OperationReceptionApiIntegrationTest {
                 .andExpect(jsonPath("$.conforme").value(false));
 
         // Historique append-only : 1 ligne, statut contesté visible via l'opération/historique
-        mockMvc.perform(get("/api/v1/affectations/" + affectationId + "/receptions"))
+        mockMvc.perform(
+                        enTete(get("/api/v1/affectations/" + affectationId + "/receptions"),
+                                representantId, "REPRESENTANT", STRUCTURE_ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.contenu[0].commentaireEcart").value("8 cahiers abîmés sur 15"));
+
+        // Revue sécurité Sprint 6 : un donateur sans lien reçoit 403 (pas de fuite
+        // de l'historique des réceptions d'autrui).
+        mockMvc.perform(
+                        enTete(get("/api/v1/affectations/" + affectationId + "/receptions"),
+                                UUID.randomUUID(), "DONATEUR", null))
+                .andExpect(status().isForbidden());
     }
 
     @Test

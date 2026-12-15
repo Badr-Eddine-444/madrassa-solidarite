@@ -5,6 +5,7 @@ import { AffectationResponse, AffectationsService } from '../affectations.servic
 import { CoordinateurService, OperationResponse } from '../coordinateur.service';
 import { DonResponse } from '../../dons/dons.service';
 import { messageErreurApi } from '../../dons/don-list/don-list';
+import { PerimetreNav } from '../../navigation/perimetre-nav';
 
 /**
  * Écran coordinateur (Sprint 5) : offres non ciblées disponibles (RM-03),
@@ -13,7 +14,7 @@ import { messageErreurApi } from '../../dons/don-list/don-list';
  */
 @Component({
   selector: 'app-coordinateur-console',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PerimetreNav],
   templateUrl: './coordinateur-console.html',
   styleUrl: './coordinateur-console.scss',
 })

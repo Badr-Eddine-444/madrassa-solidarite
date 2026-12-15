@@ -17,6 +17,7 @@ import ma.emsi.madrassa.dons.entity.DecisionAffectation;
 import ma.emsi.madrassa.dons.entity.OperationDistribution;
 import ma.emsi.madrassa.dons.entity.StatutAffectation;
 import ma.emsi.madrassa.dons.entity.StatutOperation;
+import ma.emsi.madrassa.dons.exception.AccesRefuseException;
 import ma.emsi.madrassa.dons.exception.ConflitMetierException;
 import ma.emsi.madrassa.dons.exception.RegleMetierException;
 import ma.emsi.madrassa.dons.exception.RessourceIntrouvableException;
@@ -159,12 +160,14 @@ public class OperationService {
 
     @Transactional(readOnly = true)
     public OperationResponse getParId(UUID operationId, UtilisateurCourant utilisateur) {
+        exigerAccesLecture(utilisateur);
         return detail(operationIntrouvableOu(operationId));
     }
 
     @Transactional(readOnly = true)
     public PageResponse<OperationResponse> lister(
             StatutOperation statut, UtilisateurCourant utilisateur, int page, int taille) {
+        exigerAccesLecture(utilisateur);
         var pageable = PageRequest.of(page, taille, Sort.by(Sort.Direction.DESC, "dateCreation"));
         var operations = statut == null
                 ? operationRepository.findAll(pageable)
@@ -178,6 +181,17 @@ public class OperationService {
                 .map(AffectationResponse::of)
                 .toList();
         return OperationResponse.of(operation, affectations);
+    }
+
+    /**
+     * Lecture des opérations : coordinateur (pilotage RM-07) et représentant
+     * (suivi de ses réceptions). Un donateur n'a pas accès au détail des
+     * opérations — moindre privilège, revue sécurité Sprint 6.
+     */
+    private void exigerAccesLecture(UtilisateurCourant utilisateur) {
+        if (!utilisateur.aRole("COORDINATEUR") && !utilisateur.aRole("REPRESENTANT")) {
+            throw new AccesRefuseException("Accès à la liste/détail des opérations refusé");
+        }
     }
 
     private OperationDistribution operationIntrouvableOu(UUID operationId) {
