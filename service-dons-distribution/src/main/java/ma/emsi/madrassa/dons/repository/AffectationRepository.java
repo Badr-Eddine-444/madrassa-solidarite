@@ -1,7 +1,9 @@
 package ma.emsi.madrassa.dons.repository;
 
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import ma.emsi.madrassa.dons.entity.Affectation;
 import ma.emsi.madrassa.dons.entity.DecisionAffectation;
@@ -9,6 +11,7 @@ import ma.emsi.madrassa.dons.entity.StatutAffectation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -48,4 +51,12 @@ public interface AffectationRepository extends JpaRepository<Affectation, UUID> 
 
     /** Affectations d'un don dans un statut donné (cascade d'annulation, §7.2). */
     List<Affectation> findByDonIdAndStatut(UUID donId, StatutAffectation statut);
+
+    /** Verrou pessimiste sur la ligne d'affectation : sérialise les réceptions concurrentes (RM-08). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Affectation a where a.id = :id")
+    Optional<Affectation> findByIdForUpdate(@Param("id") UUID id);
+
+    /** Affectations regroupées dans une opération (RM-07). */
+    List<Affectation> findByOperationId(UUID operationId);
 }

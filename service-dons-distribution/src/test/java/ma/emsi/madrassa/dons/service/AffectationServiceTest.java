@@ -63,8 +63,15 @@ class AffectationServiceTest {
         donRepository = mock(DonRepository.class);
         besoinsClient = mock(BesoinsClient.class);
         auditPublisher = mock(AuditEvenementPublisher.class);
+        var confirmationRepository =
+                mock(ma.emsi.madrassa.dons.repository.ConfirmationReceptionRepository.class);
+        var receptionService = new ReceptionService(
+                affectationRepository, confirmationRepository, donRepository, auditPublisher);
+        when(confirmationRepository.sumQuantiteRecueByAffectation(any())).thenReturn(0L);
+        when(confirmationRepository.sumQuantiteRecueByBesoin(any())).thenReturn(0L);
         service = new AffectationService(
-                affectationRepository, donRepository, besoinsClient, auditPublisher);
+                affectationRepository, donRepository, confirmationRepository,
+                besoinsClient, auditPublisher, receptionService);
 
         affectationsEnBase.clear();
         when(affectationRepository.save(any(Affectation.class)))

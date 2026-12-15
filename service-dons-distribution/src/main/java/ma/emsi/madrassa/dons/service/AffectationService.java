@@ -48,18 +48,24 @@ public class AffectationService {
 
     private final AffectationRepository affectationRepository;
     private final DonRepository donRepository;
+    private final ma.emsi.madrassa.dons.repository.ConfirmationReceptionRepository confirmationRepository;
     private final BesoinsClient besoinsClient;
     private final AuditEvenementPublisher auditPublisher;
+    private final ReceptionService receptionService;
 
     public AffectationService(
             AffectationRepository affectationRepository,
             DonRepository donRepository,
+            ma.emsi.madrassa.dons.repository.ConfirmationReceptionRepository confirmationRepository,
             BesoinsClient besoinsClient,
-            AuditEvenementPublisher auditPublisher) {
+            AuditEvenementPublisher auditPublisher,
+            ReceptionService receptionService) {
         this.affectationRepository = affectationRepository;
         this.donRepository = donRepository;
+        this.confirmationRepository = confirmationRepository;
         this.besoinsClient = besoinsClient;
         this.auditPublisher = auditPublisher;
+        this.receptionService = receptionService;
     }
 
     /**
@@ -268,7 +274,7 @@ public class AffectationService {
 
     /**
      * Endpoint interne pour Badr (guide global §9, option a) :
-     * quantités acceptées (et reçues au Sprint 3) par besoin.
+     * quantités acceptées et reçues par besoin (RM-08 depuis le Sprint 3).
      */
     @Transactional(readOnly = true)
     public List<CouvertureResponse> couvertures(List<UUID> besoinIds) {
@@ -277,7 +283,8 @@ public class AffectationService {
                     long acceptee = affectationRepository.sumQuantiteAccepteeByBesoin(
                             besoinId,
                             List.of(DecisionAffectation.ACCEPTEE, DecisionAffectation.PARTIELLEMENT_ACCEPTEE));
-                    return new CouvertureResponse(besoinId, acceptee, 0L);
+                    long recue = confirmationRepository.sumQuantiteRecueByBesoin(besoinId);
+                    return new CouvertureResponse(besoinId, acceptee, recue);
                 })
                 .toList();
     }
@@ -304,29 +311,13 @@ public class AffectationService {
         }
     }
 
-    /** Recalcule quantiteAffectee/Acceptee et le statut global du don (RM-06, §10.2). */
+    /**
+     * Recalcule quantiteAffectee/Acceptee/Recue et le statut global du don
+     * (RM-06, §10.2). Source unique depuis le Sprint 3 : {@link ReceptionService},
+     * qui connaît aussi les confirmations.
+     */
     public void recalculerCompteurs(Don don) {
-        List<Affectation> actives = affectationRepository.findByDonIdAndStatutNotIn(don.getId(), STATUTS_INACTIFS);
-        int affectee = actives.stream().mapToInt(Affectation::getQuantiteAffectee).sum();
-        int acceptee = actives.stream()
-                .mapToInt(a -> a.getQuantiteAcceptee() == null ? 0 : a.getQuantiteAcceptee())
-                .sum();
-        don.setQuantiteAffectee(affectee);
-        don.setQuantiteAcceptee(acceptee);
-        if (don.getStatut() != StatutDon.ANNULE) {
-            don.setStatut(statutGlobal(don, affectee));
-        }
-        donRepository.save(don);
-    }
-
-    static StatutDon statutGlobal(Don don, int quantiteAffecteeTotale) {
-        if (quantiteAffecteeTotale <= 0) {
-            return StatutDon.PROPOSE;
-        }
-        if (quantiteAffecteeTotale < don.getQuantiteProposee()) {
-            return StatutDon.PARTIELLEMENT_AFFECTE;
-        }
-        return StatutDon.AFFECTE;
+        receptionService.recalculerDon(don);
     }
 
     private int soldeDisponible(Don don) {
