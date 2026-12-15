@@ -1,0 +1,52 @@
+@if (open()) {
+  <div class="dialog-backdrop" (click)="cancel()">
+    <div
+      class="dialog-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-dialog-title"
+      aria-describedby="confirm-dialog-message"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="confirm-dialog-title" class="dialog-title">{{ title() }}</h2>
+      <p id="confirm-dialog-message" class="dialog-message">{{ message() }}</p>
+
+      @if (showReason()) {
+        <div class="form-field dialog-field">
+          <label for="confirm-dialog-reason">
+            {{ reasonLabel() }}
+            @if (requireReason()) {
+              <span aria-hidden="true">*</span>
+            }
+          </label>
+          <textarea
+            id="confirm-dialog-reason"
+            rows="3"
+            [ngModel]="reason()"
+            (ngModelChange)="reason.set($event); reasonError.set('')"
+            [placeholder]="reasonPlaceholder()"
+            [attr.aria-invalid]="!!reasonError()"
+          ></textarea>
+          @if (reasonError()) {
+            <span class="field-error" role="alert">{{ reasonError() }}</span>
+          }
+        </div>
+      }
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">
+          {{ cancelLabel() }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-danger]="danger()"
+          [class.btn-primary]="!danger()"
+          (click)="confirm()"
+        >
+          {{ confirmLabel() }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
