@@ -1,0 +1,167 @@
+<section aria-labelledby="ma-structure-title">
+  <div class="page-header">
+    <div>
+      <h1 id="ma-structure-title">Ma structure bénéficiaire</h1>
+      <p>Déclarez votre école ou association et suivez son statut de validation.</p>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (justCreated()) {
+    <div class="alert alert-info" role="status">
+      Votre compte est désormais rattaché à cette structure avec le rôle
+      <strong>REPRESENTANT</strong>. Pensez à vous déconnecter puis vous reconnecter pour
+      actualiser votre jeton JWT avant de créer des besoins.
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="card">Chargement des informations de votre structure...</div>
+  } @else if (structure(); as s) {
+    <div class="card">
+      <div class="status-header">
+        <h2>{{ s.nom }}</h2>
+        <span [class]="badgeClass(s.statut)">{{ statutLibelle(s.statut) }}</span>
+      </div>
+
+      @if (s.statut === 'EN_ATTENTE') {
+        <div class="alert alert-warning" role="status">
+          Votre dossier est en cours d’examen par un administrateur. La publication de besoins
+          sera autorisée dès la validation de la structure.
+        </div>
+      } @else if (s.statut === 'REFUSEE') {
+        <div class="alert alert-error" role="alert">
+          <strong>Demande refusée.</strong>
+          @if (s.motif) {
+            <span> Motif : {{ s.motif }}</span>
+          }
+        </div>
+      } @else if (s.statut === 'SUSPENDUE') {
+        <div class="alert alert-error" role="alert">
+          <strong>Structure suspendue.</strong>
+          @if (s.motif) {
+            <span> Motif : {{ s.motif }}</span>
+          }
+        </div>
+      } @else if (s.statut === 'VALIDEE') {
+        <div class="alert alert-success" role="status">
+          Votre structure est validée. Vous pouvez publier vos besoins scolaires.
+        </div>
+      }
+
+      <dl class="meta-list">
+        <div>
+          <dt>Type</dt>
+          <dd>{{ s.type === 'ECOLE' ? 'École' : 'Association' }}</dd>
+        </div>
+        <div>
+          <dt>Région</dt>
+          <dd>{{ s.region }}</dd>
+        </div>
+        <div>
+          <dt>Ville</dt>
+          <dd>{{ s.ville }}</dd>
+        </div>
+        <div>
+          <dt>Contact</dt>
+          <dd>{{ s.contact }}</dd>
+        </div>
+        @if (s.dateValidation) {
+          <div>
+            <dt>Date de validation</dt>
+            <dd>{{ s.dateValidation | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+        }
+        @if (s.motif) {
+          <div>
+            <dt>Motif</dt>
+            <dd>{{ s.motif }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+  } @else {
+    <div class="card structure-form-card">
+      <h2>Demande de rattachement</h2>
+      <p class="form-intro">
+        Aucune structure n’est encore associée à votre compte. Renseignez les informations de
+        votre établissement ou association (aucun numéro de CIN requis).
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="soumettreDemande()" class="form-grid" novalidate>
+        <div class="form-field">
+          <label for="struct-nom">Nom de la structure</label>
+          <input
+            id="struct-nom"
+            type="text"
+            formControlName="nom"
+            placeholder="Ex. École Primaire Al Amal"
+            [attr.aria-invalid]="form.controls.nom.touched && form.controls.nom.invalid"
+          />
+          @if (form.controls.nom.touched && form.controls.nom.hasError('required')) {
+            <span class="field-error">Le nom de la structure est obligatoire.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="struct-type">Type de structure</label>
+          <select id="struct-type" formControlName="type">
+            <option value="ECOLE">École</option>
+            <option value="ASSOCIATION">Association</option>
+          </select>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="struct-region">Région</label>
+            <input
+              id="struct-region"
+              type="text"
+              formControlName="region"
+              placeholder="Ex. Rabat-Salé-Kénitra"
+              [attr.aria-invalid]="form.controls.region.touched && form.controls.region.invalid"
+            />
+            @if (form.controls.region.touched && form.controls.region.hasError('required')) {
+              <span class="field-error">La région est obligatoire.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="struct-ville">Ville</label>
+            <input
+              id="struct-ville"
+              type="text"
+              formControlName="ville"
+              placeholder="Ex. Rabat"
+              [attr.aria-invalid]="form.controls.ville.touched && form.controls.ville.invalid"
+            />
+            @if (form.controls.ville.touched && form.controls.ville.hasError('required')) {
+              <span class="field-error">La ville est obligatoire.</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="struct-contact">Contact (téléphone ou e-mail officiel)</label>
+          <input
+            id="struct-contact"
+            type="text"
+            formControlName="contact"
+            placeholder="Ex. 06 00 00 00 00 ou contact@ecole.ma"
+            [attr.aria-invalid]="form.controls.contact.touched && form.controls.contact.invalid"
+          />
+          @if (form.controls.contact.touched && form.controls.contact.hasError('required')) {
+            <span class="field-error">Le contact est obligatoire.</span>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Envoi en cours...' : 'Soumettre la demande' }}
+        </button>
+      </form>
+    </div>
+  }
+</section>

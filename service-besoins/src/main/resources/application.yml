@@ -1,0 +1,33 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: service-besoins
+  datasource:
+    url: jdbc:postgresql://localhost:5434/db_besoins
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+jwt:
+  secret: ${JWT_SECRET}
+
+services:
+  utilisateurs:
+    url: ${SERVICE_UTILISATEURS_URL:http://localhost:8081}
+  dons:
+    url: ${SERVICE_DONS_URL:http://localhost:8083}
+  audit:
+    url: ${SERVICE_AUDIT_URL:http://localhost:8084}

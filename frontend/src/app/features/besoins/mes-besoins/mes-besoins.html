@@ -1,0 +1,278 @@
+<section aria-labelledby="mes-besoins-title">
+  <div class="page-header">
+    <div>
+      <h1 id="mes-besoins-title">Mes besoins</h1>
+      <p>Déclarez, modifiez, publiez et suivez les besoins de votre structure bénéficiaire.</p>
+    </div>
+    <div class="actions-row">
+      <a routerLink="/ma-structure" class="btn btn-secondary">Ma structure</a>
+      <a routerLink="/besoins" class="btn btn-secondary">Voir le catalogue public</a>
+    </div>
+  </div>
+
+  @if (!loading() && !structureValidee()) {
+    <div class="alert alert-warning" role="alert">
+      <strong>Publication bloquée (règle RM-01) :</strong>
+      @if (!structure()) {
+        <span>
+          aucune structure validée n’est rattachée à votre compte. Déclarez d’abord votre
+          établissement depuis <a routerLink="/ma-structure">Ma structure</a>.
+        </span>
+      } @else {
+        <span>
+          votre structure « {{ structure()?.nom }} » est actuellement au statut
+          <strong>{{ structure()?.statut }}</strong>. La publication de besoins sera activée dès
+          validation par un administrateur.
+        </span>
+      }
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <div class="mes-besoins-layout">
+    <section class="card" aria-labelledby="besoin-form-title">
+      <h2 id="besoin-form-title">
+        {{ editingId() ? 'Modifier le besoin' : 'Créer un besoin (brouillon)' }}
+      </h2>
+
+      <form [formGroup]="form" (ngSubmit)="enregistrer()" class="form-grid" novalidate>
+        <div class="form-field">
+          <label for="besoin-categorie">Catégorie de matériel</label>
+          <select
+            id="besoin-categorie"
+            formControlName="categorieId"
+            (change)="onCategorieChange($any($event.target).value)"
+            [attr.aria-invalid]="form.controls.categorieId.touched && form.controls.categorieId.invalid"
+          >
+            @for (cat of categories(); track cat.id) {
+              <option [value]="cat.id">{{ cat.libelle }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="besoin-titre">Titre</label>
+          <input
+            id="besoin-titre"
+            type="text"
+            formControlName="titre"
+            placeholder="Ex. Cahiers 96 pages pour la rentrée"
+            [attr.aria-invalid]="form.controls.titre.touched && form.controls.titre.invalid"
+          />
+          @if (form.controls.titre.touched && form.controls.titre.hasError('required')) {
+            <span class="field-error">Le titre est obligatoire.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="besoin-description">Description (optionnel)</label>
+          <textarea
+            id="besoin-description"
+            rows="3"
+            formControlName="description"
+            placeholder="Précisions utiles pour les donateurs..."
+          ></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="besoin-quantite">Quantité demandée</label>
+            <input
+              id="besoin-quantite"
+              type="number"
+              min="1"
+              formControlName="quantiteDemandee"
+              [attr.aria-invalid]="
+                form.controls.quantiteDemandee.touched && form.controls.quantiteDemandee.invalid
+              "
+            />
+            @if (
+              form.controls.quantiteDemandee.touched &&
+              (form.controls.quantiteDemandee.hasError('required') ||
+                form.controls.quantiteDemandee.hasError('min'))
+            ) {
+              <span class="field-error">La quantité doit être supérieure à 0.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="besoin-unite">Unité</label>
+            <input
+              id="besoin-unite"
+              type="text"
+              formControlName="unite"
+              [attr.aria-invalid]="form.controls.unite.touched && form.controls.unite.invalid"
+            />
+            @if (form.controls.unite.touched && form.controls.unite.hasError('required')) {
+              <span class="field-error">L’unité est obligatoire.</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="besoin-priorite">Priorité</label>
+            <select id="besoin-priorite" formControlName="priorite">
+              @for (p of priorites; track p) {
+                <option [value]="p">{{ p }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="besoin-echeance">Échéance (optionnel)</label>
+            <input id="besoin-echeance" type="date" formControlName="echeance" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="besoin-region">Région</label>
+            <input
+              id="besoin-region"
+              type="text"
+              formControlName="region"
+              [attr.aria-invalid]="form.controls.region.touched && form.controls.region.invalid"
+            />
+            @if (form.controls.region.touched && form.controls.region.hasError('required')) {
+              <span class="field-error">La région est obligatoire.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="besoin-ville">Ville</label>
+            <input
+              id="besoin-ville"
+              type="text"
+              formControlName="ville"
+              [attr.aria-invalid]="form.controls.ville.touched && form.controls.ville.invalid"
+            />
+            @if (form.controls.ville.touched && form.controls.ville.hasError('required')) {
+              <span class="field-error">La ville est obligatoire.</span>
+            }
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{
+              saving()
+                ? 'Enregistrement...'
+                : editingId()
+                  ? 'Mettre à jour'
+                  : 'Enregistrer le brouillon'
+            }}
+          </button>
+          @if (editingId()) {
+            <button type="button" class="btn btn-secondary" (click)="reinitialiserFormulaire()">
+              Annuler la modification
+            </button>
+          }
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="besoins-structure-title">
+      <h2 id="besoins-structure-title" class="list-heading">Besoins de ma structure</h2>
+
+      @if (loading()) {
+        <div class="card">Chargement des besoins...</div>
+      } @else if (besoins().length === 0) {
+        <div class="card empty-state">Aucun besoin enregistré pour votre structure.</div>
+      } @else {
+        <div class="besoins-stack">
+          @for (b of besoins(); track b.id) {
+            <article class="card besoin-item">
+              <div class="item-header">
+                <div>
+                  <h3>{{ b.titre }}</h3>
+                  <p class="item-subtitle">
+                    {{ b.categorieLibelle }} · {{ b.ville }}, {{ b.region }}
+                    @if (b.echeance) {
+                      · Échéance : {{ b.echeance | date: 'dd/MM/yyyy' }}
+                    }
+                  </p>
+                </div>
+                <div class="item-badges">
+                  <span [class]="statutBadgeClass(b.statut)">{{ b.statut }}</span>
+                  <span [class]="couvertureBadgeClass(b.etatCouverture)">
+                    {{ b.quantiteCouverte }} / {{ b.quantiteDemandee }} {{ b.unite }}
+                  </span>
+                </div>
+              </div>
+
+              @if (b.description) {
+                <p class="item-description">{{ b.description }}</p>
+              }
+
+              <div class="actions-row">
+                @if (b.statut === 'BROUILLON' || b.statut === 'PUBLIE') {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="busyId() === b.id"
+                    (click)="commencerEdition(b)"
+                  >
+                    Modifier
+                  </button>
+                }
+
+                @if (b.statut === 'BROUILLON') {
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="busyId() === b.id || !structureValidee()"
+                    (click)="publier(b)"
+                  >
+                    Publier
+                  </button>
+                }
+
+                @if (b.statut === 'PUBLIE') {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="busyId() === b.id"
+                    (click)="ouvrirCloture(b)"
+                  >
+                    Clôturer
+                  </button>
+                }
+
+                @if (b.statut === 'BROUILLON' || b.statut === 'PUBLIE') {
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    [disabled]="busyId() === b.id"
+                    (click)="ouvrirAnnulation(b)"
+                  >
+                    Annuler
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+
+  <app-confirm-dialog
+    [open]="pendingAction() !== null"
+    [title]="
+      pendingAction()?.type === 'CLOTURER' ? 'Clôturer le besoin' : 'Annuler le besoin'
+    "
+    [message]="
+      pendingAction()?.type === 'CLOTURER'
+        ? 'Confirmez-vous la clôture du besoin « ' + (pendingAction()?.besoin?.titre ?? '') + ' » ? Il ne pourra plus être modifié (règle RM-09).'
+        : 'Confirmez-vous l’annulation du besoin « ' + (pendingAction()?.besoin?.titre ?? '') + ' » ? Il ne pourra plus être modifié ni publié (règle RM-09).'
+    "
+    [confirmLabel]="pendingAction()?.type === 'CLOTURER' ? 'Confirmer la clôture' : 'Confirmer l’annulation'"
+    [danger]="pendingAction()?.type === 'ANNULER'"
+    (confirmed)="confirmerAction()"
+    (cancelled)="fermerDialogue()"
+  />
+</section>

@@ -1,0 +1,100 @@
+<section class="card auth-card" aria-labelledby="register-title">
+  <div class="page-header">
+    <div>
+      <h1 id="register-title">Inscription</h1>
+      <p>Créez un compte donateur ou représentant de structure bénéficiaire.</p>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid" novalidate>
+    <div class="form-field">
+      <label for="register-nom">Nom complet</label>
+      <input
+        id="register-nom"
+        type="text"
+        formControlName="nom"
+        autocomplete="name"
+        placeholder="Votre nom complet"
+        [attr.aria-invalid]="form.controls.nom.touched && form.controls.nom.invalid"
+      />
+      @if (form.controls.nom.touched && form.controls.nom.hasError('required')) {
+        <span class="field-error">Le nom est obligatoire.</span>
+      } @else if (form.controls.nom.touched && form.controls.nom.hasError('maxlength')) {
+        <span class="field-error">Le nom ne doit pas dépasser 120 caractères.</span>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="register-email">Adresse e-mail</label>
+      <input
+        id="register-email"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        placeholder="exemple@madrassa.ma"
+        [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+      />
+      @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+        <span class="field-error">L’adresse e-mail est obligatoire.</span>
+      } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+        <span class="field-error">Veuillez saisir une adresse e-mail valide.</span>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="register-role">Type de compte</label>
+      <select id="register-role" formControlName="typeCompte">
+        <option value="DONATEUR">Donateur</option>
+        <option value="REPRESENTANT">Représentant d’école ou d’association</option>
+      </select>
+      <span class="field-hint">
+        Les comptes administrateurs ne peuvent pas être créés depuis le formulaire public.
+      </span>
+    </div>
+
+    <div class="form-field">
+      <label for="register-password">Mot de passe</label>
+      <input
+        id="register-password"
+        type="password"
+        formControlName="motDePasse"
+        autocomplete="new-password"
+        [attr.aria-invalid]="form.controls.motDePasse.touched && form.controls.motDePasse.invalid"
+      />
+      @if (form.controls.motDePasse.touched && form.controls.motDePasse.hasError('required')) {
+        <span class="field-error">Le mot de passe est obligatoire.</span>
+      } @else if (form.controls.motDePasse.touched && form.controls.motDePasse.hasError('minlength')) {
+        <span class="field-error">Le mot de passe doit contenir au moins 8 caractères.</span>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="register-confirm">Confirmer le mot de passe</label>
+      <input
+        id="register-confirm"
+        type="password"
+        formControlName="confirmationMotDePasse"
+        autocomplete="new-password"
+        [attr.aria-invalid]="
+          form.controls.confirmationMotDePasse.touched &&
+          (form.controls.confirmationMotDePasse.invalid || form.hasError('passwordMismatch'))
+        "
+      />
+      @if (form.controls.confirmationMotDePasse.touched && form.hasError('passwordMismatch')) {
+        <span class="field-error">Les mots de passe ne correspondent pas.</span>
+      }
+    </div>
+
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      {{ loading() ? 'Création du compte...' : 'Créer mon compte' }}
+    </button>
+  </form>
+
+  <p class="auth-footer">
+    Déjà inscrit ? <a routerLink="/connexion">Se connecter</a>
+  </p>
+</section>

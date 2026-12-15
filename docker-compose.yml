@@ -1,0 +1,54 @@
+services:
+  db-utilisateurs:
+    image: postgres:16
+    container_name: db-utilisateurs
+    environment:
+      POSTGRES_DB: db_utilisateurs
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_utilisateurs_data:/var/lib/postgresql/data
+
+  db-besoins:
+    image: postgres:16
+    container_name: db-besoins
+    environment:
+      POSTGRES_DB: db_besoins
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5434:5432"
+    volumes:
+      - db_besoins_data:/var/lib/postgresql/data
+
+  db-dons:
+    image: postgres:16
+    container_name: db-dons
+    environment:
+      POSTGRES_DB: db_dons
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5435:5432"
+    volumes:
+      - db_dons_data:/var/lib/postgresql/data
+
+  db-audit:
+    image: postgres:16
+    container_name: db-audit
+    environment:
+      POSTGRES_DB: db_audit
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5436:5432"
+    volumes:
+      - db_audit_data:/var/lib/postgresql/data
+
+volumes:
+  db_utilisateurs_data:
+  db_besoins_data:
+  db_dons_data:
+  db_audit_data:

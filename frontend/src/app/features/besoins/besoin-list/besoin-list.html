@@ -1,0 +1,168 @@
+<section aria-labelledby="besoins-title">
+  <div class="page-header">
+    <div>
+      <h1 id="besoins-title">Besoins scolaires publiés</h1>
+      <p>
+        Consultez les besoins validés des écoles et associations bénéficiaires à travers le Maroc.
+      </p>
+    </div>
+    <div class="actions-row">
+      @if (authService.hasAnyRole(['REPRESENTANT', 'ADMIN'])) {
+        <a routerLink="/mes-besoins" class="btn btn-primary">Gérer mes besoins</a>
+      } @else if (!authService.isAuthenticated()) {
+        <a routerLink="/inscription" class="btn btn-primary">Contribuer</a>
+      }
+    </div>
+  </div>
+
+  <form
+    [formGroup]="filterForm"
+    (ngSubmit)="appliquerFiltres()"
+    class="card filters-card"
+    aria-label="Filtrer les besoins publiés"
+  >
+    <div class="filters-grid">
+      <div class="form-field">
+        <label for="filtre-categorie">Catégorie</label>
+        <select id="filtre-categorie" formControlName="categorieId">
+          <option value="">Toutes les catégories</option>
+          @for (cat of categories(); track cat.id) {
+            <option [value]="cat.id">{{ cat.libelle }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="filtre-region">Région</label>
+        <input
+          id="filtre-region"
+          type="text"
+          formControlName="region"
+          placeholder="Ex. Rabat-Salé-Kénitra"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="filtre-ville">Ville</label>
+        <input id="filtre-ville" type="text" formControlName="ville" placeholder="Ex. Rabat" />
+      </div>
+
+      <div class="form-field">
+        <label for="filtre-priorite">Priorité</label>
+        <select id="filtre-priorite" formControlName="priorite">
+          <option value="">Toutes les priorités</option>
+          @for (p of priorites; track p) {
+            <option [value]="p">{{ p }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="actions-row filters-actions">
+      <button type="submit" class="btn btn-primary">Filtrer</button>
+      <button type="button" class="btn btn-secondary" (click)="reinitialiserFiltres()">
+        Réinitialiser
+      </button>
+    </div>
+  </form>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="card">Chargement des besoins publiés...</div>
+  } @else if (besoins().length === 0) {
+    <div class="card empty-state">
+      <h2>Aucun besoin trouvé</h2>
+      <p>Essayez de modifier ou réinitialiser vos critères de recherche.</p>
+    </div>
+  } @else {
+    <div class="besoins-grid">
+      @for (besoin of besoins(); track besoin.id) {
+        <article class="card besoin-card">
+          <div class="card-badges">
+            <span class="badge badge-info">{{ besoin.categorieLibelle }}</span>
+            <span [class]="prioriteBadgeClass(besoin.priorite)">{{ besoin.priorite }}</span>
+          </div>
+
+          <h2 class="besoin-title">{{ besoin.titre }}</h2>
+
+          @if (besoin.description) {
+            <p class="besoin-description">{{ besoin.description }}</p>
+          }
+
+          <dl class="besoin-meta">
+            <div>
+              <dt>Localisation</dt>
+              <dd>{{ besoin.ville }}, {{ besoin.region }}</dd>
+            </div>
+            <div>
+              <dt>Quantité demandée</dt>
+              <dd>{{ besoin.quantiteDemandee }} {{ besoin.unite }}</dd>
+            </div>
+            @if (besoin.echeance) {
+              <div>
+                <dt>Échéance souhaitée</dt>
+                <dd>{{ besoin.echeance | date: 'dd/MM/yyyy' }}</dd>
+              </div>
+            }
+          </dl>
+
+          <div class="coverage-block">
+            <div class="coverage-header">
+              <span>
+                Couverture : <strong>{{ besoin.quantiteCouverte }}</strong> /
+                {{ besoin.quantiteDemandee }} {{ besoin.unite }}
+                ({{ couverturePourcent(besoin) }}%)
+              </span>
+              <span [class]="couvertureBadgeClass(besoin.etatCouverture)">
+                {{ couvertureLibelle(besoin.etatCouverture) }}
+              </span>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              [attr.aria-valuenow]="couverturePourcent(besoin)"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-label]="'Taux de couverture pour ' + besoin.titre"
+            >
+              <div
+                class="progress-fill"
+                [class.fill-complete]="besoin.etatCouverture === 'COUVERT'"
+                [class.fill-partial]="besoin.etatCouverture === 'PARTIELLEMENT_COUVERT'"
+                [style.width.%]="couverturePourcent(besoin)"
+              ></div>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <nav class="pagination-bar" aria-label="Pagination des besoins">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="page() === 0"
+        (click)="pagePrecedente()"
+      >
+        Précédent
+      </button>
+
+      <span class="pagination-info">
+        Page <strong>{{ page() + 1 }}</strong> / {{ totalPages() || 1 }} —
+        {{ totalElements() }} besoin{{ totalElements() > 1 ? 's' : '' }}
+      </span>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="page() + 1 >= totalPages()"
+        (click)="pageSuivante()"
+      >
+        Suivant
+      </button>
+    </nav>
+  }
+</section>
