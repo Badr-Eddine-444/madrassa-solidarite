@@ -1,1 +1,92 @@
-<p>don-list works!</p>
+<section>
+  <h2>Mes dons</h2>
+
+  @if (erreur()) {
+    <p class="alerte alerte-erreur" role="alert">{{ erreur() }}</p>
+  }
+  @if (succes()) {
+    <p class="alerte alerte-succes" role="status">{{ succes() }}</p>
+  }
+
+  <form (ngSubmit)="proposer()" #form="ngForm">
+    <h3>Proposer un don</h3>
+
+    <label>
+      Catégorie
+      <input name="categorieCode" required [(ngModel)]="proposition.categorieCode" placeholder="Ex. CAHIERS" />
+    </label>
+
+    <label>
+      Quantité proposée
+      <input name="quantiteProposee" type="number" min="1" required [(ngModel)]="proposition.quantiteProposee" />
+    </label>
+
+    <label>
+      Unité
+      <input name="unite" required maxlength="30" [(ngModel)]="proposition.unite" placeholder="Ex. piece" />
+    </label>
+
+    <label>
+      Besoin ciblé (facultatif)
+      <input name="besoinCibleId" [(ngModel)]="proposition.besoinCibleId" placeholder="UUID du besoin, si don ciblé" />
+    </label>
+
+    <label>
+      État descriptif
+      <input name="etatDescriptif" maxlength="500" [(ngModel)]="proposition.etatDescriptif" />
+    </label>
+
+    <button type="submit" [disabled]="!form.valid">Proposer le don</button>
+  </form>
+
+  @if (chargement()) {
+    <p>Chargement…</p>
+  } @else if (dons().length === 0) {
+    <p>Aucun don pour le moment.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Catégorie</th>
+          <th>Proposée</th>
+          <th>Affectée</th>
+          <th>Acceptée</th>
+          <th>Reçue</th>
+          <th>Solde disponible</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (don of dons(); track don.id) {
+          <tr>
+            <td>{{ don.categorieCode }}</td>
+            <td>{{ don.quantiteProposee }} {{ don.unite }}</td>
+            <td>{{ don.quantiteAffectee }}</td>
+            <td>{{ don.quantiteAcceptee }}</td>
+            <td>{{ don.quantiteRecue }}</td>
+            <td>{{ don.soldeDisponible }}</td>
+            <td>{{ don.statut }}</td>
+            <td>
+              @if (don.statut !== 'ANNULE') {
+                @if (donEnAnnulation === don.id) {
+                  <input
+                    name="motifAnnulation"
+                    maxlength="500"
+                    [(ngModel)]="motifAnnulation"
+                    placeholder="Motif d'annulation (obligatoire)"
+                    aria-label="Motif d'annulation"
+                  />
+                  <button type="button" (click)="confirmerAnnulation(don.id)">Confirmer l'annulation</button>
+                  <button type="button" (click)="annulerSaisieAnnulation()">Retour</button>
+                } @else {
+                  <button type="button" (click)="demanderAnnulation(don.id)">Annuler</button>
+                }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

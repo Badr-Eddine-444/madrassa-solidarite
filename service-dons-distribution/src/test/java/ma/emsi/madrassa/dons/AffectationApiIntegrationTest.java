@@ -351,4 +351,96 @@ class AffectationApiIntegrationTest {
                                 null))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void affectationsConcurrentesMemeBesoin_uneSeuleReussit() throws Exception {
+        // Besoin de 30 ; deux dons DIFFÉRENTS de 20 chacun ; deux affectations
+        // concurrentes de 15 et 16 (31 > 30) : le verrou par besoin (RM-06,
+        // référentiel §6.5) sérialise les transactions → une seule réussit,
+        // l'autre reçoit 409 QUANTITE_DEPASSE. Sans ce verrou, les deux
+        // liraient le même résiduel et dépasseraient le besoin.
+        UUID coordinateurId = UUID.randomUUID();
+        String don1 = creerDon(UUID.randomUUID(), 20);
+        String don2 = creerDon(UUID.randomUUID(), 20);
+
+        var start = new java.util.concurrent.CountDownLatch(1);
+        var done = new java.util.concurrent.CountDownLatch(2);
+        var created = new java.util.concurrent.atomic.AtomicInteger();
+        var conflicts = new java.util.concurrent.atomic.AtomicInteger();
+        var erreurs = new java.util.concurrent.CopyOnWriteArrayList<String>();
+
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            for (String donId : List.of(don1, don2)) {
+                int quantite = donId.equals(don1) ? 15 : 16;
+                poolSubmit(pool, start, done, created, conflicts, erreurs, coordinateurId, donId, quantite);
+            }
+            start.countDown();
+            org.assertj.core.api.Assertions.assertThat(done.await(30, java.util.concurrent.TimeUnit.SECONDS))
+                    .as("les deux requêtes concurrentes doivent se terminer")
+                    .isTrue();
+        } finally {
+            pool.shutdownNow();
+        }
+
+        org.assertj.core.api.Assertions.assertThat(erreurs)
+                .as("aucune erreur inattendue (réseau, 5xx) autorisée")
+                .isEmpty();
+        org.assertj.core.api.Assertions.assertThat(created.get()).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(conflicts.get()).isEqualTo(1);
+
+        // Le résiduel n'est jamais dépassé : une seule affectation créée.
+        Integer total =
+                jdbc.queryForObject(
+                        "select coalesce(sum(quantite_affectee),0) from affectation where besoin_id = ?",
+                        Integer.class,
+                        BESOIN_ID);
+        org.assertj.core.api.Assertions.assertThat(total).isLessThanOrEqualTo(30);
+    }
+
+    private void poolSubmit(
+            java.util.concurrent.ExecutorService pool,
+            java.util.concurrent.CountDownLatch start,
+            java.util.concurrent.CountDownLatch done,
+            java.util.concurrent.atomic.AtomicInteger created,
+            java.util.concurrent.atomic.AtomicInteger conflicts,
+            java.util.concurrent.CopyOnWriteArrayList<String> erreurs,
+            UUID coordinateurId,
+            String donId,
+            int quantite) {
+        pool.submit(() -> {
+            try {
+                start.await();
+                var result =
+                        mockMvc.perform(
+                                        enTete(
+                                                post("/api/v1/affectations")
+                                                        .contentType(MediaType.APPLICATION_JSON)
+                                                        .content(
+                                                                "{\"donId\":\"" + donId
+                                                                        + "\",\"besoinId\":\"" + BESOIN_ID
+                                                                        + "\",\"quantite\":" + quantite + "}"),
+                                                coordinateurId,
+                                                "COORDINATEUR",
+                                                null))
+                                .andReturn();
+                int status = result.getResponse().getStatus();
+                if (status == 201) {
+                    created.incrementAndGet();
+                } else if (status == 409) {
+                    conflicts.incrementAndGet();
+                } else {
+                    erreurs.add("statut HTTP inattendu " + status + " pour don " + donId + " : "
+                            + result.getResponse().getContentAsString());
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                erreurs.add("interrompu : " + e);
+            } catch (Exception e) {
+                erreurs.add("échec requête don " + donId + " : " + e);
+            } finally {
+                done.countDown();
+            }
+        });
+    }
 }

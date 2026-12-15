@@ -1,0 +1,60 @@
+<section>
+  <h2>Affectations à décider</h2>
+
+  @if (erreur()) {
+    <p class="alerte alerte-erreur" role="alert">{{ erreur() }}</p>
+  }
+  @if (succes()) {
+    <p class="alerte alerte-succes" role="status">{{ succes() }}</p>
+  }
+
+  @if (chargement()) {
+    <p>Chargement…</p>
+  } @else if (affectations().length === 0) {
+    <p>Aucune affectation en attente de décision pour votre structure.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Besoin</th>
+          <th>Quantité affectée</th>
+          <th>Décision</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (affectation of affectations(); track affectation.id) {
+          <tr>
+            <td>{{ affectation.besoinId }}</td>
+            <td>{{ affectation.quantiteAffectee }}</td>
+            <td>
+              <button type="button" (click)="accepter(affectation)">Accepter</button>
+
+              <input
+                type="number"
+                min="1"
+                [max]="affectation.quantiteAffectee - 1"
+                [ngModel]="quantitePartielle.get(affectation.id)"
+                (ngModelChange)="quantitePartielle.set(affectation.id, $event)"
+                placeholder="Quantité acceptée"
+                aria-label="Quantité acceptée (partiel)"
+              />
+              <button type="button" (click)="accepterPartiellement(affectation)">
+                Accepter partiellement
+              </button>
+
+              <input
+                type="text"
+                maxlength="500"
+                [ngModel]="motifRefus.get(affectation.id)"
+                (ngModelChange)="motifRefus.set(affectation.id, $event)"
+                placeholder="Motif du refus (obligatoire)"
+                aria-label="Motif du refus"
+              />
+              <button type="button" (click)="refuser(affectation)">Refuser</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

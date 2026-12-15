@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -65,13 +66,21 @@ class AffectationServiceTest {
         auditPublisher = mock(AuditEvenementPublisher.class);
         var confirmationRepository =
                 mock(ma.emsi.madrassa.dons.repository.ConfirmationReceptionRepository.class);
+        var verrouBesoinRepository =
+                mock(ma.emsi.madrassa.dons.repository.VerrouBesoinRepository.class);
         var receptionService = new ReceptionService(
                 affectationRepository, confirmationRepository, donRepository, auditPublisher);
         when(confirmationRepository.sumQuantiteRecueByAffectation(any())).thenReturn(0L);
         when(confirmationRepository.sumQuantiteRecueByBesoin(any())).thenReturn(0L);
+        doNothing().when(verrouBesoinRepository).insertIfAbsent(any());
+        when(verrouBesoinRepository.findByBesoinIdForUpdate(any()))
+                .thenAnswer(inv -> Optional.of(ma.emsi.madrassa.dons.entity.VerrouBesoin.builder()
+                        .besoinId(inv.getArgument(0, UUID.class))
+                        .dateCreation(java.time.Instant.now())
+                        .build()));
         service = new AffectationService(
                 affectationRepository, donRepository, confirmationRepository,
-                besoinsClient, auditPublisher, receptionService);
+                verrouBesoinRepository, besoinsClient, auditPublisher, receptionService);
 
         affectationsEnBase.clear();
         when(affectationRepository.save(any(Affectation.class)))

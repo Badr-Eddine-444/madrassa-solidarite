@@ -35,10 +35,10 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>La quantité demandée du besoin vit chez Badr : elle est lue via le client
  * interne, puis la somme des affectations est recalculée dans la transaction
- * locale. Le don est verrouillé (SELECT … FOR UPDATE) pour sérialiser les
- * créations concurrentes sur le même don ; la sérialisation par besoin
- * (ligne de contrôle) est à arbitrer avec Badr (§3.6 du guide personnel) et
- * durcie au Sprint 4.
+ * locale. Deux verrous pessimistes sérialisent les créations concurrentes :
+ * le don (SELECT … FOR UPDATE sur le don, ordre don → besoin) puis une ligne
+ * de contrôle par besoin (table verrou_besoin, verrou si absent, Sprint 4),
+ * avant la lecture du résiduel — sans modifier le schéma de Badr.
  */
 @Service
 public class AffectationService {
@@ -49,6 +49,7 @@ public class AffectationService {
     private final AffectationRepository affectationRepository;
     private final DonRepository donRepository;
     private final ma.emsi.madrassa.dons.repository.ConfirmationReceptionRepository confirmationRepository;
+    private final ma.emsi.madrassa.dons.repository.VerrouBesoinRepository verrouBesoinRepository;
     private final BesoinsClient besoinsClient;
     private final AuditEvenementPublisher auditPublisher;
     private final ReceptionService receptionService;
@@ -57,12 +58,14 @@ public class AffectationService {
             AffectationRepository affectationRepository,
             DonRepository donRepository,
             ma.emsi.madrassa.dons.repository.ConfirmationReceptionRepository confirmationRepository,
+            ma.emsi.madrassa.dons.repository.VerrouBesoinRepository verrouBesoinRepository,
             BesoinsClient besoinsClient,
             AuditEvenementPublisher auditPublisher,
             ReceptionService receptionService) {
         this.affectationRepository = affectationRepository;
         this.donRepository = donRepository;
         this.confirmationRepository = confirmationRepository;
+        this.verrouBesoinRepository = verrouBesoinRepository;
         this.besoinsClient = besoinsClient;
         this.auditPublisher = auditPublisher;
         this.receptionService = receptionService;
@@ -98,6 +101,12 @@ public class AffectationService {
                     "Quantité " + request.quantite() + " supérieure au solde disponible du don ("
                             + soldeDon + ") — RM-06");
         }
+
+        // Verrou par besoin (RM-06, référentiel §6.5) : sérialise les
+        // affectations concurrentes sur le même besoin AVANT la lecture du
+        // résiduel et l'écriture. La ligne de contrôle est créée si absente.
+        verrouBesoinRepository.insertIfAbsent(request.besoinId());
+        verrouBesoinRepository.findByBesoinIdForUpdate(request.besoinId());
 
         long reserve = affectationRepository.sumQuantiteReserveeByBesoin(
                 request.besoinId(), DecisionAffectation.REFUSEE, StatutAffectation.ANNULEE);
