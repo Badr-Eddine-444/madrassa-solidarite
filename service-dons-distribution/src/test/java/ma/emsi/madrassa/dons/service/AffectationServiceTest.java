@@ -69,7 +69,8 @@ class AffectationServiceTest {
         var verrouBesoinRepository =
                 mock(ma.emsi.madrassa.dons.repository.VerrouBesoinRepository.class);
         var receptionService = new ReceptionService(
-                affectationRepository, confirmationRepository, donRepository, auditPublisher);
+                affectationRepository, confirmationRepository, donRepository, auditPublisher,
+                mock(ma.emsi.madrassa.dons.audit.IndicateurPublisher.class));
         when(confirmationRepository.sumQuantiteRecueByAffectation(any())).thenReturn(0L);
         when(confirmationRepository.sumQuantiteRecueByBesoin(any())).thenReturn(0L);
         doNothing().when(verrouBesoinRepository).insertIfAbsent(any());

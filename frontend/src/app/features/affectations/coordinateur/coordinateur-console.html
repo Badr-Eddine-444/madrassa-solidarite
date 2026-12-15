@@ -1,0 +1,178 @@
+<section>
+  <h2>Espace coordinateur</h2>
+
+  @if (erreur()) {
+    <p class="alerte alerte-erreur" role="alert">{{ erreur() }}</p>
+  }
+  @if (succes()) {
+    <p class="alerte alerte-succes" role="status">{{ succes() }}</p>
+  }
+
+  <h3>Offres non ciblées disponibles (RM-03)</h3>
+  @if (chargementDons()) {
+    <p>Chargement…</p>
+  } @else if (dons().length === 0) {
+    <p>Aucune offre non ciblée disponible.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Don</th>
+          <th>Catégorie</th>
+          <th>Proposée</th>
+          <th>Affectée</th>
+          <th>Solde</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (don of dons(); track don.id) {
+          <tr>
+            <td>{{ don.id.substring(0, 8) }}…</td>
+            <td>{{ don.categorieCode }}</td>
+            <td>{{ don.quantiteProposee }} {{ don.unite }}</td>
+            <td>{{ don.quantiteAffectee }}</td>
+            <td>{{ don.soldeDisponible }}</td>
+            <td>{{ don.statut }}</td>
+            <td>
+              @if (donSelectionne?.id === don.id) {
+                <span>sélectionné</span>
+              } @else {
+                <button type="button" (click)="selectionnerDon(don)">Affecter</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (donSelectionne) {
+    <form (ngSubmit)="creerAffectation()" #formAffectation="ngForm">
+      <h3>Nouvelle affectation — don {{ donSelectionne.id.substring(0, 8) }}…</h3>
+      <p>
+        Catégorie {{ donSelectionne.categorieCode }} ({{ donSelectionne.unite }}), solde
+        disponible {{ donSelectionne.soldeDisponible }}.
+      </p>
+      <label>
+        Identifiant du besoin ciblé
+        <input name="besoinId" required [(ngModel)]="besoinId" placeholder="UUID du besoin publié" />
+      </label>
+      <label>
+        Quantité (≤ solde du don, ≤ besoin résiduel — RM-06)
+        <input name="quantite" type="number" min="1" required [(ngModel)]="quantite" />
+      </label>
+      <button type="submit" [disabled]="!formAffectation.valid">Créer l'affectation</button>
+      <button type="button" (click)="donSelectionne = null">Annuler</button>
+    </form>
+  }
+
+  <h3>Affectations acceptées disponibles (RM-07)</h3>
+  @if (disponibles().length === 0) {
+    <p>Aucune affectation acceptée en attente de regroupement.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>Affectation</th>
+          <th>Besoin</th>
+          <th>Quantité affectée</th>
+          <th>Quantité acceptée</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (affectation of disponibles(); track affectation.id) {
+          <tr>
+            <td>
+              <input
+                type="checkbox"
+                [checked]="selection.has(affectation.id)"
+                (change)="basculerSelection(affectation.id)"
+                [attr.aria-label]="'Regrouper l’affectation ' + affectation.id"
+              />
+            </td>
+            <td>{{ affectation.id.substring(0, 8) }}…</td>
+            <td>{{ affectation.besoinId.substring(0, 8) }}…</td>
+            <td>{{ affectation.quantiteAffectee }}</td>
+            <td>{{ affectation.quantiteAcceptee ?? 0 }}</td>
+            <td>{{ affectation.statut }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <h3>Opérations de distribution (RM-07)</h3>
+
+  <form (ngSubmit)="creerOperation()" #formOperation="ngForm">
+    <label>
+      Date prévue
+      <input name="datePrevue" type="date" [(ngModel)]="datePrevue" />
+    </label>
+    <label>
+      Notes
+      <input name="notes" maxlength="500" [(ngModel)]="notesOperation" />
+    </label>
+    <button type="submit">Créer une opération</button>
+  </form>
+
+  @if (chargementOperations()) {
+    <p>Chargement…</p>
+  } @else if (operations().length === 0) {
+    <p>Aucune opération.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Référence</th>
+          <th>Statut</th>
+          <th>Date prévue</th>
+          <th>Affectations</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (operation of operations(); track operation.id) {
+          <tr>
+            <td>{{ operation.reference }}</td>
+            <td>{{ operation.statut }}</td>
+            <td>{{ operation.datePrevue || '—' }}</td>
+            <td>{{ operation.affectations.length }}</td>
+            <td>
+              @if (operation.statut === 'PLANIFIEE') {
+                <button type="button" (click)="demarrer(operation)">Démarrer</button>
+                <button type="button" (click)="regrouperDans(operation)">Regrouper la sélection</button>
+              }
+              @if (operation.statut === 'EN_COURS') {
+                <button type="button" (click)="cloturer(operation)">Clôturer</button>
+              }
+              <button type="button" (click)="voirDetail(operation)">Détail</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (operationDetail) {
+    <section>
+      <h4>Détail {{ operationDetail.reference }} ({{ operationDetail.statut }})</h4>
+      @if (operationDetail.affectations.length === 0) {
+        <p>Aucune affectation regroupée.</p>
+      } @else {
+        <ul>
+          @for (aff of operationDetail.affectations; track aff.id) {
+            <li>
+              Affectation {{ aff.id.substring(0, 8) }}… —
+              {{ aff.quantiteAffectee }} unité(s),
+              statut {{ aff.statut }}
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</section>

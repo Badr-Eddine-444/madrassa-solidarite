@@ -281,13 +281,42 @@ public class AffectationService {
                         .map(AffectationResponse::of));
     }
 
+    /** Affectations acceptées non encore regroupées, pour le coordinateur (RM-07). */
+    @Transactional(readOnly = true)
+    public PageResponse<AffectationResponse> disponibles(UtilisateurCourant utilisateur, int page, int taille) {
+        DonService.exigerRole(utilisateur, "COORDINATEUR");
+        var pageable = PageRequest.of(page, taille, Sort.by(Sort.Direction.ASC, "dateCreation"));
+        return PageResponse.of(
+                affectationRepository
+                        .findByDecisionInAndOperationIdIsNull(
+                                List.of(DecisionAffectation.ACCEPTEE, DecisionAffectation.PARTIELLEMENT_ACCEPTEE),
+                                pageable)
+                        .map(AffectationResponse::of));
+    }
+
+    /** Affectations actives de la structure du représentant (écran réceptions, RM-08). */
+    @Transactional(readOnly = true)
+    public PageResponse<AffectationResponse> mesAffectations(UtilisateurCourant utilisateur, int page, int taille) {
+        DonService.exigerRole(utilisateur, "REPRESENTANT");
+        if (utilisateur.structureId() == null) {
+            throw new AccesRefuseException("Représentant sans structure rattachée");
+        }
+        var pageable = PageRequest.of(page, taille, Sort.by(Sort.Direction.ASC, "dateCreation"));
+        return PageResponse.of(
+                affectationRepository
+                        .findByStructureIdAndStatutNotIn(
+                                utilisateur.structureId(),
+                                List.of(StatutAffectation.REFUSEE, StatutAffectation.ANNULEE),
+                                pageable)
+                        .map(AffectationResponse::of));
+    }
+
     /**
      * Endpoint interne pour Badr (guide global §9, option a) :
      * quantités acceptées et reçues par besoin (RM-08 depuis le Sprint 3).
      */
     @Transactional(readOnly = true)
-    public List<CouvertureResponse> couvertures(List<UUID> besoinIds) {
-        return besoinIds.stream()
+    public List<CouvertureResponse> couvertures(List<UUID> besoinIds) {        return besoinIds.stream()
                 .map(besoinId -> {
                     long acceptee = affectationRepository.sumQuantiteAccepteeByBesoin(
                             besoinId,

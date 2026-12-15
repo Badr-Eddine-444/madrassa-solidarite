@@ -49,6 +49,24 @@ public class AffectationController {
         return affectationService.aDecider(utilisateur, page, taille);
     }
 
+    /** Affectations acceptées non regroupées. Rôle : COORDINATEUR (RM-07). */
+    @GetMapping("/api/v1/affectations/disponibles")
+    public PageResponse<AffectationResponse> disponibles(
+            @UtilisateurConnecte UtilisateurCourant utilisateur,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int taille) {
+        return affectationService.disponibles(utilisateur, page, taille);
+    }
+
+    /** Affectations actives de la structure du représentant (réceptions RM-08). Rôle : REPRESENTANT. */
+    @GetMapping("/api/v1/affectations/mes-affectations")
+    public PageResponse<AffectationResponse> mesAffectations(
+            @UtilisateurConnecte UtilisateurCourant utilisateur,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int taille) {
+        return affectationService.mesAffectations(utilisateur, page, taille);
+    }
+
     /** Décision du représentant destinataire (totale/partielle/refus). Rôle : REPRESENTANT concerné. */
     @PostMapping("/api/v1/affectations/{id}/decision")
     public AffectationResponse decider(

@@ -23,6 +23,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import ma.emsi.madrassa.dons.audit.AuditEvenementPublisher;
+import ma.emsi.madrassa.dons.audit.IndicateurPublisher;
 import ma.emsi.madrassa.dons.config.UtilisateurCourant;
 import ma.emsi.madrassa.dons.dto.ReceptionRequest;
 import ma.emsi.madrassa.dons.entity.Affectation;
@@ -62,7 +63,8 @@ class ReceptionServiceTest {
         donRepository = mock(DonRepository.class);
         auditPublisher = mock(AuditEvenementPublisher.class);
         service = new ReceptionService(
-                affectationRepository, confirmationRepository, donRepository, auditPublisher);
+                affectationRepository, confirmationRepository, donRepository, auditPublisher,
+                mock(IndicateurPublisher.class));
 
         cumulMock.set(0);
         when(confirmationRepository.save(any(ConfirmationReception.class)))

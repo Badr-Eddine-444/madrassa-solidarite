@@ -1,0 +1,21 @@
+.alerte {
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+}
+
+.alerte-erreur {
+  background: #fdecea;
+  color: #7a1f1f;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  border: 1px solid #ddd;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}

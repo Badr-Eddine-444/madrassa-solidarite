@@ -1,0 +1,114 @@
+<section>
+  <h2>Réceptions de matériel (RM-08)</h2>
+
+  @if (erreur()) {
+    <p class="alerte alerte-erreur" role="alert">{{ erreur() }}</p>
+  }
+  @if (succes()) {
+    <p class="alerte alerte-succes" role="status">{{ succes() }}</p>
+  }
+
+  @if (chargement()) {
+    <p>Chargement…</p>
+  } @else if (affectations().length === 0) {
+    <p>Aucune affectation active pour votre structure.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Affectation</th>
+          <th>Acceptée</th>
+          <th>Statut</th>
+          <th>Confirmer une réception</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (affectation of affectations(); track affectation.id) {
+          <tr>
+            <td>{{ affectation.id.substring(0, 8) }}…</td>
+            <td>{{ affectation.quantiteAcceptee ?? 0 }}</td>
+            <td>{{ affectation.statut }}</td>
+            <td>
+              @if (saisies.has(affectation.id)) {
+                <label>
+                  Quantité reçue
+                  <input
+                    type="number"
+                    min="1"
+                    [(ngModel)]="saisies.get(affectation.id)!.quantite"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                </label>
+                <label>
+                  Date de réception
+                  <input
+                    type="date"
+                    [(ngModel)]="saisies.get(affectation.id)!.date"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="saisies.get(affectation.id)!.conforme"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                  Matériel conforme
+                </label>
+                @if (!saisies.get(affectation.id)!.conforme) {
+                  <label>
+                    Commentaire d'écart (obligatoire)
+                    <input
+                      type="text"
+                      maxlength="500"
+                      [(ngModel)]="saisies.get(affectation.id)!.commentaire"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                  </label>
+                }
+                <button type="button" (click)="confirmer(affectation)">Confirmer</button>
+              } @else {
+                <button type="button" (click)="preparerSaisie(affectation)">Réception…</button>
+              }
+              <button type="button" (click)="voirHistorique(affectation.id)">Historique</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @for (entree of historiqueEntrees; track entree[0]) {
+    <section>
+      <h4>Historique — affectation {{ entree[0].substring(0, 8) }}…</h4>
+      @if (entree[1].length === 0) {
+        <p>Aucune réception enregistrée.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Quantité</th>
+              <th>Cumul</th>
+              <th>Solde restant</th>
+              <th>Conforme</th>
+              <th>Commentaire d'écart</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reception of entree[1]; track reception.id) {
+              <tr>
+                <td>{{ reception.dateReception }}</td>
+                <td>{{ reception.quantiteRecue }}</td>
+                <td>{{ reception.cumulRecu }}</td>
+                <td>{{ reception.soldeRestant }}</td>
+                <td>{{ reception.conforme ? 'Oui' : 'Non' }}</td>
+                <td>{{ reception.commentaireEcart || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+</section>

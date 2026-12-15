@@ -1,0 +1,63 @@
+<section>
+  <h2>Journal d'audit (ADMIN)</h2>
+
+  @if (erreur()) {
+    <p class="alerte alerte-erreur" role="alert">{{ erreur() }}</p>
+  }
+
+  <form (ngSubmit)="filtrer()" #form="ngForm">
+    <label>
+      Action
+      <input name="action" [(ngModel)]="filtreAction" placeholder="Ex. RECEPTION_CONFIRMEE" />
+    </label>
+    <label>
+      Type de cible
+      <input name="cibleType" [(ngModel)]="filtreCibleType" placeholder="DON, AFFECTATION…" />
+    </label>
+    <label>
+      Du
+      <input name="debut" type="date" [(ngModel)]="filtreDebut" />
+    </label>
+    <label>
+      Au
+      <input name="fin" type="date" [(ngModel)]="filtreFin" />
+    </label>
+    <button type="submit">Filtrer</button>
+  </form>
+
+  @if (chargement()) {
+    <p>Chargement…</p>
+  } @else if (evenements().length === 0) {
+    <p>Aucun événement.</p>
+  } @else {
+    <p>{{ totalElements() }} événement(s)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Horodatage</th>
+          <th>Service source</th>
+          <th>Action</th>
+          <th>Cible</th>
+          <th>Acteur</th>
+          <th>Détails</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (evenement of evenements(); track evenement.id) {
+          <tr>
+            <td>{{ evenement.horodatage }}</td>
+            <td>{{ evenement.sourceService }}</td>
+            <td>{{ evenement.action }}</td>
+            <td>{{ evenement.cibleType }} / {{ evenement.cibleId.substring(0, 8) }}…</td>
+            <td>{{ evenement.acteurId ? evenement.acteurId.substring(0, 8) + '…' : 'système' }}</td>
+            <td>{{ evenement.details || '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <button type="button" (click)="pagePrecedente()" [disabled]="page === 0">Précédent</button>
+    <span>Page {{ page + 1 }}</span>
+    <button type="button" (click)="pageSuivante()">Suivant</button>
+  }
+</section>

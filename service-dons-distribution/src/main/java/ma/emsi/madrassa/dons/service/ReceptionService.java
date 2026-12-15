@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import ma.emsi.madrassa.dons.audit.AuditEvenementPublisher;
+import ma.emsi.madrassa.dons.audit.IndicateurPublisher;
 import ma.emsi.madrassa.dons.config.UtilisateurCourant;
 import ma.emsi.madrassa.dons.dto.PageResponse;
 import ma.emsi.madrassa.dons.dto.ReceptionRequest;
@@ -38,16 +39,19 @@ public class ReceptionService {
     private final ConfirmationReceptionRepository confirmationRepository;
     private final DonRepository donRepository;
     private final AuditEvenementPublisher auditPublisher;
+    private final IndicateurPublisher indicateurPublisher;
 
     public ReceptionService(
             AffectationRepository affectationRepository,
             ConfirmationReceptionRepository confirmationRepository,
             DonRepository donRepository,
-            AuditEvenementPublisher auditPublisher) {
+            AuditEvenementPublisher auditPublisher,
+            IndicateurPublisher indicateurPublisher) {
         this.affectationRepository = affectationRepository;
         this.confirmationRepository = confirmationRepository;
         this.donRepository = donRepository;
         this.auditPublisher = auditPublisher;
+        this.indicateurPublisher = indicateurPublisher;
     }
 
     /**
@@ -136,6 +140,12 @@ public class ReceptionService {
                         + ",soldeRestant=" + (plafond - cumul)
                         + ",conforme=" + conforme
                         + (conforme ? "" : ",commentaire=" + request.commentaireEcart()));
+
+        // F9 : une réception confirmée fait évoluer les indicateurs publics
+        // (renvoyés après commit, non bloquants — idem audit).
+        if (conforme) {
+            indicateurPublisher.demanderRecalculApresCommit("RECEPTION_CONFIRMEE");
+        }
 
         return ReceptionResponse.of(enregistree, cumul, plafond - cumul);
     }

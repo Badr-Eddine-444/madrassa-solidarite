@@ -1,0 +1,35 @@
+<section>
+  <h2>Indicateurs publics</h2>
+  <p>Statistiques agrégées du programme de dons — aucune donnée personnelle.</p>
+
+  @if (erreur()) {
+    <p class="alerte alerte-erreur" role="alert">{{ erreur() }}</p>
+  }
+
+  @if (chargement()) {
+    <p>Chargement…</p>
+  } @else if (indicateurs().length === 0) {
+    <p>Aucun indicateur disponible pour le moment.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Indicateur</th>
+          <th>Catégorie</th>
+          <th>Valeur</th>
+          <th>Dernière mise à jour</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (indicateur of indicateurs(); track indicateur.id) {
+          <tr>
+            <td>{{ libelle(indicateur.cle) }}</td>
+            <td>{{ indicateur.categorieCode || 'Toutes catégories' }}</td>
+            <td>{{ indicateur.valeur }}</td>
+            <td>{{ indicateur.dateModification }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

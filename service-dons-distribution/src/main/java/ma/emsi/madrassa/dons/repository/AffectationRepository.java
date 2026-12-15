@@ -59,4 +59,12 @@ public interface AffectationRepository extends JpaRepository<Affectation, UUID> 
 
     /** Affectations regroupées dans une opération (RM-07). */
     List<Affectation> findByOperationId(UUID operationId);
+
+    /** Affectations acceptées, non encore regroupées — pour le coordinateur (RM-07). */
+    Page<Affectation> findByDecisionInAndOperationIdIsNull(
+            Collection<DecisionAffectation> decisions, Pageable pageable);
+
+    /** Affectations actives d'une structure destinataire (réceptions, RM-08). */
+    Page<Affectation> findByStructureIdAndStatutNotIn(
+            UUID structureId, Collection<StatutAffectation> statuts, Pageable pageable);
 }

@@ -42,7 +42,22 @@ export class AffectationsService {
     });
   }
 
+  /** Décisions enregistrées (utilisé par l'écran coordinateur). */
   decider(id: string, demande: DecisionRequest): Observable<AffectationResponse> {
     return this.http.post<AffectationResponse>(`${this.baseUrl}/${id}/decision`, demande);
+  }
+
+  /** Affectations acceptées non regroupées, pour le coordinateur (RM-07). */
+  disponibles(page = 0, taille = 20): Observable<PageResponse<AffectationResponse>> {
+    return this.http.get<PageResponse<AffectationResponse>>(`${this.baseUrl}/disponibles`, {
+      params: { page, taille },
+    });
+  }
+
+  /** Affectations actives de la structure du représentant (réceptions, RM-08). */
+  mesAffectations(page = 0, taille = 20): Observable<PageResponse<AffectationResponse>> {
+    return this.http.get<PageResponse<AffectationResponse>>(`${this.baseUrl}/mes-affectations`, {
+      params: { page, taille },
+    });
   }
 }
