@@ -1,0 +1,107 @@
+<section aria-labelledby="profil-title">
+  <div class="page-header">
+    <div>
+      <h1 id="profil-title">Mon profil</h1>
+      <p>Consultez et modifiez les informations de votre compte.</p>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="card">Chargement du profil...</div>
+  } @else if (profil(); as user) {
+    <div class="profil-grid">
+      <div class="card">
+        <h2>Informations du compte</h2>
+        <dl class="meta-list">
+          <div>
+            <dt>Adresse e-mail</dt>
+            <dd>{{ user.email }}</dd>
+          </div>
+          <div>
+            <dt>Statut</dt>
+            <dd>
+              <span
+                class="badge"
+                [class.badge-success]="user.statut === 'ACTIF'"
+                [class.badge-danger]="user.statut === 'SUSPENDU'"
+              >
+                {{ user.statut }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Rôles</dt>
+            <dd class="roles-list">
+              @for (role of user.roles; track role) {
+                <span class="badge badge-info">{{ role }}</span>
+              }
+            </dd>
+          </div>
+          @if (user.dateCreation) {
+            <div>
+              <dt>Date de création</dt>
+              <dd>{{ user.dateCreation | date: 'dd/MM/yyyy HH:mm' }}</dd>
+            </div>
+          }
+        </dl>
+
+        <div class="structure-summary">
+          <h3>Structure rattachée</h3>
+          @if (structure(); as s) {
+            <p class="structure-line">
+              <strong>{{ s.nom }}</strong> ({{ s.type }})
+              <span [class]="structureBadgeClass(s.statut)">{{ s.statut }}</span>
+            </p>
+            <a routerLink="/ma-structure" class="btn btn-secondary btn-sm">Voir ma structure</a>
+          } @else if (user.structureId) {
+            <p>Structure rattachée (identifiant : {{ user.structureId }}).</p>
+            <a routerLink="/ma-structure" class="btn btn-secondary btn-sm">Voir ma structure</a>
+          } @else {
+            <p>Aucune structure bénéficiaire rattachée à votre compte.</p>
+            <a routerLink="/ma-structure" class="btn btn-secondary btn-sm">
+              Demander le rattachement d’une structure
+            </a>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Modifier mon profil</h2>
+        <form [formGroup]="form" (ngSubmit)="enregistrer()" class="form-grid" novalidate>
+          <div class="form-field">
+            <label for="profil-nom">Nom complet</label>
+            <input
+              id="profil-nom"
+              type="text"
+              formControlName="nom"
+              [attr.aria-invalid]="form.controls.nom.touched && form.controls.nom.invalid"
+            />
+            @if (form.controls.nom.touched && form.controls.nom.hasError('required')) {
+              <span class="field-error">Le nom est obligatoire.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="profil-password">Nouveau mot de passe (optionnel)</label>
+            <input
+              id="profil-password"
+              type="password"
+              formControlName="nouveauMotDePasse"
+              autocomplete="new-password"
+              placeholder="Laisser vide pour ne pas modifier"
+            />
+            <span class="field-hint">8 caractères minimum si vous souhaitez changer le mot de passe.</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  }
+</section>

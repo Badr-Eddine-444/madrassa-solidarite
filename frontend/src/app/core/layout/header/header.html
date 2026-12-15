@@ -1,1 +1,59 @@
-<p>header works!</p>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" routerLink="/besoins" (click)="closeMenu()">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>MadrassaSolidarité</span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="main-navigation"
+      aria-label="Ouvrir ou fermer le menu de navigation"
+      (click)="toggleMenu()"
+    >
+      Menu
+    </button>
+
+    <nav
+      id="main-navigation"
+      class="main-nav"
+      [class.open]="menuOpen()"
+      aria-label="Navigation principale"
+    >
+      <a routerLink="/besoins" routerLinkActive="active" (click)="closeMenu()">Besoins</a>
+
+      @if (authService.isAuthenticated()) {
+        @if (authService.hasAnyRole(['REPRESENTANT', 'ADMIN'])) {
+          <a routerLink="/mes-besoins" routerLinkActive="active" (click)="closeMenu()">Mes besoins</a>
+        }
+
+        <a routerLink="/ma-structure" routerLinkActive="active" (click)="closeMenu()">Ma structure</a>
+
+        @if (authService.hasRole('ADMIN')) {
+          <a routerLink="/admin/structures" routerLinkActive="active" (click)="closeMenu()">
+            Admin structures
+          </a>
+          <a routerLink="/admin/utilisateurs" routerLinkActive="active" (click)="closeMenu()">
+            Admin utilisateurs
+          </a>
+        }
+
+        <a routerLink="/profil" routerLinkActive="active" (click)="closeMenu()">Profil</a>
+
+        <button type="button" class="nav-logout" (click)="deconnexion()">Déconnexion</button>
+      } @else {
+        <a routerLink="/connexion" routerLinkActive="active" (click)="closeMenu()">Connexion</a>
+        <a
+          class="nav-cta"
+          routerLink="/inscription"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+        >
+          Inscription
+        </a>
+      }
+    </nav>
+  </div>
+</header>

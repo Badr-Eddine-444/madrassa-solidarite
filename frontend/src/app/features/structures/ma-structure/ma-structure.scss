@@ -1,0 +1,23 @@
+.status-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.status-header h2,
+.structure-form-card h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.structure-form-card {
+  max-width: 680px;
+}
+
+.form-intro {
+  margin: 0.5rem 0 1.25rem;
+  color: var(--color-text-muted);
+}

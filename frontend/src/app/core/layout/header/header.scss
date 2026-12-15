@@ -1,0 +1,123 @@
+.site-header {
+  background: var(--color-primary);
+  color: #ffffff;
+  border-bottom: 3px solid #08382e;
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.brand:hover {
+  color: #d1fae5;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--color-primary);
+  font-weight: 900;
+}
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.8rem;
+  border: 1.5px solid #ffffff;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main-nav {
+  display: none;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.5rem;
+}
+
+.main-nav.open {
+  display: flex;
+}
+
+.main-nav a,
+.nav-logout {
+  color: #ffffff;
+  text-decoration: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.93rem;
+  border: 1.5px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.main-nav a:hover,
+.nav-logout:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.main-nav a.active {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+.main-nav .nav-cta {
+  background: #ffffff;
+  color: var(--color-primary);
+}
+
+.main-nav .nav-cta:hover {
+  background: #ecfdf5;
+  color: var(--color-primary-hover);
+}
+
+.nav-logout {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+@media (min-width: 900px) {
+  .menu-toggle {
+    display: none;
+  }
+
+  .main-nav {
+    display: flex;
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    padding-top: 0;
+    gap: 0.35rem;
+  }
+}

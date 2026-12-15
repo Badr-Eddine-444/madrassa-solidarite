@@ -1,5 +1,9 @@
-<!-- Shell applicatif racine : le contenu routé s'affiche dans le router-outlet.
-     Le placeholder généré par `ng new` a été retiré au Sprint 6 (accès aux écrans
-     du périmètre Yassir via app.routes.ts) ; la navigation est portée par le
-     bandeau des écrans du périmètre (features/navigation/). -->
-<router-outlet />
+<div class="app-shell">
+  <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+  <app-header />
+  <app-toast-container />
+  <main id="main-content" class="app-main" tabindex="-1">
+    <router-outlet />
+  </main>
+  <app-footer />
+</div>

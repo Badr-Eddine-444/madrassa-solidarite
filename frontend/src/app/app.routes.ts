@@ -1,34 +1,118 @@
 import { Routes } from '@angular/router';
+import { roleGuard } from './core/auth/role.guard';
+
+// Écrans du périmètre Dons / Affectations / Audit
 import { DonList } from './features/dons/don-list/don-list';
 import { AffectationDecisions } from './features/affectations/decisions/affectation-decisions';
 import { CoordinateurConsole } from './features/affectations/coordinateur/coordinateur-console';
 import { AffectationReceptions } from './features/affectations/receptions/affectation-receptions';
 import { AuditJournal } from './features/audit/journal/audit-journal';
 import { IndicateursPublics } from './features/audit/indicateurs/indicateurs-publics';
-import { NotFound } from './shared/not-found/not-found';
 
-/**
- * Routes du périmètre Yassir (Sprints 4–5), rendues accessibles au Sprint 6
- * (demande utilisateur du 2026-12-15). Préfixe collectif /api/v1 conservé
- * côté API ; les chemins d'URL ci-dessous sont les chemins frontend.
- *
- * Aucun guard n'est appliqué : roleGuard/Auth sont encore des stubs collectifs
- * (core/auth) qui ne lisent aucune identité — les attacher maintenant
- * n'apporterait aucune protection réelle. Les contrôles d'accès effectifs
- * restent côté backend (401 sans identité Gateway, 403 par rôle/objet).
- * Le branchement collectif (rôles JWT) reste à faire par l'équipe.
- *
- * Les composants des autres membres (besoins, structures, auth, dashboard)
- * ne sont volontairement pas routés ici : ils restent en squelettes
- * collectifs non livrés à router par leurs propriétaires.
- */
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'dons' },
-  { path: 'dons', component: DonList },
-  { path: 'affectations/decider', component: AffectationDecisions },
-  { path: 'affectations/coordinateur', component: CoordinateurConsole },
-  { path: 'affectations/receptions', component: AffectationReceptions },
-  { path: 'audit', component: AuditJournal },
-  { path: 'indicateurs', component: IndicateursPublics },
-  { path: '**', component: NotFound },
+  // Accueil
+  {
+    path: '',
+    redirectTo: 'besoins',
+    pathMatch: 'full',
+  },
+
+  // Fonctionnalités collectives : Badr
+  {
+    path: 'besoins',
+    loadComponent: () =>
+      import('./features/besoins/besoin-list/besoin-list').then((m) => m.BesoinList),
+    title: 'Besoins publiés — MadrassaSolidarité',
+  },
+  {
+    path: 'connexion',
+    loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
+    title: 'Connexion — MadrassaSolidarité',
+  },
+  {
+    path: 'inscription',
+    loadComponent: () => import('./features/auth/register/register').then((m) => m.Register),
+    title: 'Inscription — MadrassaSolidarité',
+  },
+  {
+    path: 'profil',
+    canActivate: [roleGuard],
+    loadComponent: () => import('./features/profil/profil/profil').then((m) => m.Profil),
+    title: 'Mon profil — MadrassaSolidarité',
+  },
+  {
+    path: 'ma-structure',
+    canActivate: [roleGuard],
+    loadComponent: () =>
+      import('./features/structures/ma-structure/ma-structure').then((m) => m.MaStructure),
+    title: 'Ma structure — MadrassaSolidarité',
+  },
+  {
+    path: 'mes-besoins',
+    canActivate: [roleGuard],
+    data: { roles: ['REPRESENTANT', 'ADMIN'] },
+    loadComponent: () =>
+      import('./features/besoins/mes-besoins/mes-besoins').then((m) => m.MesBesoins),
+    title: 'Mes besoins — MadrassaSolidarité',
+  },
+  {
+    path: 'admin/structures',
+    canActivate: [roleGuard],
+    data: { roles: ['ADMIN'] },
+    loadComponent: () => import('./features/admin/structures/structures').then((m) => m.Structures),
+    title: 'Administration des structures — MadrassaSolidarité',
+  },
+  {
+    path: 'admin/utilisateurs',
+    canActivate: [roleGuard],
+    data: { roles: ['ADMIN'] },
+    loadComponent: () =>
+      import('./features/admin/utilisateurs/utilisateurs').then((m) => m.AdminUtilisateurs),
+    title: 'Administration des utilisateurs — MadrassaSolidarité',
+  },
+
+  // Fonctionnalités métier : Yassir
+  {
+    path: 'dons',
+    canActivate: [roleGuard],
+    component: DonList,
+    title: 'Gestion des dons — MadrassaSolidarité',
+  },
+  {
+    path: 'affectations/decider',
+    canActivate: [roleGuard],
+    component: AffectationDecisions,
+    title: 'Décisions des affectations — MadrassaSolidarité',
+  },
+  {
+    path: 'affectations/coordinateur',
+    canActivate: [roleGuard],
+    component: CoordinateurConsole,
+    title: 'Console coordinateur — MadrassaSolidarité',
+  },
+  {
+    path: 'affectations/receptions',
+    canActivate: [roleGuard],
+    component: AffectationReceptions,
+    title: 'Réceptions — MadrassaSolidarité',
+  },
+  {
+    path: 'audit',
+    canActivate: [roleGuard],
+    component: AuditJournal,
+    title: 'Journal d’audit — MadrassaSolidarité',
+  },
+  {
+    path: 'indicateurs',
+    canActivate: [roleGuard],
+    component: IndicateursPublics,
+    title: 'Indicateurs — MadrassaSolidarité',
+  },
+
+  // Page introuvable
+  {
+    path: '**',
+    loadComponent: () => import('./shared/not-found/not-found').then((m) => m.NotFound),
+    title: 'Page introuvable — MadrassaSolidarité',
+  },
 ];

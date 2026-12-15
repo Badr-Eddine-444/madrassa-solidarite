@@ -1,0 +1,22 @@
+<div class="toast-region" aria-live="polite" aria-label="Notifications">
+  @for (item of notificationService.notifications(); track item.id) {
+    <div
+      class="toast"
+      [class.toast-success]="item.type === 'success'"
+      [class.toast-error]="item.type === 'error'"
+      [class.toast-warning]="item.type === 'warning'"
+      [class.toast-info]="item.type === 'info'"
+      [attr.role]="item.type === 'error' ? 'alert' : 'status'"
+    >
+      <span class="toast-message">{{ item.message }}</span>
+      <button
+        type="button"
+        class="toast-close"
+        (click)="notificationService.dismiss(item.id)"
+        aria-label="Fermer la notification"
+      >
+        ×
+      </button>
+    </div>
+  }
+</div>

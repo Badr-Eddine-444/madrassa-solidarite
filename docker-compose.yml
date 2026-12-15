@@ -10,6 +10,11 @@ services:
       - "5433:5432"
     volumes:
       - db_utilisateurs_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   db-besoins:
     image: postgres:16
@@ -22,6 +27,11 @@ services:
       - "5434:5432"
     volumes:
       - db_besoins_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   db-dons:
     image: postgres:16
@@ -34,6 +44,11 @@ services:
       - "5435:5432"
     volumes:
       - db_dons_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   db-audit:
     image: postgres:16
@@ -46,6 +61,75 @@ services:
       - "5436:5432"
     volumes:
       - db_audit_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  service-utilisateurs-structures:
+    build:
+      context: ./service-utilisateurs-structures
+    container_name: service-utilisateurs-structures
+    depends_on:
+      db-utilisateurs:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-utilisateurs:5432/db_utilisateurs
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      AUDIT_SERVICE_URL: ${AUDIT_SERVICE_URL:-http://service-audit-statistiques:8084}
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+
+  service-besoins:
+    build:
+      context: ./service-besoins
+    container_name: service-besoins
+    depends_on:
+      db-besoins:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-besoins:5432/db_besoins
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      SERVICE_UTILISATEURS_URL: http://service-utilisateurs-structures:8081
+      SERVICE_DONS_URL: ${SERVICE_DONS_URL:-http://service-dons-distribution:8083}
+      SERVICE_AUDIT_URL: ${SERVICE_AUDIT_URL:-http://service-audit-statistiques:8084}
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: ./gateway
+    container_name: gateway
+    depends_on:
+      - service-utilisateurs-structures
+      - service-besoins
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      SERVICE_UTILISATEURS_URL: http://service-utilisateurs-structures:8081
+      SERVICE_BESOINS_URL: http://service-besoins:8082
+      SERVICE_DONS_URL: ${SERVICE_DONS_URL:-http://service-dons-distribution:8083}
+      SERVICE_AUDIT_URL: ${SERVICE_AUDIT_URL:-http://service-audit-statistiques:8084}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    depends_on:
+      - gateway
+    ports:
+      - "4200:80"
+    restart: unless-stopped
 
 volumes:
   db_utilisateurs_data:
