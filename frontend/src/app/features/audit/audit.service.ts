@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { PageResponse } from '../dons/dons.service';
 
 /** Aligné sur EvenementAuditResponse (service-audit-statistiques). */
@@ -26,7 +27,7 @@ export interface IndicateurResponse {
   dateModification: string;
 }
 
-/** Filtres du journal d'audit (endpoint GET /api/v1/evenements, ADMIN). */
+/** Filtres du journal d'audit (endpoint GET /api/v1/audit/evenements, ADMIN). */
 export interface AuditFiltres {
   action?: string;
   cibleType?: string;
@@ -60,12 +61,15 @@ export class AuditService {
     if (filtres.fin) {
       params = params.set('fin', filtres.fin);
     }
-    return this.http.get<PageResponse<EvenementAuditResponse>>('/api/v1/evenements', { params });
+    return this.http.get<PageResponse<EvenementAuditResponse>>(
+      `${environment.apiUrl}/audit/evenements`,
+      { params },
+    );
   }
 
   /** Lecture publique des indicateurs agrégés (aucune donnée personnelle). */
   consulterIndicateurs(cle?: string): Observable<IndicateurResponse[]> {
     const params = cle ? new HttpParams().set('cle', cle) : new HttpParams();
-    return this.http.get<IndicateurResponse[]>('/api/v1/indicateurs', { params });
+    return this.http.get<IndicateurResponse[]>(`${environment.apiUrl}/audit/indicateurs`, { params });
   }
 }

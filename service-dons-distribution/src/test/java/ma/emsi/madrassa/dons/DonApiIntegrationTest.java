@@ -46,8 +46,8 @@ class DonApiIntegrationTest {
         String donId =
                 mockMvc.perform(
                                 post("/api/v1/dons")
-                                        .header("X-Utilisateur-Id", donateurId)
-                                        .header("X-Utilisateur-Roles", "DONATEUR")
+                                        .header("X-User-Id", donateurId)
+                                        .header("X-User-Roles", "DONATEUR")
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content("""
                                                 {"categorieCode":"CAHIERS","quantiteProposee":20,
@@ -64,32 +64,32 @@ class DonApiIntegrationTest {
 
         mockMvc.perform(
                         get("/api/v1/dons/mes-dons")
-                                .header("X-Utilisateur-Id", donateurId)
-                                .header("X-Utilisateur-Roles", "DONATEUR"))
+                                .header("X-User-Id", donateurId)
+                                .header("X-User-Roles", "DONATEUR"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.contenu[0].id").value(id));
 
         mockMvc.perform(
                         get("/api/v1/dons/non-cibles")
-                                .header("X-Utilisateur-Id", UUID.randomUUID())
-                                .header("X-Utilisateur-Roles", "COORDINATEUR"))
+                                .header("X-User-Id", UUID.randomUUID())
+                                .header("X-User-Roles", "COORDINATEUR"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.contenu[0].id").value(id));
 
         mockMvc.perform(
                         post("/api/v1/dons/" + id + "/annulation")
-                                .header("X-Utilisateur-Id", UUID.randomUUID())
-                                .header("X-Utilisateur-Roles", "DONATEUR")
+                                .header("X-User-Id", UUID.randomUUID())
+                                .header("X-User-Roles", "DONATEUR")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("{\"motif\":\"Plus disponible\"}"))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(
                         post("/api/v1/dons/" + id + "/annulation")
-                                .header("X-Utilisateur-Id", donateurId)
-                                .header("X-Utilisateur-Roles", "DONATEUR")
+                                .header("X-User-Id", donateurId)
+                                .header("X-User-Roles", "DONATEUR")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("{\"motif\":\"Plus disponible\"}"))
                 .andExpect(status().isOk())
@@ -99,8 +99,8 @@ class DonApiIntegrationTest {
         // Double annulation : conflit métier, pas de réactivation silencieuse (RM-09)
         mockMvc.perform(
                         post("/api/v1/dons/" + id + "/annulation")
-                                .header("X-Utilisateur-Id", donateurId)
-                                .header("X-Utilisateur-Roles", "DONATEUR")
+                                .header("X-User-Id", donateurId)
+                                .header("X-User-Roles", "DONATEUR")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("{\"motif\":\"Encore\"}"))
                 .andExpect(status().isConflict());
@@ -110,8 +110,8 @@ class DonApiIntegrationTest {
     void donCibleAvecBesoinsInjoignable_refuse503() throws Exception {
         mockMvc.perform(
                         post("/api/v1/dons")
-                                .header("X-Utilisateur-Id", donateurId)
-                                .header("X-Utilisateur-Roles", "DONATEUR")
+                                .header("X-User-Id", donateurId)
+                                .header("X-User-Roles", "DONATEUR")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {"categorieCode":"CAHIERS","quantiteProposee":5,

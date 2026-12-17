@@ -2,6 +2,7 @@ package ma.emsi.madrassa.dons.controller;
 
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import ma.emsi.madrassa.dons.config.UtilisateurConnecte;
 import ma.emsi.madrassa.dons.config.UtilisateurCourant;
@@ -83,5 +84,17 @@ public class AffectationController {
     @GetMapping("/internal/v1/couvertures")
     public List<CouvertureResponse> couvertures(@RequestParam("besoinIds") List<UUID> besoinIds) {
         return affectationService.couvertures(besoinIds);
+    }
+
+    /**
+     * Contrat réel attendu par Badr ({@code DonsClientService}) :
+     * {@code GET /internal/couvertures?besoinIds=id1,id2} → carte
+     * {@code {besoinId → quantité couverte}}, où la couverture = quantité
+     * acceptée (décisions ACCEPTÉE/PARTIELLEMENT_ACCEPTÉE). Conservé en
+     * parallèle de l'endpoint riche ci-dessus, inchangé.
+     */
+    @GetMapping("/internal/couvertures")
+    public Map<UUID, Integer> couverturesBadr(@RequestParam("besoinIds") List<UUID> besoinIds) {
+        return affectationService.couverturesCarte(besoinIds);
     }
 }

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { PageResponse } from '../dons/dons.service';
 
 /** Aligné sur AffectationResponse (service-dons-distribution). */
@@ -34,7 +35,7 @@ export interface DecisionRequest {
 @Injectable({ providedIn: 'root' })
 export class AffectationsService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/v1/affectations';
+  private readonly baseUrl = `${environment.apiUrl}/affectations`;
 
   aDecider(page = 0, taille = 20): Observable<PageResponse<AffectationResponse>> {
     return this.http.get<PageResponse<AffectationResponse>>(`${this.baseUrl}/a-decider`, {

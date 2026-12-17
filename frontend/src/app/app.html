@@ -1,7 +1,11 @@
 <div class="app-shell">
   <a class="skip-link" href="#main-content">Aller au contenu principal</a>
   <app-header />
+  <app-perimetre-nav />
   <app-toast-container />
+  <!-- Header collectif (Badr) : liens génériques ; la barre « Dons &
+       distribution » (périmètre Yassir) s'affiche dessous, collante,
+       filtrée par rôle, masquée hors connexion. -->
   <main id="main-content" class="app-main" tabindex="-1">
     <router-outlet />
   </main>

@@ -1,31 +1,54 @@
+/* Pied de page institutionnel : forêt profond, liens clairs,
+   hover doré. Contenu et liens inchangés. */
 .site-footer {
-  background: #ffffff;
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text-muted);
+  background: var(--color-forest);
+  color: rgba(255, 255, 255, 0.88);
   font-size: 0.9rem;
+  margin-top: auto;
 }
 
 .footer-inner {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1.25rem 1rem;
+  padding: 1.5rem 1rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.75rem 2rem;
 }
 
 .footer-inner p {
   margin: 0;
 }
 
+.footer-inner strong {
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.5rem 1.4rem;
 }
 
 .footer-links a {
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
   font-weight: 600;
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+  border-color: var(--color-accent);
+}
+
+.footer-links a:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }

@@ -30,7 +30,7 @@ describe('DonList', () => {
     const err = new HttpErrorResponse({
       status: 200,
       error: '<!doctype html><html lang="en"><head>…',
-      url: '/api/v1/dons/mes-dons',
+      url: 'http://localhost:8080/api/v1/dons/mes-dons',
     });
     expect(messageErreurApi(err)).toContain('Réponse non JSON (HTTP 200)');
     expect(messageErreurApi(err)).not.toBe('Erreur HTTP 200');
@@ -40,8 +40,17 @@ describe('DonList', () => {
     const err = new HttpErrorResponse({
       status: 409,
       error: { detail: 'Quantité supérieure au solde — RM-06' },
-      url: '/api/v1/affectations',
+      url: 'http://localhost:8080/api/v1/affectations',
     });
     expect(messageErreurApi(err)).toBe('Quantité supérieure au solde — RM-06');
+  });
+
+  it('statutLibelle reformate les statuts du backend sans en inventer', () => {
+    const cmp = component as unknown as { statutLibelle: (s: string) => string };
+    expect(cmp.statutLibelle('PROPOSE')).toBe('Proposé');
+    expect(cmp.statutLibelle('PARTIELLEMENT_AFFECTE')).toBe('Partiellement affecté');
+    expect(cmp.statutLibelle('ANNULE')).toBe('Annulé');
+    // Statut inconnu : le code brut est affiché tel quel.
+    expect(cmp.statutLibelle('STATUT_INCONNU')).toBe('STATUT_INCONNU');
   });
 });

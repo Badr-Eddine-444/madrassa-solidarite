@@ -6,11 +6,12 @@ import java.util.UUID;
 /**
  * Identité de l'appelant.
  *
- * <p>TRANSITOIRE (Sprint 1) : lue depuis les en-têtes {@code X-Utilisateur-Id}
- * et {@code X-Utilisateur-Roles} posés par la Gateway. À remplacer par la
- * validation du JWT émis par service-utilisateurs-structures dès que le
- * contrat JWT de Badr est figé (semaines 5–7 du guide personnel). L'identité
- * ne viendra jamais du corps de la requête (§9 du guide de Yassir).
+ * <p>Identité transmise par la Gateway (JwtGatewayFilter de Badr) via les
+ * en-têtes {@code X-User-Id}, {@code X-User-Roles} et {@code X-Structure-Id}
+ * (anciennement {@code X-Utilisateur-Id} / {@code X-Utilisateur-Roles} aux
+ * Sprints 1-5, acceptés en repli). L'identité ne viendra jamais du corps de
+ * la requête. Rôles réels de l'équipe : DONATEUR, REPRESENTANT,
+ * COORDINATEUR, ADMIN.
  */
 public record UtilisateurCourant(UUID id, Set<String> roles, UUID structureId) {
 

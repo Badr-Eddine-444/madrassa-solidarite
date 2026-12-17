@@ -11,14 +11,17 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.client.RestClient;
 
 /**
- * Publication des événements d'audit vers {@code POST /internal/v1/evenements}
- * du service-audit-statistiques (guide global §9).
+ * Publication des événements d'audit vers le contrat réel des émetteurs
+ * 8081/8082 de Badr : {@code POST /internal/audit/evenements} du
+ * service-audit-statistiques. {@code POST /internal/v1/evenements} est
+ * conservé pour les émetteurs historiques (Sprints 1-5).
  *
  * <p>Envoi après commit de la transaction métier, non bloquant : un échec
  * d'audit est journalisé en WARN et ne fait pas échouer l'action métier
  * (Sprint 1 ; un journal tampon type outbox est une évolution ultérieure à
  * arbitrer avec Badr, §4.3 du guide de Yassir). L'id d'événement assure
- * l'idempotence côté réception.
+ * l'idempotence côté réception (l'émetteur Badr n'en fournit pas : id
+ * généré côté serveur).
  */
 @Component
 public class AuditEvenementPublisher {
@@ -59,7 +62,7 @@ public class AuditEvenementPublisher {
         try {
             restClient
                     .post()
-                    .uri("/internal/v1/evenements")
+                    .uri("/internal/audit/evenements")
                     .body(new EvenementAuditRequest(
                             commande.id(),
                             SOURCE_SERVICE,

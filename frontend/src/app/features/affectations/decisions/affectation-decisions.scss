@@ -1,34 +1,15 @@
-.alerte {
-  padding: 0.5rem 0.75rem;
-  border-radius: 4px;
+/* Harmonisation : classes du design system collectif (styles.scss de Badr) ;
+   ajustements locaux uniquement. */
+.decision-controls {
+  align-items: center;
 }
 
-.alerte-erreur {
-  background: #fdecea;
-  color: #7a1f1f;
+.input-inline {
+  width: min(11rem, 100%);
 }
 
-.alerte-succes {
-  background: #e6f4ea;
-  color: #1e5c2e;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-
-th,
-td {
-  border: 1px solid #ddd;
-  padding: 0.4rem 0.6rem;
-  text-align: left;
-}
-
-td button {
-  margin-right: 0.25rem;
-}
-
-td input {
-  margin-right: 0.25rem;
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  word-break: break-all;
 }

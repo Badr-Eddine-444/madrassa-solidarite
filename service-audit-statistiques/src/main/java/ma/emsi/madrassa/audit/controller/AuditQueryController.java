@@ -15,11 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Consultation du journal d'audit, réservée à l'ADMIN (RM-12, moindre
- * privilège). TRANSITOIRE : le rôle est lu depuis l'en-tête posé par la
- * Gateway, en attendant la validation JWT (contrat de Badr à figer).
+ * privilège). Le rôle est lu depuis l'en-tête {@code X-User-Roles} posé par
+ * la Gateway (contrat réel de Badr ; l'ancien nom français est accepté en
+ * repli). Chemin sous {@code /api/v1/audit/**} : c'est le préfixe réellement
+ * routé par la Gateway vers ce service.
  */
 @RestController
-@RequestMapping("/api/v1/evenements")
+@RequestMapping("/api/v1/audit/evenements")
 public class AuditQueryController {
 
     private final AuditService auditService;
@@ -30,7 +32,8 @@ public class AuditQueryController {
 
     @GetMapping
     public PageResponse<EvenementAuditResponse> consulter(
-            @RequestHeader(value = "X-Utilisateur-Roles", required = false) String roles,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles,
+            @RequestHeader(value = "X-Utilisateur-Roles", required = false) String rolesLegacy,
             @RequestParam(required = false) String action,
             @RequestParam(required = false) String cibleType,
             @RequestParam(required = false) String cibleId,
@@ -41,7 +44,8 @@ public class AuditQueryController {
                     Instant fin,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int taille) {
-        if (!aRoleAdmin(roles)) {
+        String rolesEffectifs = (roles == null || roles.isBlank()) ? rolesLegacy : roles;
+        if (!aRoleAdmin(rolesEffectifs)) {
             throw new AccesRefuseAuditException("Lecture du journal d'audit réservée à l'ADMIN");
         }
         return auditService.consulter(action, cibleType, cibleId, acteurId, debut, fin, page, taille);

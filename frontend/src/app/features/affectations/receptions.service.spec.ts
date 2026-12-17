@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { environment } from '../../../environments/environment';
 import { ReceptionsService } from './receptions.service';
 
 describe('ReceptionsService', () => {
@@ -27,7 +28,7 @@ describe('ReceptionsService', () => {
       })
       .subscribe();
 
-    const req = httpMock.expectOne('/api/v1/affectations/a1/receptions');
+    const req = httpMock.expectOne(`${environment.apiUrl}/affectations/a1/receptions`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body.quantiteRecue).toBe(12);
     req.flush({});
@@ -35,7 +36,7 @@ describe('ReceptionsService', () => {
 
   it("historique envoie GET /receptions pagine", () => {
     service.historique('a1').subscribe();
-    const req = httpMock.expectOne((r) => r.url === '/api/v1/affectations/a1/receptions');
+    const req = httpMock.expectOne((r) => r.url === `${environment.apiUrl}/affectations/a1/receptions`);
     expect(req.request.method).toBe('GET');
     req.flush({ contenu: [], page: 0, taille: 20, totalElements: 0, totalPages: 0 });
   });

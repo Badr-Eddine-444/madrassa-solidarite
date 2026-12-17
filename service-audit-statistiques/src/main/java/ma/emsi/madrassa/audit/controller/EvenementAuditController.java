@@ -8,15 +8,16 @@ import ma.emsi.madrassa.audit.service.AuditService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Endpoint interne d'ingestion des événements d'audit (guide global §9).
- * Non exposé par la Gateway : seuls les services l'appellent.
+ * Endpoint interne d'ingestion des événements d'audit.
+ * {@code POST /internal/audit/evenements} = chemin réel des émetteurs
+ * 8081/8082 de Badr ; {@code POST /internal/v1/evenements} conservé pour
+ * mon publisher historique et ses tests. Non exposé par la Gateway
+ * (le filtre Gateway rejette /internal/**) : seuls les services l'appellent.
  */
 @RestController
-@RequestMapping("/internal/v1/evenements")
 public class EvenementAuditController {
 
     private final AuditService auditService;
@@ -25,11 +26,11 @@ public class EvenementAuditController {
         this.auditService = auditService;
     }
 
-    @PostMapping
+    @PostMapping({"/internal/audit/evenements", "/internal/v1/evenements"})
     public ResponseEntity<EvenementAuditResponse> ingerer(
             @Valid @RequestBody EvenementAuditRequest request) {
         EvenementAuditResponse evenement = auditService.ingerer(request);
-        return ResponseEntity.created(URI.create("/internal/v1/evenements/" + evenement.id()))
+        return ResponseEntity.created(URI.create("/internal/audit/evenements/" + evenement.id()))
                 .body(evenement);
     }
 }

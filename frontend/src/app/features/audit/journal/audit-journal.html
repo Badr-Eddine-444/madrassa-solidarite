@@ -1,64 +1,81 @@
-<app-perimetre-nav />
-<section>
-  <h2>Journal d'audit (ADMIN)</h2>
+<section aria-labelledby="audit-title">
+  <div class="page-header">
+    <div>
+      <h1 id="audit-title">Journal d'audit</h1>
+      <p>Traçabilité des opérations (RM-12), lecture réservée ADMIN. Journal append-only.</p>
+    </div>
+  </div>
 
   @if (erreur()) {
-    <p class="alerte alerte-erreur" role="alert">{{ erreur() }}</p>
+    <div class="alert alert-error" role="alert">{{ erreur() }}</div>
   }
 
-  <form (ngSubmit)="filtrer()" #form="ngForm">
-    <label>
-      Action
-      <input name="action" [(ngModel)]="filtreAction" placeholder="Ex. RECEPTION_CONFIRMEE" />
-    </label>
-    <label>
-      Type de cible
-      <input name="cibleType" [(ngModel)]="filtreCibleType" placeholder="DON, AFFECTATION…" />
-    </label>
-    <label>
-      Du
-      <input name="debut" type="date" [(ngModel)]="filtreDebut" />
-    </label>
-    <label>
-      Au
-      <input name="fin" type="date" [(ngModel)]="filtreFin" />
-    </label>
-    <button type="submit">Filtrer</button>
+  <form class="card filters-card" (ngSubmit)="filtrer()" #form="ngForm" aria-label="Filtrer le journal d'audit">
+    <div class="filters-grid">
+      <div class="form-field">
+        <label for="filtre-action">Action</label>
+        <input id="filtre-action" name="action" [(ngModel)]="filtreAction" placeholder="Ex. RECEPTION_CONFIRMEE" />
+      </div>
+      <div class="form-field">
+        <label for="filtre-cibleType">Type de cible</label>
+        <input id="filtre-cibleType" name="cibleType" [(ngModel)]="filtreCibleType" placeholder="DON, AFFECTATION…" />
+      </div>
+      <div class="form-field">
+        <label for="filtre-debut">Du</label>
+        <input id="filtre-debut" name="debut" type="date" [(ngModel)]="filtreDebut" />
+      </div>
+      <div class="form-field">
+        <label for="filtre-fin">Au</label>
+        <input id="filtre-fin" name="fin" type="date" [(ngModel)]="filtreFin" />
+      </div>
+    </div>
+    <div class="actions-row filters-actions">
+      <button type="submit" class="btn btn-primary">Filtrer</button>
+      <button type="button" class="btn btn-secondary" (click)="reinitialiserFiltres()">
+        Réinitialiser
+      </button>
+    </div>
   </form>
 
   @if (chargement()) {
-    <p>Chargement…</p>
+    <p class="empty-state">Chargement…</p>
   } @else if (evenements().length === 0) {
-    <p>Aucun événement.</p>
+    <div class="card empty-state">Aucun événement.</div>
   } @else {
-    <p>{{ totalElements() }} événement(s)</p>
-    <table>
-      <thead>
-        <tr>
-          <th>Horodatage</th>
-          <th>Service source</th>
-          <th>Action</th>
-          <th>Cible</th>
-          <th>Acteur</th>
-          <th>Détails</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (evenement of evenements(); track evenement.id) {
+    <p class="meta-count">{{ totalElements() }} événement(s)</p>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
           <tr>
-            <td>{{ evenement.horodatage }}</td>
-            <td>{{ evenement.sourceService }}</td>
-            <td>{{ evenement.action }}</td>
-            <td>{{ evenement.cibleType }} / {{ evenement.cibleId.substring(0, 8) }}…</td>
-            <td>{{ evenement.acteurId ? evenement.acteurId.substring(0, 8) + '…' : 'système' }}</td>
-            <td>{{ evenement.details || '—' }}</td>
+            <th scope="col">Horodatage</th>
+            <th scope="col">Service source</th>
+            <th scope="col">Action</th>
+            <th scope="col">Cible</th>
+            <th scope="col">Acteur</th>
+            <th scope="col">Détails</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (evenement of evenements(); track evenement.id) {
+            <tr>
+              <td class="mono">{{ evenement.horodatage }}</td>
+              <td>{{ evenement.sourceService }}</td>
+              <td><span class="badge badge-neutral">{{ evenement.action }}</span></td>
+              <td class="mono">{{ evenement.cibleType }} / {{ evenement.cibleId.substring(0, 8) }}…</td>
+              <td class="mono">{{ evenement.acteurId ? evenement.acteurId.substring(0, 8) + '…' : 'système' }}</td>
+              <td>{{ evenement.details || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
 
-    <button type="button" (click)="pagePrecedente()" [disabled]="page === 0">Précédent</button>
-    <span>Page {{ page + 1 }}</span>
-    <button type="button" (click)="pageSuivante()">Suivant</button>
+    <nav class="pagination-bar" aria-label="Pagination du journal">
+      <button type="button" class="btn btn-secondary" (click)="pagePrecedente()" [disabled]="page === 0">
+        Précédent
+      </button>
+      <span class="pagination-info">Page {{ page + 1 }}</span>
+      <button type="button" class="btn btn-secondary" (click)="pageSuivante()">Suivant</button>
+    </nav>
   }
 </section>

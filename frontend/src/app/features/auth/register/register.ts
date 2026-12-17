@@ -33,7 +33,7 @@ export class Register {
     {
       nom: ['', [Validators.required, Validators.maxLength(120)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(180)]],
-      typeCompte: ['DONATEUR' as Extract<RoleCode, 'DONATEUR' | 'REPRESENTANT'>],
+      typeCompte: ['DONATEUR' as Extract<RoleCode, 'DONATEUR' | 'REPRESENTANT' | 'COORDINATEUR'>],
       motDePasse: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(100)]],
       confirmationMotDePasse: ['', [Validators.required]],
     },
@@ -60,7 +60,13 @@ export class Register {
         next: () => {
           this.loading.set(false);
           this.notificationService.success('Compte créé avec succès.');
-          this.router.navigate([typeCompte === 'REPRESENTANT' ? '/ma-structure' : '/besoins']);
+          const destination =
+            typeCompte === 'REPRESENTANT'
+              ? '/ma-structure'
+              : typeCompte === 'COORDINATEUR'
+                ? '/affectations/coordinateur'
+                : '/besoins';
+          this.router.navigate([destination]);
         },
         error: (err) => {
           this.loading.set(false);

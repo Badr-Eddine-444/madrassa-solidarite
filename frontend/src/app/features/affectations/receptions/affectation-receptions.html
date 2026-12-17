@@ -1,114 +1,181 @@
-<app-perimetre-nav />
-<section>
-  <h2>Réceptions de matériel (RM-08)</h2>
+<section aria-labelledby="receptions-title">
+  <div class="page-header">
+    <div>
+      <h1 id="receptions-title">Réceptions de matériel</h1>
+      <p>
+        Confirmations de réception du représentant destinataire (RM-08) : quantités partielles ou
+        complètes, écarts tracés, historique append-only.
+      </p>
+    </div>
+  </div>
+
+  @if (structureManquante()) {
+    <div class="alert alert-warning" role="alert">
+      <strong>Aucune structure bénéficiaire rattachée à votre compte.</strong>
+      Les réceptions sont réservées au représentant d'une structure destinataire (RM-08). Le
+      rattachement est effectué par un administrateur : déclarez votre établissement depuis
+      <a routerLink="/ma-structure">Ma structure</a>, puis faites-le valider.
+    </div>
+  }
 
   @if (erreur()) {
-    <p class="alerte alerte-erreur" role="alert">{{ erreur() }}</p>
+    <div class="alert alert-error" role="alert">{{ erreur() }}</div>
   }
   @if (succes()) {
-    <p class="alerte alerte-succes" role="status">{{ succes() }}</p>
+    <div class="alert alert-success" role="status">{{ succes() }}</div>
   }
 
   @if (chargement()) {
-    <p>Chargement…</p>
-  } @else if (affectations().length === 0) {
-    <p>Aucune affectation active pour votre structure.</p>
-  } @else {
-    <table>
-      <thead>
-        <tr>
-          <th>Affectation</th>
-          <th>Acceptée</th>
-          <th>Statut</th>
-          <th>Confirmer une réception</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (affectation of affectations(); track affectation.id) {
+    <p class="empty-state">Chargement…</p>
+  } @else if (!structureManquante() && affectations().length === 0) {
+    <div class="card empty-state">Aucune affectation active pour votre structure.</div>
+  } @else if (!structureManquante()) {
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
           <tr>
-            <td>{{ affectation.id.substring(0, 8) }}…</td>
-            <td>{{ affectation.quantiteAcceptee ?? 0 }}</td>
-            <td>{{ affectation.statut }}</td>
-            <td>
-              @if (saisies.has(affectation.id)) {
-                <label>
-                  Quantité reçue
-                  <input
-                    type="number"
-                    min="1"
-                    [(ngModel)]="saisies.get(affectation.id)!.quantite"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </label>
-                <label>
-                  Date de réception
-                  <input
-                    type="date"
-                    [(ngModel)]="saisies.get(affectation.id)!.date"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    [(ngModel)]="saisies.get(affectation.id)!.conforme"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                  Matériel conforme
-                </label>
-                @if (!saisies.get(affectation.id)!.conforme) {
-                  <label>
-                    Commentaire d'écart (obligatoire)
-                    <input
-                      type="text"
-                      maxlength="500"
-                      [(ngModel)]="saisies.get(affectation.id)!.commentaire"
-                      [ngModelOptions]="{ standalone: true }"
-                    />
-                  </label>
-                }
-                <button type="button" (click)="confirmer(affectation)">Confirmer</button>
-              } @else {
-                <button type="button" (click)="preparerSaisie(affectation)">Réception…</button>
-              }
-              <button type="button" (click)="voirHistorique(affectation.id)">Historique</button>
-            </td>
+            <th scope="col">Affectation</th>
+            <th scope="col">Acceptée</th>
+            <th scope="col">Statut</th>
+            <th scope="col">Confirmer une réception</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (affectation of affectations(); track affectation.id) {
+            <tr>
+              <td class="mono">{{ affectation.id.substring(0, 8) }}…</td>
+              <td>{{ affectation.quantiteAcceptee ?? 0 }}</td>
+              <td>
+                <span class="badge" [class]="badgeClasse(affectation.statut)">{{ affectation.statut }}</span>
+              </td>
+              <td>
+                @if (saisies.has(affectation.id)) {
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label [for]="'qte-' + affectation.id">Quantité reçue</label>
+                      <input
+                        [id]="'qte-' + affectation.id"
+                        type="number"
+                        min="1"
+                        step="1"
+                        [(ngModel)]="saisies.get(affectation.id)!.quantite"
+                        [ngModelOptions]="{ standalone: true }"
+                      />
+                    </div>
+                    <div class="form-field">
+                      <label [for]="'date-' + affectation.id">Date de réception</label>
+                      <input
+                        [id]="'date-' + affectation.id"
+                        type="date"
+                        [(ngModel)]="saisies.get(affectation.id)!.date"
+                        [ngModelOptions]="{ standalone: true }"
+                      />
+                    </div>
+                    <label class="field-hint">
+                      <input
+                        type="checkbox"
+                        [(ngModel)]="saisies.get(affectation.id)!.conforme"
+                        [ngModelOptions]="{ standalone: true }"
+                      />
+                      Matériel conforme
+                    </label>
+                    @if (!saisies.get(affectation.id)!.conforme) {
+                      <div class="form-field">
+                        <label [for]="'ecart-' + affectation.id">Commentaire d'écart (obligatoire)</label>
+                        <input
+                          [id]="'ecart-' + affectation.id"
+                          type="text"
+                          maxlength="500"
+                          [(ngModel)]="saisies.get(affectation.id)!.commentaire"
+                          [ngModelOptions]="{ standalone: true }"
+                        />
+                      </div>
+                    }
+                    <div class="actions-row">
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        [disabled]="envois().has(affectation.id)"
+                        (click)="confirmer(affectation)"
+                      >
+                        {{ envois().has(affectation.id) ? 'Enregistrement…' : 'Confirmer' }}
+                      </button>
+                    </div>
+                  </div>
+                } @else {
+                  <button type="button" class="btn btn-primary btn-sm" (click)="preparerSaisie(affectation)">
+                    Réception…
+                  </button>
+                }
+                <button type="button" class="btn btn-secondary btn-sm" (click)="voirHistorique(affectation.id)">
+                  Historique
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPages > 1) {
+      <nav class="actions-row" aria-label="Pagination des affectations">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="page === 0 || chargement()"
+          (click)="changerPage(-1)"
+        >
+          Précédent
+        </button>
+        <span aria-live="polite">Page {{ page + 1 }} sur {{ totalPages }}</span>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="page + 1 >= totalPages || chargement()"
+          (click)="changerPage(1)"
+        >
+          Suivant
+        </button>
+      </nav>
+    }
   }
 
   @for (entree of historiqueEntrees; track entree[0]) {
-    <section>
-      <h4>Historique — affectation {{ entree[0].substring(0, 8) }}…</h4>
+    <section class="card historique-bloc">
+      <h3>Historique — affectation {{ entree[0].substring(0, 8) }}…</h3>
       @if (entree[1].length === 0) {
-        <p>Aucune réception enregistrée.</p>
+        <p class="empty-state">Aucune réception enregistrée.</p>
       } @else {
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Quantité</th>
-              <th>Cumul</th>
-              <th>Solde restant</th>
-              <th>Conforme</th>
-              <th>Commentaire d'écart</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (reception of entree[1]; track reception.id) {
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
               <tr>
-                <td>{{ reception.dateReception }}</td>
-                <td>{{ reception.quantiteRecue }}</td>
-                <td>{{ reception.cumulRecu }}</td>
-                <td>{{ reception.soldeRestant }}</td>
-                <td>{{ reception.conforme ? 'Oui' : 'Non' }}</td>
-                <td>{{ reception.commentaireEcart || '—' }}</td>
+                <th scope="col">Date</th>
+                <th scope="col">Quantité</th>
+                <th scope="col">Cumul</th>
+                <th scope="col">Solde restant</th>
+                <th scope="col">Conforme</th>
+                <th scope="col">Commentaire d'écart</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (reception of entree[1]; track reception.id) {
+                <tr>
+                  <td>{{ reception.dateReception }}</td>
+                  <td>{{ reception.quantiteRecue }}</td>
+                  <td>{{ reception.cumulRecu }}</td>
+                  <td>{{ reception.soldeRestant }}</td>
+                  <td>
+                    <span class="badge" [class]="reception.conforme ? 'badge-success' : 'badge-danger'">
+                      {{ reception.conforme ? 'Oui' : 'Non' }}
+                    </span>
+                  </td>
+                  <td>{{ reception.commentaireEcart || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       }
     </section>
   }

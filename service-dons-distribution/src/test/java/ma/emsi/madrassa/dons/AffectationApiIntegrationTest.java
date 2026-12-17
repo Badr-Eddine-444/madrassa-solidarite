@@ -69,13 +69,20 @@ class AffectationApiIntegrationTest {
             return new ma.emsi.madrassa.dons.client.BesoinsClient(
                     "http://localhost:" + fauxBesoins.getAddress().getPort());
         }
+
+        @Bean
+        @Primary
+        ma.emsi.madrassa.dons.client.StructuresClient structuresClient() {
+            return new ma.emsi.madrassa.dons.client.StructuresClient(
+                    "http://localhost:" + fauxBesoins.getAddress().getPort());
+        }
     }
 
     @BeforeAll
     static void demarrerFauxBesoins() throws Exception {
         fauxBesoins = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         fauxBesoins.createContext(
-                "/internal/v1/besoins/",
+                "/internal/besoins/",
                 exchange -> {
                     String path = exchange.getRequestURI().getPath();
                     requetesRecues.add(path);
@@ -85,10 +92,37 @@ class AffectationApiIntegrationTest {
                     if (BESOIN_ID.toString().equals(id)) {
                         code = 200;
                         body = """
-                                {"id":"%s","structureId":"%s","categorieCode":"CAHIERS",
+                                {"id":"%s","structureId":"%s","categorieId":1,
+                                 "categorieLibelle":"Cahiers","titre":"Cahiers pour l'école",
                                  "unite":"piece","quantiteDemandee":30,"statut":"PUBLIE"}
                                 """
                                 .formatted(BESOIN_ID, STRUCTURE_ID);
+                    } else {
+                        code = 404;
+                        body = "{}";
+                    }
+                    byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+                    exchange.getResponseHeaders().set("Content-Type", "application/json");
+                    exchange.sendResponseHeaders(code, bytes.length);
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(bytes);
+                    }
+                });
+        // RM-01 : faux 8081 — la structure du besoin est validée.
+        fauxBesoins.createContext(
+                "/internal/structures/",
+                exchange -> {
+                    String path = exchange.getRequestURI().getPath();
+                    String id = path.substring(path.lastIndexOf('/') + 1);
+                    String body;
+                    int code;
+                    if (STRUCTURE_ID.toString().equals(id)) {
+                        code = 200;
+                        body = """
+                                {"id":"%s","nom":"Ecole test","type":"ECOLE",
+                                 "statut":"VALIDEE","validee":true}
+                                """
+                                .formatted(STRUCTURE_ID);
                     } else {
                         code = 404;
                         body = "{}";
@@ -124,8 +158,8 @@ class AffectationApiIntegrationTest {
             UUID utilisateur,
             String roles,
             UUID structure) {
-        req.header("X-Utilisateur-Id", utilisateur);
-        req.header("X-Utilisateur-Roles", roles);
+        req.header("X-User-Id", utilisateur);
+        req.header("X-User-Roles", roles);
         if (structure != null) {
             req.header("X-Structure-Id", structure);
         }

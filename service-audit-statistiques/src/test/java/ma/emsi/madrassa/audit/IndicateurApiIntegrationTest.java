@@ -68,12 +68,12 @@ class IndicateurApiIntegrationTest {
                 .build());
 
         // Recalcul interne (déclenché par le service dons après réception).
-        mockMvc.perform(post("/internal/v1/indicateurs/recalculer"))
+        mockMvc.perform(post("/internal/audit/indicateurs/recalculer"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lignesRecalculees").value(org.hamcrest.Matchers.greaterThan(0)));
 
         // Lecture publique : total général = 15, aucune donnée personnelle.
-        mockMvc.perform(get("/api/v1/indicateurs").param("cle", "QUANTITES_RECUES"))
+        mockMvc.perform(get("/api/v1/audit/indicateurs").param("cle", "QUANTITES_RECUES"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].valeur").value(15))
                 .andExpect(jsonPath("$[0].categorieCode").doesNotExist())
@@ -81,7 +81,7 @@ class IndicateurApiIntegrationTest {
 
         // Second recalcul : upsert, pas de doublon (même nombre de lignes).
         long avant = indicateurs.count();
-        mockMvc.perform(post("/internal/v1/indicateurs/recalculer"))
+        mockMvc.perform(post("/internal/audit/indicateurs/recalculer"))
                 .andExpect(status().isOk());
         assertThat(indicateurs.count()).isEqualTo(avant);
     }

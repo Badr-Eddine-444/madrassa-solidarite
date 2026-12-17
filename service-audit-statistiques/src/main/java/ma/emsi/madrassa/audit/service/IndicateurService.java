@@ -35,9 +35,11 @@ public class IndicateurService {
 
     static final String CLE_DONS_DISTRIBUES = "DONS_DISTRIBUES";
     static final String CLE_QUANTITES_RECUES = "QUANTITES_RECUES";
+    static final String CLE_DONS_PROPOSES = "DONS_PROPOSES";
 
-    /** Action d'audit déclarant une réception (référentiel §7.2). */
+    /** Actions d'audit sources des indicateurs (référentiel §7.2). */
     private static final String ACTION_RECEPTION = "RECEPTION_CONFIRMEE";
+    private static final String ACTION_DON_PROPOSE = "DON_PROPOSE";
 
     private final EvenementAuditRepository evenementRepository;
     private final IndicateurAgregatRepository indicateurRepository;
@@ -78,6 +80,23 @@ public class IndicateurService {
             lignes += upsert(CLE_QUANTITES_RECUES, entree.getKey(), entree.getValue());
             lignes += upsert(CLE_DONS_DISTRIBUES, entree.getKey(), entree.getValue());
         }
+
+        // DONS_PROPOSES : nombre de propositions de dons (journal DON_PROPOSE),
+        // total + ventilation par catégorie (détails « categorie=CODE »).
+        List<EvenementAudit> propositions =
+                evenementRepository.findByActionOrderByHorodatageAsc(ACTION_DON_PROPOSE);
+        TreeMap<String, Long> parCategorieProposee = new TreeMap<>();
+        for (EvenementAudit e : propositions) {
+            String categorie = extraireValeurDetail(e.getDetails(), "categorie");
+            if (categorie != null && !categorie.isBlank()) {
+                parCategorieProposee.merge(categorie, 1L, Long::sum);
+            }
+        }
+        lignes += upsert(CLE_DONS_PROPOSES, null, propositions.size());
+        for (var entree : parCategorieProposee.entrySet()) {
+            lignes += upsert(CLE_DONS_PROPOSES, entree.getKey(), entree.getValue());
+        }
+
         LOG.debug("Indicateurs F9 recalcules : {} ligne(s), totalRecus={}", lignes, totalRecus);
         return lignes;
     }

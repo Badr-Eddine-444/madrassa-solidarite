@@ -71,6 +71,17 @@ class AffectationServiceTest {
         var receptionService = new ReceptionService(
                 affectationRepository, confirmationRepository, donRepository, auditPublisher,
                 mock(ma.emsi.madrassa.dons.audit.IndicateurPublisher.class));
+        var structuresClient = mock(ma.emsi.madrassa.dons.client.StructuresClient.class);
+        var categorieRepository = mock(ma.emsi.madrassa.dons.repository.CategorieMaterielRepository.class);
+        // RM-01 + RM-11 : structure validée, libellé « Cahiers » pour le code CAHIERS.
+        doNothing().when(structuresClient).exigerStructureValidee(any());
+        var categorieCahiers = new ma.emsi.madrassa.dons.entity.CategorieMateriel();
+        categorieCahiers.setCode("CAHIERS");
+        categorieCahiers.setLibelle("Cahiers");
+        categorieCahiers.setUniteReference("piece");
+        categorieCahiers.setActif(true);
+        var categorieRepoMock = categorieRepository;
+        when(categorieRepoMock.findByCodeAndActifTrue("CAHIERS")).thenReturn(Optional.of(categorieCahiers));
         when(confirmationRepository.sumQuantiteRecueByAffectation(any())).thenReturn(0L);
         when(confirmationRepository.sumQuantiteRecueByBesoin(any())).thenReturn(0L);
         doNothing().when(verrouBesoinRepository).insertIfAbsent(any());
@@ -81,7 +92,8 @@ class AffectationServiceTest {
                         .build()));
         service = new AffectationService(
                 affectationRepository, donRepository, confirmationRepository,
-                verrouBesoinRepository, besoinsClient, auditPublisher, receptionService);
+                verrouBesoinRepository, besoinsClient, structuresClient,
+                categorieRepository, auditPublisher, receptionService);
 
         affectationsEnBase.clear();
         when(affectationRepository.save(any(Affectation.class)))
@@ -98,7 +110,9 @@ class AffectationServiceTest {
         when(affectationRepository.sumQuantiteAccepteeByBesoin(eq(besoinId), anyCollection()))
                 .thenReturn(0L);
         when(besoinsClient.getBesoin(besoinId))
-                .thenReturn(new BesoinInterne(besoinId, structureId, "CAHIERS", "piece", 30, "PUBLIE"));
+                .thenReturn(new BesoinInterne(
+                        besoinId, structureId, 1, "Cahiers", "Cahiers pour l'école",
+                        30, "piece", "PUBLIE"));
     }
 
     // ---- Création ----
@@ -155,7 +169,7 @@ class AffectationServiceTest {
         Don don = don(20, 0);
         when(donRepository.findByIdForUpdate(don.getId())).thenReturn(Optional.of(don));
         when(besoinsClient.getBesoin(besoinId)).thenReturn(
-                new BesoinInterne(besoinId, structureId, "LIVRES", "piece", 30, "PUBLIE"));
+                new BesoinInterne(besoinId, structureId, 2, "Livres", "Livres", 30, "piece", "PUBLIE"));
 
         assertThatThrownBy(() -> service.creer(
                         new AffectationCreationRequest(don.getId(), besoinId, 5), coordinateur))
@@ -167,7 +181,7 @@ class AffectationServiceTest {
         Don don = don(20, 0);
         when(donRepository.findByIdForUpdate(don.getId())).thenReturn(Optional.of(don));
         when(besoinsClient.getBesoin(besoinId)).thenReturn(
-                new BesoinInterne(besoinId, structureId, "CAHIERS", "boite", 30, "PUBLIE"));
+                new BesoinInterne(besoinId, structureId, 1, "Cahiers", "Cahiers", 30, "boite", "PUBLIE"));
 
         assertThatThrownBy(() -> service.creer(
                         new AffectationCreationRequest(don.getId(), besoinId, 5), coordinateur))

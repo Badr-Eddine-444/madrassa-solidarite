@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { PageResponse } from '../dons/dons.service';
 
 /** Aligné sur ReceptionResponse (service-dons-distribution, Sprint 3). */
@@ -38,7 +39,7 @@ export class ReceptionsService {
     demande: ReceptionRequest,
   ): Observable<ReceptionResponse> {
     return this.http.post<ReceptionResponse>(
-      `/api/v1/affectations/${affectationId}/receptions`,
+      `${environment.apiUrl}/affectations/${affectationId}/receptions`,
       demande,
     );
   }
@@ -50,7 +51,7 @@ export class ReceptionsService {
   ): Observable<PageResponse<ReceptionResponse>> {
     const params = new HttpParams().set('page', page).set('taille', taille);
     return this.http.get<PageResponse<ReceptionResponse>>(
-      `/api/v1/affectations/${affectationId}/receptions`,
+      `${environment.apiUrl}/affectations/${affectationId}/receptions`,
       { params },
     );
   }

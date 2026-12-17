@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { DonResponse, PageResponse } from '../dons/dons.service';
 import {
   AffectationResponse,
@@ -37,7 +38,7 @@ export class CoordinateurService {
   /** Offres non ciblées encore disponibles (dons sans besoin cible). */
   donsNonCibles(page = 0, taille = 20): Observable<PageResponse<DonResponse>> {
     const params = new HttpParams().set('page', page).set('taille', taille);
-    return this.http.get<PageResponse<DonResponse>>('/api/v1/dons/non-cibles', { params });
+    return this.http.get<PageResponse<DonResponse>>(`${environment.apiUrl}/dons/non-cibles`, { params });
   }
 
   /** Créer une affectation don → besoin (RM-05, verrou par besoin RM-06). */
@@ -46,7 +47,7 @@ export class CoordinateurService {
     besoinId: string,
     quantite: number,
   ): Observable<AffectationResponse> {
-    return this.http.post<AffectationResponse>('/api/v1/affectations', {
+    return this.http.post<AffectationResponse>(`${environment.apiUrl}/affectations`, {
       donId,
       besoinId,
       quantite,
@@ -55,7 +56,7 @@ export class CoordinateurService {
 
   /** Créer une opération de distribution (RM-07). */
   creerOperation(demande: OperationCreationRequest): Observable<OperationResponse> {
-    return this.http.post<OperationResponse>('/api/v1/operations', demande);
+    return this.http.post<OperationResponse>(`${environment.apiUrl}/operations`, demande);
   }
 
   listerOperations(
@@ -67,11 +68,11 @@ export class CoordinateurService {
     if (statut) {
       params = params.set('statut', statut);
     }
-    return this.http.get<PageResponse<OperationResponse>>('/api/v1/operations', { params });
+    return this.http.get<PageResponse<OperationResponse>>(`${environment.apiUrl}/operations`, { params });
   }
 
   getOperation(id: string): Observable<OperationResponse> {
-    return this.http.get<OperationResponse>(`/api/v1/operations/${id}`);
+    return this.http.get<OperationResponse>(`${environment.apiUrl}/operations/${id}`);
   }
 
   /** Regrouper des affectations acceptées dans une opération (RM-07). */
@@ -79,7 +80,7 @@ export class CoordinateurService {
     operationId: string,
     affectationIds: string[],
   ): Observable<OperationResponse> {
-    return this.http.post<OperationResponse>(`/api/v1/operations/${operationId}/affectations`, {
+    return this.http.post<OperationResponse>(`${environment.apiUrl}/operations/${operationId}/affectations`, {
       affectationIds,
     });
   }
@@ -89,7 +90,7 @@ export class CoordinateurService {
     operationId: string,
     statut: OperationResponse['statut'],
   ): Observable<OperationResponse> {
-    return this.http.put<OperationResponse>(`/api/v1/operations/${operationId}/statut`, { statut });
+    return this.http.put<OperationResponse>(`${environment.apiUrl}/operations/${operationId}/statut`, { statut });
   }
 }
 

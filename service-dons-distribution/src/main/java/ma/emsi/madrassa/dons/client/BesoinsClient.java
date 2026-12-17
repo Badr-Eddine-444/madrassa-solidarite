@@ -10,9 +10,10 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 /**
- * Client interne vers service-besoins (Badr) : {@code GET /internal/v1/besoins/{id}}
- * (guide global §9). Un besoin introuvable donne 404, un service injoignable
- * donne 503 — jamais de réponse inventée localement.
+ * Client interne vers service-besoins (Badr) : {@code GET /internal/besoins/{id}}
+ * (contrat réel vérifié dans InternalBesoinController). Un besoin introuvable
+ * donne 404, un service injoignable donne 503 — jamais de réponse inventée
+ * localement.
  */
 @Component
 public class BesoinsClient {
@@ -27,7 +28,7 @@ public class BesoinsClient {
         try {
             return restClient
                     .get()
-                    .uri("/internal/v1/besoins/{id}", besoinId)
+                    .uri("/internal/besoins/{id}", besoinId)
                     .retrieve()
                     .body(BesoinInterne.class);
         } catch (HttpClientErrorException.NotFound e) {

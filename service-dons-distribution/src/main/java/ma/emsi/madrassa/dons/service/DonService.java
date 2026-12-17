@@ -1,6 +1,7 @@
 package ma.emsi.madrassa.dons.service;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import ma.emsi.madrassa.dons.audit.AuditEvenementPublisher;
 import ma.emsi.madrassa.dons.client.BesoinsClient;
@@ -155,5 +156,13 @@ public class DonService {
         if (!utilisateur.aRole(role)) {
             throw new AccesRefuseException("Rôle " + role + " requis pour cette opération");
         }
+    }
+
+    /** Référentiel actif ordonné par libellé (alimente le select du formulaire de don). */
+    @Transactional(readOnly = true)
+    public List<ma.emsi.madrassa.dons.dto.CategorieMaterielResponse> categoriesActives() {
+        return categorieRepository.findByActifTrueOrderByLibelleAsc().stream()
+                .map(ma.emsi.madrassa.dons.dto.CategorieMaterielResponse::of)
+                .toList();
     }
 }

@@ -1,10 +1,11 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
 import { AffectationResponse, AffectationsService } from '../affectations.service';
 import { ReceptionsService, ReceptionResponse } from '../receptions.service';
 import { messageErreurApi } from '../../dons/don-list/don-list';
-import { PerimetreNav } from '../../navigation/perimetre-nav';
 
 interface SaisieReception {
   quantite: number;
@@ -20,18 +21,27 @@ interface SaisieReception {
  */
 @Component({
   selector: 'app-affectation-receptions',
-  imports: [CommonModule, FormsModule, PerimetreNav],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './affectation-receptions.html',
   styleUrl: './affectation-receptions.scss',
 })
 export class AffectationReceptions implements OnInit {
   private readonly affectationsService = inject(AffectationsService);
   private readonly receptionsService = inject(ReceptionsService);
+  private readonly authService = inject(AuthService);
 
   protected readonly affectations = signal<AffectationResponse[]>([]);
   protected readonly chargement = signal(false);
   protected readonly erreur = signal<string | null>(null);
   protected readonly succes = signal<string | null>(null);
+  protected readonly envois = signal<ReadonlySet<string>>(new Set());
+  protected page = 0;
+  protected totalPages = 0;
+
+  /** REPRESENTANT sans structure bénéficiaire : aucune réception possible (RM-08). */
+  protected readonly structureManquante = computed(
+    () => this.authService.hasAnyRole(['REPRESENTANT']) && !this.authService.currentUser()?.structureId,
+  );
 
   /** Saisies de confirmation par affectation, prêtes à l'emploi. */
   protected readonly saisies = new Map<string, SaisieReception>();
@@ -42,12 +52,41 @@ export class AffectationReceptions implements OnInit {
     this.charger();
   }
 
+  /** Badge de statut aligné sur le design system collectif (valeurs réelles
+   *  de StatutAffectation côté backend, aucun statut inventé). */
+  protected badgeClasse(statut: string): string {
+    switch (statut) {
+      case 'RECUE':
+        return 'badge-success';
+      case 'ACCEPTEE':
+      case 'PARTIELLEMENT_ACCEPTEE':
+      case 'EN_COLLECTE':
+      case 'PARTIELLEMENT_RECUE':
+        return 'badge-info';
+      case 'CONTESTEE':
+        return 'badge-warning';
+      case 'ANNULEE':
+      case 'REFUSEE':
+        return 'badge-danger';
+      default:
+        return 'badge-neutral';
+    }
+  }
+
   charger(): void {
+    if (this.structureManquante()) {
+      // Règle métier : le backend refuse toute réception sans structure
+      // (ReceptionService.confirmer → 403). On explique plutôt que d'appeler.
+      this.erreur.set(null);
+      this.chargement.set(false);
+      return;
+    }
     this.chargement.set(true);
     this.erreur.set(null);
-    this.affectationsService.mesAffectations().subscribe({
+    this.affectationsService.mesAffectations(this.page).subscribe({
       next: (page) => {
         this.affectations.set(page.contenu);
+        this.totalPages = page.totalPages;
         this.chargement.set(false);
       },
       error: (err) => {
@@ -57,9 +96,18 @@ export class AffectationReceptions implements OnInit {
     });
   }
 
+  changerPage(delta: number): void {
+    const cible = this.page + delta;
+    if (this.chargement() || cible < 0 || cible >= this.totalPages) return;
+    this.page = cible;
+    this.charger();
+  }
+
   preparerSaisie(affectation: AffectationResponse): void {
     this.saisies.set(affectation.id, {
-      quantite: affectation.quantiteAcceptee ?? 0,
+      // Le cumul n'est pas présent dans AffectationResponse : ne jamais
+      // préremplir le total accepté après une livraison partielle.
+      quantite: 1,
       date: new Date().toISOString().substring(0, 10),
       conforme: true,
       commentaire: '',
@@ -67,12 +115,13 @@ export class AffectationReceptions implements OnInit {
   }
 
   confirmer(affectation: AffectationResponse): void {
+    if (this.envois().has(affectation.id)) return;
     const saisie = this.saisies.get(affectation.id);
     if (!saisie) {
       return;
     }
-    if (!saisie.quantite || saisie.quantite <= 0) {
-      this.erreur.set('La quantité reçue doit être supérieure à 0 (RM-08).');
+    if (!Number.isInteger(saisie.quantite) || saisie.quantite <= 0) {
+      this.erreur.set('La quantité reçue doit être un nombre entier supérieur à 0 (RM-08).');
       return;
     }
     if (!saisie.date) {
@@ -87,6 +136,7 @@ export class AffectationReceptions implements OnInit {
     }
     this.erreur.set(null);
     this.succes.set(null);
+    this.envois.update((ids) => new Set([...ids, affectation.id]));
     this.receptionsService
       .confirmerReception(affectation.id, {
         quantiteRecue: saisie.quantite,
@@ -96,14 +146,27 @@ export class AffectationReceptions implements OnInit {
       })
       .subscribe({
         next: (reception) => {
+          this.terminerEnvoi(affectation.id);
+          this.saisies.delete(affectation.id);
           this.succes.set(
             `Réception enregistrée : cumul ${reception.cumulRecu}, solde restant ${reception.soldeRestant}.`,
           );
           this.voirHistorique(affectation.id);
           this.charger();
         },
-        error: (err) => this.erreur.set(messageErreurApi(err)),
+        error: (err) => {
+          this.terminerEnvoi(affectation.id);
+          this.erreur.set(messageErreurApi(err));
+        },
       });
+  }
+
+  private terminerEnvoi(id: string): void {
+    this.envois.update((ids) => {
+      const maj = new Set(ids);
+      maj.delete(id);
+      return maj;
+    });
   }
 
   /** Historique append-only de l'affectation (cumul/solde calculés côté serveur). */

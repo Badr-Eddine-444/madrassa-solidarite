@@ -49,7 +49,7 @@ public class IndicateurPublisher {
         try {
             restClient
                     .post()
-                    .uri("/internal/v1/indicateurs/recalculer")
+                    .uri("/internal/audit/indicateurs/recalculer")
                     .retrieve()
                     .toBodilessEntity();
         } catch (Exception e) {

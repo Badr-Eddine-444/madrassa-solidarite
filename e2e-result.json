@@ -1,0 +1,68 @@
+{
+  "besoinId": "8a7fc214-3411-464b-9e51-0cca8cd17c5d",
+  "donId": "ab8230aa-710c-481b-a790-998e99054a6f",
+  "affectationId": "affc5095-9934-4573-ba13-7859efb9ab5b",
+  "receptionPartielle": {
+    "id": "29d98c7d-d825-4a01-b1fc-1a02c0958b51",
+    "affectationId": "affc5095-9934-4573-ba13-7859efb9ab5b",
+    "quantiteRecue": 8,
+    "dateReception": "2026-12-16",
+    "conforme": true,
+    "commentaireEcart": null,
+    "confirmePar": "da96cfb0-35b8-4ab3-afc2-b2cd9495b0fe",
+    "dateCreation": "2026-12-16T10:39:34.421489936Z",
+    "cumulRecu": 8,
+    "soldeRestant": 4
+  },
+  "receptionComplete": {
+    "id": "d626c78c-b5d2-4052-bca3-0acb33334f77",
+    "affectationId": "affc5095-9934-4573-ba13-7859efb9ab5b",
+    "quantiteRecue": 4,
+    "dateReception": "2026-12-16",
+    "conforme": true,
+    "commentaireEcart": null,
+    "confirmePar": "da96cfb0-35b8-4ab3-afc2-b2cd9495b0fe",
+    "dateCreation": "2026-12-16T10:39:34.497301822Z",
+    "cumulRecu": 12,
+    "soldeRestant": 0
+  },
+  "journalCount": 19,
+  "indicateurs": [
+    {
+      "id": "b8f79063-e21e-425d-b670-af42666c1c33",
+      "cle": "QUANTITES_RECUES",
+      "categorieCode": null,
+      "region": null,
+      "structureId": null,
+      "valeur": 24,
+      "dateModification": "2026-12-16T10:39:34.530417Z"
+    },
+    {
+      "id": "11896fde-6e18-486a-abad-e2c4782a4160",
+      "cle": "DONS_DISTRIBUES",
+      "categorieCode": null,
+      "region": null,
+      "structureId": null,
+      "valeur": 24,
+      "dateModification": "2026-12-16T10:39:34.530417Z"
+    },
+    {
+      "id": "d19679ec-bf3d-443e-a072-7cc175bd6599",
+      "cle": "DONS_PROPOSES",
+      "categorieCode": null,
+      "region": null,
+      "structureId": null,
+      "valeur": 4,
+      "dateModification": "2026-12-16T10:39:34.530417Z"
+    },
+    {
+      "id": "2cbc0bcb-bab3-4db5-b48d-e9bd0f76453c",
+      "cle": "DONS_PROPOSES",
+      "categorieCode": "CAHIERS",
+      "region": null,
+      "structureId": null,
+      "valeur": 4,
+      "dateModification": "2026-12-16T10:39:34.530417Z"
+    }
+  ]
+}

@@ -35,14 +35,15 @@ public class AuditService {
      */
     @Transactional
     public EvenementAuditResponse ingerer(EvenementAuditRequest request) {
+        UUID idEffectif = request.idEffectif();
         return repository
-                .findById(request.id())
+                .findById(idEffectif)
                 .map(EvenementAuditResponse::of)
                 .orElseGet(
                         () -> {
                             EvenementAudit evenement =
                                     EvenementAudit.builder()
-                                            .id(request.id())
+                                            .id(idEffectif)
                                             .sourceService(request.sourceService())
                                             .acteurId(request.acteurId())
                                             .action(request.action())
@@ -60,7 +61,7 @@ public class AuditService {
                                 // Course entre deux envois du même événement :
                                 // la clé primaire tranche, on relit l'existant.
                                 return repository
-                                        .findById(request.id())
+                                        .findById(idEffectif)
                                         .map(EvenementAuditResponse::of)
                                         .orElseThrow(() -> concurrent);
                             }

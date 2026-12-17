@@ -51,7 +51,7 @@ class AuditApiIntegrationTest {
                         .formatted(eventId, UUID.randomUUID(), UUID.randomUUID());
 
         mockMvc.perform(
-                        post("/internal/v1/evenements")
+                        post("/internal/audit/evenements")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(body))
                 .andExpect(status().isCreated())
@@ -59,7 +59,7 @@ class AuditApiIntegrationTest {
 
         // Ré-envoi du même événement (reprise après échec réseau) : idempotent.
         mockMvc.perform(
-                        post("/internal/v1/evenements")
+                        post("/internal/audit/evenements")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(body))
                 .andExpect(status().isCreated());
@@ -79,19 +79,19 @@ class AuditApiIntegrationTest {
                         .formatted(eventId, UUID.randomUUID());
 
         mockMvc.perform(
-                        post("/internal/v1/evenements")
+                        post("/internal/audit/evenements")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(body))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(
-                        get("/api/v1/evenements")
-                                .header("X-Utilisateur-Roles", "DONATEUR"))
+                        get("/api/v1/audit/evenements")
+                                .header("X-User-Roles", "DONATEUR"))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(
-                        get("/api/v1/evenements")
-                                .header("X-Utilisateur-Roles", "ADMIN")
+                        get("/api/v1/audit/evenements")
+                                .header("X-User-Roles", "ADMIN")
                                 .param("action", "BESOIN_PUBLIE"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))

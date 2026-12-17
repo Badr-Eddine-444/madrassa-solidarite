@@ -1,10 +1,12 @@
 package ma.emsi.madrassa.dons.controller;
 
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import ma.emsi.madrassa.dons.config.UtilisateurConnecte;
 import ma.emsi.madrassa.dons.config.UtilisateurCourant;
 import ma.emsi.madrassa.dons.dto.AnnulationRequest;
+import ma.emsi.madrassa.dons.dto.CategorieMaterielResponse;
 import ma.emsi.madrassa.dons.dto.DonCreationRequest;
 import ma.emsi.madrassa.dons.dto.DonResponse;
 import ma.emsi.madrassa.dons.dto.PageResponse;
@@ -65,5 +67,14 @@ public class DonController {
             @Valid @RequestBody AnnulationRequest request,
             @UtilisateurConnecte UtilisateurCourant utilisateur) {
         return donService.annuler(id, request, utilisateur);
+    }
+
+    /**
+     * Référentiel des catégories actives (alimente le select du formulaire de
+     * don). Même préfixe {@code /api/v1/dons/**} routé par la Gateway.
+     */
+    @GetMapping("/categories")
+    public List<CategorieMaterielResponse> categories() {
+        return donService.categoriesActives();
     }
 }

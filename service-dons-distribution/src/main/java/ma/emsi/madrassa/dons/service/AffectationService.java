@@ -51,6 +51,8 @@ public class AffectationService {
     private final ma.emsi.madrassa.dons.repository.ConfirmationReceptionRepository confirmationRepository;
     private final ma.emsi.madrassa.dons.repository.VerrouBesoinRepository verrouBesoinRepository;
     private final BesoinsClient besoinsClient;
+    private final ma.emsi.madrassa.dons.client.StructuresClient structuresClient;
+    private final ma.emsi.madrassa.dons.repository.CategorieMaterielRepository categorieRepository;
     private final AuditEvenementPublisher auditPublisher;
     private final ReceptionService receptionService;
 
@@ -60,6 +62,8 @@ public class AffectationService {
             ma.emsi.madrassa.dons.repository.ConfirmationReceptionRepository confirmationRepository,
             ma.emsi.madrassa.dons.repository.VerrouBesoinRepository verrouBesoinRepository,
             BesoinsClient besoinsClient,
+            ma.emsi.madrassa.dons.client.StructuresClient structuresClient,
+            ma.emsi.madrassa.dons.repository.CategorieMaterielRepository categorieRepository,
             AuditEvenementPublisher auditPublisher,
             ReceptionService receptionService) {
         this.affectationRepository = affectationRepository;
@@ -67,6 +71,8 @@ public class AffectationService {
         this.confirmationRepository = confirmationRepository;
         this.verrouBesoinRepository = verrouBesoinRepository;
         this.besoinsClient = besoinsClient;
+        this.structuresClient = structuresClient;
+        this.categorieRepository = categorieRepository;
         this.auditPublisher = auditPublisher;
         this.receptionService = receptionService;
     }
@@ -74,8 +80,8 @@ public class AffectationService {
     /**
      * Création d'une affectation par le coordinateur (RM-05).
      * Contrôles : don existant et non annulé, besoin lisible chez Badr,
-     * compatibilité catégorie/unité (RM-11), quantité ≤ solde du don et
-     * ≤ résiduel du besoin (RM-06).
+     * structure du besoin validée (RM-01), compatibilité catégorie/unité
+     * (RM-11), quantité ≤ solde du don et ≤ résiduel du besoin (RM-06).
      */
     @Transactional
     public AffectationResponse creer(AffectationCreationRequest request, UtilisateurCourant utilisateur) {
@@ -89,8 +95,19 @@ public class AffectationService {
         }
 
         var besoin = besoinsClient.getBesoin(request.besoinId());
-        if (!don.getCategorieCode().equals(besoin.categorieCode())
-                || !don.getUnite().equals(besoin.unite())) {
+        // RM-01 : la structure destinataire doit exister et être validée
+        // chez Badr avant toute affectation — jamais tranché localement.
+        structuresClient.exigerStructureValidee(besoin.structureId());
+
+        // RM-11 : catégorie comparée sur le libellé officiel (mon
+        // référentiel joint code↔libellé ; Badr expose le libellé).
+        String libelleDon = categorieRepository
+                .findByCodeAndActifTrue(don.getCategorieCode())
+                .map(c -> c.getLibelle())
+                .orElse(don.getCategorieCode());
+        boolean categorieOk = besoin.categorieLibelle() != null
+                && besoin.categorieLibelle().trim().equalsIgnoreCase(libelleDon.trim());
+        if (!categorieOk || !don.getUnite().equals(besoin.unite())) {
             throw new RegleMetierException(
                     "Catégorie ou unité incompatible entre le don et le besoin (RM-11)");
         }
@@ -316,7 +333,8 @@ public class AffectationService {
      * quantités acceptées et reçues par besoin (RM-08 depuis le Sprint 3).
      */
     @Transactional(readOnly = true)
-    public List<CouvertureResponse> couvertures(List<UUID> besoinIds) {        return besoinIds.stream()
+    public List<CouvertureResponse> couvertures(List<UUID> besoinIds) {
+        return besoinIds.stream()
                 .map(besoinId -> {
                     long acceptee = affectationRepository.sumQuantiteAccepteeByBesoin(
                             besoinId,
@@ -325,6 +343,22 @@ public class AffectationService {
                     return new CouvertureResponse(besoinId, acceptee, recue);
                 })
                 .toList();
+    }
+
+    /**
+     * Contrat réel de Badr ({@code DonsClientService}) : carte
+     * {@code besoinId → quantité couverte}. La couverture = quantité
+     * acceptée (décisions ACCEPTÉE + PARTIELLEMENT_ACCEPTÉE), conforme au
+     * scénario du guide (affectation acceptée → jauge = quantité).
+     */
+    @Transactional(readOnly = true)
+    public java.util.Map<UUID, Integer> couverturesCarte(List<UUID> besoinIds) {
+        return besoinIds.stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        java.util.function.Function.identity(),
+                        besoinId -> (int) affectationRepository.sumQuantiteAccepteeByBesoin(
+                                besoinId,
+                                List.of(DecisionAffectation.ACCEPTEE, DecisionAffectation.PARTIELLEMENT_ACCEPTEE))));
     }
 
     /**

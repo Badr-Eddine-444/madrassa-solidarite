@@ -1,9 +1,14 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { DonCreationRequest, DonResponse, DonsService } from '../dons.service';
-import { PerimetreNav } from '../../navigation/perimetre-nav';
+import {
+  BesoinPublic,
+  CategorieMateriel,
+  DonCreationRequest,
+  DonResponse,
+  DonsService,
+} from '../dons.service';
 
 /**
  * Écran donateur (Sprint 4) : proposer un don (RM-03), suivre ses dons avec
@@ -11,7 +16,7 @@ import { PerimetreNav } from '../../navigation/perimetre-nav';
  */
 @Component({
   selector: 'app-don-list',
-  imports: [CommonModule, FormsModule, PerimetreNav],
+  imports: [CommonModule, FormsModule],
   templateUrl: './don-list.html',
   styleUrl: './don-list.scss',
 })
@@ -22,6 +27,37 @@ export class DonList implements OnInit {
   protected readonly chargement = signal(false);
   protected readonly erreur = signal<string | null>(null);
   protected readonly succes = signal<string | null>(null);
+
+  /** Filtres + pagination de la liste (même structure que la page Besoins). */
+  protected readonly statuts: string[] = [
+    'PROPOSE',
+    'PARTIELLEMENT_AFFECTE',
+    'AFFECTE',
+    'PARTIELLEMENT_DISTRIBUE',
+    'DISTRIBUE',
+    'ANNULE',
+  ];
+  protected filtreStatut = '';
+  protected page = 0;
+  protected readonly taillePage = 10;
+  protected totalElements = 0;
+  protected totalPages = 0;
+
+  /** Libellés lisibles des statuts du cycle de vie d'un don (aucun mapping inventé :
+   *  uniquement les valeurs réelles du backend, reformattées pour l'UI). */
+  private static readonly LIBELLES_STATUTS: Record<string, string> = {
+    PROPOSE: 'Proposé',
+    PARTIELLEMENT_AFFECTE: 'Partiellement affecté',
+    AFFECTE: 'Affecté',
+    PARTIELLEMENT_ACCEPTE: 'Partiellement accepté',
+    PARTIELLEMENT_DISTRIBUE: 'Partiellement distribué',
+    DISTRIBUE: 'Distribué',
+    ANNULE: 'Annulé',
+  };
+
+  protected statutLibelle(statut: string): string {
+    return DonList.LIBELLES_STATUTS[statut] ?? statut;
+  }
 
   /** Modèle du formulaire de proposition. */
   protected proposition: DonCreationRequest = {
@@ -36,16 +72,139 @@ export class DonList implements OnInit {
   protected donEnAnnulation: string | null = null;
   protected motifAnnulation = '';
 
+  /** Référentiel réel des catégories (backend), null tant que non chargé ou en échec. */
+  protected readonly categories = signal<CategorieMateriel[] | null>(null);
+
+  /** Besoins publiés proposables en sélecteur (backend de Badr, lecture publique). */
+  protected readonly besoins = signal<BesoinPublic[] | null>(null);
+
+  /** État d'envoi du formulaire (bouton : chargement / désactivé). */
+  protected readonly envoiEnCours = signal(false);
+  protected readonly annulationEnCours = signal(false);
+
+  /**
+   * Statistiques « Mes dons » sur données réelles : une page élargie du backend
+   * sert à calculer les tuiles d'impact. Non bloquant en cas d'échec.
+   */
+  protected readonly stats = signal<DonResponse[]>([]);
+  protected readonly statsTotal = signal(0);
+  protected readonly statsTronquees = signal(false);
+
+  protected readonly statActifs = computed(() => this.stats().filter((d) => d.statut !== 'ANNULE').length);
+  protected readonly statProposee = computed(() => this.stats().reduce((s, d) => s + d.quantiteProposee, 0));
+  protected readonly statRecue = computed(() => this.stats().reduce((s, d) => s + d.quantiteRecue, 0));
+  protected readonly statSolde = computed(() => this.stats().reduce((s, d) => s + d.soldeDisponible, 0));
+
+  /** Catégorie choisie dans le référentiel (dérive l'unité par défaut). */
+  protected categorieChoisie(): CategorieMateriel | null {
+    return this.categories()?.find((c) => c.code === this.proposition.categorieCode) ?? null;
+  }
+
+  /** Libellé officiel du référentiel, sinon le code brut (jamais de mapping inventé). */
+  protected categorieLibelle(code: string): string {
+    return this.categories()?.find((c) => c.code === code)?.libelle ?? code;
+  }
+
+  /** Titre du besoin ciblé (catalogue Badr), sinon null → « offre libre ». */
+  protected besoinTitre(id: string | null): string | null {
+    if (!id) {
+      return null;
+    }
+    return this.besoins()?.find((b) => b.id === id)?.titre ?? null;
+  }
+
+  /** Progression réelle du don : quantité réceptionnée / quantité proposée. */
+  protected progressionDon(don: DonResponse): number {
+    if (!don.quantiteProposee) {
+      return 0;
+    }
+    return Math.min(100, Math.round((don.quantiteRecue / don.quantiteProposee) * 100));
+  }
+
+  protected fillClasseDon(don: DonResponse): string {
+    if (don.quantiteProposee > 0 && don.quantiteRecue >= don.quantiteProposee) {
+      return 'fill-complete';
+    }
+    return don.quantiteRecue > 0 ? 'fill-partial' : '';
+  }
+
+  /** Badge de statut aligné sur StatutDon (backend) — valeurs réelles uniquement. */
+  protected badgeClasseDon(statut: string): string {
+    switch (statut) {
+      case 'DISTRIBUE':
+        return 'badge-success';
+      case 'PROPOSE':
+      case 'AFFECTE':
+      case 'PARTIELLEMENT_AFFECTE':
+      case 'PARTIELLEMENT_DISTRIBUE':
+        return 'badge-info';
+      case 'ANNULE':
+        return 'badge-danger';
+      default:
+        return 'badge-neutral';
+    }
+  }
+
   ngOnInit(): void {
     this.chargerMesDons();
+    this.chargerCategories();
+    this.chargerBesoins();
+    this.chargerStats();
+  }
+
+  /** Tuiles d'impact : agrégats calculés sur les dons réels du donateur. */
+  chargerStats(): void {
+    this.donsService.mesDons(undefined, 0, 500).subscribe({
+      next: (page) => {
+        this.stats.set(page.contenu);
+        this.statsTotal.set(page.totalElements);
+        this.statsTronquees.set(page.totalElements > page.contenu.length);
+      },
+      error: () => this.stats.set([]),
+    });
+  }
+
+  /** Référentiel des catégories actives (backend) — échec non bloquant : saisie libre en repli. */
+  chargerCategories(): void {
+    this.donsService.categories().subscribe({
+      next: (categories) => this.categories.set(categories),
+      error: () => this.categories.set([]),
+    });
+  }
+
+  /**
+   * Besoins publiés chez Badr pour le sélecteur « besoin ciblé ».
+   * Échec non bloquant : le champ repasse en saisie UUID libre.
+   */
+  chargerBesoins(): void {
+    this.donsService.besoinsPublies().subscribe({
+      next: (besoins) => this.besoins.set(besoins),
+      error: () => this.besoins.set([]),
+    });
+  }
+
+  /** Au choix d'une catégorie, l'unité par défaut du référentiel est préremplie. */
+  onCategorieChange(code: string): void {
+    this.proposition.categorieCode = code;
+    const categorie = this.categorieChoisie();
+    if (categorie) {
+      this.proposition.unite = categorie.uniteReference;
+    }
   }
 
   chargerMesDons(): void {
     this.chargement.set(true);
     this.erreur.set(null);
-    this.donsService.mesDons().subscribe({
+    this.donsService.mesDons(this.filtreStatut || undefined, this.page, this.taillePage).subscribe({
       next: (page) => {
         this.dons.set(page.contenu);
+        this.totalElements = page.totalElements;
+        this.totalPages = page.totalPages;
+        if (this.page >= page.totalPages && page.totalPages > 0) {
+          this.page = page.totalPages - 1;
+          this.chargerMesDons();
+          return;
+        }
         this.chargement.set(false);
       },
       error: (err) => {
@@ -55,19 +214,60 @@ export class DonList implements OnInit {
     });
   }
 
+  appliquerFiltres(): void {
+    this.page = 0;
+    this.chargerMesDons();
+  }
+
+  reinitialiserFiltres(): void {
+    this.filtreStatut = '';
+    this.page = 0;
+    this.chargerMesDons();
+  }
+
+  pagePrecedente(): void {
+    if (this.page > 0) {
+      this.page -= 1;
+      this.chargerMesDons();
+    }
+  }
+
+  pageSuivante(): void {
+    if (this.page + 1 < this.totalPages) {
+      this.page += 1;
+      this.chargerMesDons();
+    }
+  }
+
   proposer(): void {
+    if (this.envoiEnCours()) {
+      return;
+    }
+    // Défense client en complément du ngForm : le backend exige RM-03
+    // (quantité entière ≥ 1, catégorie et unité non vides).
+    const quantite = Number(this.proposition.quantiteProposee);
+    if (!Number.isInteger(quantite) || quantite < 1) {
+      this.erreur.set('La quantité proposée doit être un nombre entier ≥ 1 (RM-03).');
+      return;
+    }
+    if (!this.proposition.categorieCode.trim() || !this.proposition.unite.trim()) {
+      this.erreur.set('La catégorie et l’unité sont obligatoires (RM-03).');
+      return;
+    }
     this.erreur.set(null);
     this.succes.set(null);
+    this.envoiEnCours.set(true);
     const demande: DonCreationRequest = {
       categorieCode: this.proposition.categorieCode.trim(),
-      quantiteProposee: this.proposition.quantiteProposee,
+      quantiteProposee: quantite,
       unite: this.proposition.unite.trim(),
       besoinCibleId: this.proposition.besoinCibleId?.trim() ? this.proposition.besoinCibleId.trim() : null,
       etatDescriptif: this.proposition.etatDescriptif?.trim() ? this.proposition.etatDescriptif.trim() : null,
     };
     this.donsService.proposerDon(demande).subscribe({
       next: () => {
-        this.succes.set('Don proposé avec succès.');
+        this.succes.set('Don proposé avec succès. Le coordinateur pourra le rapprocher d’un besoin.');
+        this.envoiEnCours.set(false);
         this.proposition = {
           categorieCode: '',
           quantiteProposee: 1,
@@ -76,8 +276,12 @@ export class DonList implements OnInit {
           etatDescriptif: '',
         };
         this.chargerMesDons();
+        this.chargerStats();
       },
-      error: (err) => this.erreur.set(messageErreurApi(err)),
+      error: (err) => {
+        this.envoiEnCours.set(false);
+        this.erreur.set(messageErreurApi(err));
+      },
     });
   }
 
@@ -88,18 +292,25 @@ export class DonList implements OnInit {
   }
 
   confirmerAnnulation(id: string): void {
+    if (this.annulationEnCours()) return;
     if (!this.motifAnnulation.trim()) {
       this.erreur.set("Le motif d'annulation est obligatoire.");
       return;
     }
     this.erreur.set(null);
+    this.annulationEnCours.set(true);
     this.donsService.annulerDon(id, this.motifAnnulation.trim()).subscribe({
       next: () => {
+        this.annulationEnCours.set(false);
         this.succes.set('Don annulé.');
         this.donEnAnnulation = null;
         this.chargerMesDons();
+        this.chargerStats();
       },
-      error: (err) => this.erreur.set(messageErreurApi(err)),
+      error: (err) => {
+        this.annulationEnCours.set(false);
+        this.erreur.set(messageErreurApi(err));
+      },
     });
   }
 

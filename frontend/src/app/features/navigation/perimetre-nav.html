@@ -1,9 +1,14 @@
-<nav class="perimetre-nav" aria-label="Navigation du périmètre dons, affectations, réceptions, audit">
-  <span class="perimetre-nav-titre">MadrassaSolidarité — Dons &amp; distribution</span>
-  <a routerLink="/dons" routerLinkActive="actif">Mes dons</a>
-  <a routerLink="/affectations/decider" routerLinkActive="actif">Décisions</a>
-  <a routerLink="/affectations/coordinateur" routerLinkActive="actif">Coordinateur</a>
-  <a routerLink="/affectations/receptions" routerLinkActive="actif">Réceptions</a>
-  <a routerLink="/audit" routerLinkActive="actif">Journal d'audit</a>
-  <a routerLink="/indicateurs" routerLinkActive="actif">Indicateurs</a>
-</nav>
+@if (authService.isAuthenticated()) {
+  <nav class="perimetre-nav" aria-label="Navigation du périmètre dons, affectations, réceptions, audit">
+    <span class="pn-label">Dons &amp; distribution</span>
+    <ol class="pn-liens">
+      @for (lien of liens; track lien.chemin) {
+        @if (estVisible(lien.roles)) {
+          <li>
+            <a [routerLink]="lien.chemin" routerLinkActive="actif">{{ lien.libelle }}</a>
+          </li>
+        }
+      }
+    </ol>
+  </nav>
+}

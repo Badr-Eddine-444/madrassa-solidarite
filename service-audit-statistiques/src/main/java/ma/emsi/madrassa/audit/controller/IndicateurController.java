@@ -28,14 +28,14 @@ public class IndicateurController {
     }
 
     /** Lecture publique : toutes les clés, ou une seule via ?cle=. */
-    @GetMapping("/api/v1/indicateurs")
+    @GetMapping("/api/v1/audit/indicateurs")
     public List<IndicateurResponse> consulter(
             @RequestParam(required = false) String cle) {
         return indicateurService.consulter(cle);
     }
 
     /** Recalcul interne : reconstruit les indicateurs depuis le journal d'audit. */
-    @PostMapping("/internal/v1/indicateurs/recalculer")
+    @PostMapping("/internal/audit/indicateurs/recalculer")
     public RecalculResponse recalculer() {
         int lignes = indicateurService.recalculer();
         return new RecalculResponse(lignes);

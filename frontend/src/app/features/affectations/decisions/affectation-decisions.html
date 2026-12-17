@@ -1,61 +1,87 @@
-<app-perimetre-nav />
-<section>
-  <h2>Affectations à décider</h2>
+<section aria-labelledby="decisions-title">
+  <div class="page-header">
+    <div>
+      <h1 id="decisions-title">Affectations à décider</h1>
+      <p>
+        Décisions du représentant de la structure destinataire : acceptation totale, partielle
+        (quantité bornée côté serveur) ou refus motivé.
+      </p>
+    </div>
+  </div>
+
+  @if (structureManquante()) {
+    <div class="alert alert-warning" role="alert">
+      <strong>Aucune structure bénéficiaire rattachée à votre compte.</strong>
+      Les décisions d'affectation sont réservées au représentant d'une structure destinataire
+      (RM-04). Le rattachement est effectué par un administrateur : déclarez votre établissement
+      depuis <a routerLink="/ma-structure">Ma structure</a>, puis faites-le valider.
+    </div>
+  }
 
   @if (erreur()) {
-    <p class="alerte alerte-erreur" role="alert">{{ erreur() }}</p>
+    <div class="alert alert-error" role="alert">{{ erreur() }}</div>
   }
   @if (succes()) {
-    <p class="alerte alerte-succes" role="status">{{ succes() }}</p>
+    <div class="alert alert-success" role="status">{{ succes() }}</div>
   }
 
   @if (chargement()) {
-    <p>Chargement…</p>
-  } @else if (affectations().length === 0) {
-    <p>Aucune affectation en attente de décision pour votre structure.</p>
-  } @else {
-    <table>
-      <thead>
-        <tr>
-          <th>Besoin</th>
-          <th>Quantité affectée</th>
-          <th>Décision</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (affectation of affectations(); track affectation.id) {
+    <p class="empty-state">Chargement…</p>
+  } @else if (!structureManquante() && affectations().length === 0) {
+    <div class="card empty-state">Aucune affectation en attente de décision pour votre structure.</div>
+  } @else if (!structureManquante()) {
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
           <tr>
-            <td>{{ affectation.besoinId }}</td>
-            <td>{{ affectation.quantiteAffectee }}</td>
-            <td>
-              <button type="button" (click)="accepter(affectation)">Accepter</button>
-
-              <input
-                type="number"
-                min="1"
-                [max]="affectation.quantiteAffectee - 1"
-                [ngModel]="quantitePartielle.get(affectation.id)"
-                (ngModelChange)="quantitePartielle.set(affectation.id, $event)"
-                placeholder="Quantité acceptée"
-                aria-label="Quantité acceptée (partiel)"
-              />
-              <button type="button" (click)="accepterPartiellement(affectation)">
-                Accepter partiellement
-              </button>
-
-              <input
-                type="text"
-                maxlength="500"
-                [ngModel]="motifRefus.get(affectation.id)"
-                (ngModelChange)="motifRefus.set(affectation.id, $event)"
-                placeholder="Motif du refus (obligatoire)"
-                aria-label="Motif du refus"
-              />
-              <button type="button" (click)="refuser(affectation)">Refuser</button>
-            </td>
+            <th scope="col">Besoin</th>
+            <th scope="col">Quantité affectée</th>
+            <th scope="col">Décision</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (affectation of affectations(); track affectation.id) {
+            <tr>
+              <td class="mono">{{ affectation.besoinId }}</td>
+              <td>{{ affectation.quantiteAffectee }}</td>
+              <td>
+                <div class="actions-row decision-controls">
+                  <button type="button" class="btn btn-primary btn-sm" [disabled]="decisionEnCours() === affectation.id" (click)="accepter(affectation)">
+                    {{ decisionEnCours() === affectation.id ? '…' : 'Accepter' }}
+                  </button>
+
+                  <input
+                    type="number"
+                    class="input-inline"
+                    min="1"
+                    [max]="affectation.quantiteAffectee - 1"
+                    [ngModel]="quantitePartielle.get(affectation.id)"
+                    (ngModelChange)="quantitePartielle.set(affectation.id, $event)"
+                    placeholder="Quantité acceptée"
+                    aria-label="Quantité acceptée (partiel)"
+                  />
+                  <button type="button" class="btn btn-secondary btn-sm" [disabled]="decisionEnCours() === affectation.id" (click)="accepterPartiellement(affectation)">
+                    Accepter partiellement
+                  </button>
+
+                  <input
+                    type="text"
+                    class="input-inline"
+                    maxlength="500"
+                    [ngModel]="motifRefus.get(affectation.id)"
+                    (ngModelChange)="motifRefus.set(affectation.id, $event)"
+                    placeholder="Motif du refus (obligatoire)"
+                    aria-label="Motif du refus"
+                  />
+                  <button type="button" class="btn btn-danger btn-sm" [disabled]="decisionEnCours() === affectation.id" (click)="refuser(affectation)">
+                    Refuser
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </section>

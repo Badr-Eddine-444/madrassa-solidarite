@@ -23,6 +23,8 @@ management:
 
 # URLs inter-services (guide global §9) ; surchargeables par variable d'environnement
 app:
+  structures:
+    base-url: ${STRUCTURES_BASE_URL:http://localhost:8081}
   besoins:
     base-url: ${BESOINS_BASE_URL:http://localhost:8082}
   audit:

@@ -1,35 +1,27 @@
-.alerte {
-  padding: 0.5rem 0.75rem;
-  border-radius: 4px;
+/* Harmonisation : classes du design system collectif (styles.scss de Badr) ;
+   ajustements locaux uniquement. */
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  word-break: break-all;
 }
 
-.alerte-erreur {
-  background: #fdecea;
-  color: #7a1f1f;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
-.alerte-succes {
-  background: #e6f4ea;
-  color: #1e5c2e;
+.detail-bloc {
+  margin-top: 1.5rem;
 }
 
-form label {
-  display: block;
-  margin-bottom: 0.5rem;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-
-th,
-td {
-  border: 1px solid #ddd;
-  padding: 0.4rem 0.6rem;
-  text-align: left;
-}
-
-td button {
-  margin-right: 0.25rem;
+.detail-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
 }

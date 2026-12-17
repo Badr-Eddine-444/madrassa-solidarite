@@ -1,25 +1,124 @@
+/* Barre « Dons & distribution » — sous le header collectif, collante,
+   liens ordonnés selon le flux métier (don → rapprochement → décision
+   → réception → audit → indicateurs). Les chevrons entre les liens
+   matérialisent ce flux, en pur CSS. Tokens du design system collectif. */
 .perimetre-nav {
+  position: sticky;
+  top: 0;
+  z-index: 900;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
   align-items: center;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
-  background: #eef3fb;
-  border-bottom: 1px solid #c9d8f2;
+  gap: 0.9rem;
+  max-width: 1200px;
+  margin: 0 auto 0;
+  padding: 0.55rem 1rem;
+  background: linear-gradient(135deg, var(--color-forest) 0%, var(--color-primary) 100%);
+  box-shadow: var(--shadow-sm);
+  border-bottom-left-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.perimetre-nav-titre {
-  font-weight: 600;
-  margin-right: 0.5rem;
+.perimetre-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.pn-label {
+  flex: none;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.pn-liens {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pn-liens li {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Chevron de flux : chaque étape mène à la suivante (pur CSS, pas un icône). */
+.pn-liens li:not(:last-child)::after {
+  content: '›';
+  margin: 0 0.3rem;
+  color: rgba(255, 255, 255, 0.45);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
 }
 
 .perimetre-nav a {
-  color: #1a4fa0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.38rem 0.75rem;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.92);
   text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
+.perimetre-nav a:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Étape active : inversion nette + point lumineux sous le libellé. */
 .perimetre-nav a.actif {
-  font-weight: 700;
-  text-decoration: underline;
+  position: relative;
+  background: #ffffff;
+  color: var(--color-primary);
+}
+
+.perimetre-nav a.actif::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.perimetre-nav a:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Écran étroit : l'étiquette se masque, la barre défile horizontalement
+   (déjà en place) ; les étapes du flux restent toutes lisibles. */
+@media (max-width: 640px) {
+  .pn-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perimetre-nav a {
+    transition: none;
+  }
+
+  .perimetre-nav a:hover {
+    transform: none;
+  }
 }

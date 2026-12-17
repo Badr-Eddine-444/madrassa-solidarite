@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { environment } from '../../../environments/environment';
 import { DonsService, DonResponse, PageResponse } from './dons.service';
 
 const pageVide: PageResponse<DonResponse> = {
@@ -47,7 +48,7 @@ describe('DonsService', () => {
       .proposerDon({ categorieCode: 'CAHIERS', quantiteProposee: 10, unite: 'piece' })
       .subscribe((reponse) => expect(reponse.id).toBe('d1'));
 
-    const req = httpMock.expectOne('/api/v1/dons');
+    const req = httpMock.expectOne(`${environment.apiUrl}/dons`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body.categorieCode).toBe('CAHIERS');
     req.flush(don);
@@ -56,7 +57,7 @@ describe('DonsService', () => {
   it('mesDons envoie GET avec pagination et filtre statut', () => {
     service.mesDons('PROPOSE', 0, 5).subscribe((page) => expect(page.totalElements).toBe(0));
 
-    const req = httpMock.expectOne((r) => r.url === '/api/v1/dons/mes-dons');
+    const req = httpMock.expectOne((r) => r.url === `${environment.apiUrl}/dons/mes-dons`);
     expect(req.request.method).toBe('GET');
     expect(req.request.params.get('statut')).toBe('PROPOSE');
     expect(req.request.params.get('page')).toBe('0');
@@ -67,7 +68,7 @@ describe('DonsService', () => {
   it("annulerDon envoie POST /annulation avec le motif", () => {
     service.annulerDon('d1', 'motif').subscribe();
 
-    const req = httpMock.expectOne('/api/v1/dons/d1/annulation');
+    const req = httpMock.expectOne(`${environment.apiUrl}/dons/d1/annulation`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body.motif).toBe('motif');
     req.flush({});

@@ -1,36 +1,130 @@
-<app-perimetre-nav />
-<section>
-  <h2>Indicateurs publics</h2>
-  <p>Statistiques agrégées du programme de dons — aucune donnée personnelle.</p>
+<section aria-labelledby="indicateurs-title">
+  <div class="page-header">
+    <div>
+      <h1 id="indicateurs-title">Indicateurs</h1>
+      <p>
+        Tableau de bord public du programme de dons — statistiques agrégées calculées depuis le
+        journal d'audit, sans aucune donnée personnelle.
+      </p>
+    </div>
+    <div class="actions-row">
+      @if (derniereActualisation()) {
+        <span class="field-hint">Dernière actualisation : {{ derniereActualisation() }}</span>
+      }
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        (click)="charger()"
+        [disabled]="chargement()"
+        [attr.aria-busy]="chargement()"
+      >
+        {{ chargement() ? 'Chargement…' : 'Actualiser' }}
+      </button>
+    </div>
+  </div>
 
   @if (erreur()) {
-    <p class="alerte alerte-erreur" role="alert">{{ erreur() }}</p>
+    <div class="alert alert-error" role="alert">
+      <strong>Le service d’indicateurs est momentanément indisponible.</strong>
+      <span> Détail : {{ erreur() }}</span>
+      <div class="actions-row" style="margin-top: 0.5rem">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="charger()">Réessayer</button>
+      </div>
+    </div>
   }
 
   @if (chargement()) {
-    <p>Chargement…</p>
-  } @else if (indicateurs().length === 0) {
-    <p>Aucun indicateur disponible pour le moment.</p>
-  } @else {
-    <table>
-      <thead>
-        <tr>
-          <th>Indicateur</th>
-          <th>Catégorie</th>
-          <th>Valeur</th>
-          <th>Dernière mise à jour</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (indicateur of indicateurs(); track indicateur.id) {
+    <p class="empty-state">Chargement des indicateurs…</p>
+  } @else if (!erreur() && indicateurs().length === 0) {
+    <div class="card empty-state">
+      <p><strong>Aucun indicateur pour le moment.</strong></p>
+      <p>
+        Les statistiques apparaîtront dès les premières propositions de dons et réceptions
+        confirmées (calculées automatiquement depuis le journal d'audit).
+      </p>
+    </div>
+  } @else if (!erreur()) {
+    <div class="kpi-grid">
+      <article class="card kpi-card">
+        <p class="kpi-label">Dons proposés</p>
+        <p class="kpi-valeur">{{ totalProposes() }}</p>
+        <p class="kpi-meta">Propositions de dons enregistrées (nombre)</p>
+      </article>
+      <article class="card kpi-card">
+        <p class="kpi-label">Quantités reçues</p>
+        <p class="kpi-valeur">{{ totalRecus() }}</p>
+        <p class="kpi-meta">Unités confirmées à réception (cumul)</p>
+      </article>
+      <article class="card kpi-card">
+        <p class="kpi-label">Dons distribués</p>
+        <p class="kpi-valeur">{{ totalDistribues() }}</p>
+        <p class="kpi-meta">Équivalent unités distribuées aux structures</p>
+      </article>
+    </div>
+
+    @if (repartitionProposes().length > 0) {
+      <section class="card" aria-labelledby="repartition-proposes-title">
+        <h2 id="repartition-proposes-title">Dons proposés par catégorie</h2>
+        <div class="barres">
+          @for (barre of repartitionProposes(); track barre.categorie) {
+            <div class="barre-row">
+              <span class="barre-label">{{ barre.categorie }}</span>
+              <span class="barre-track" role="img" [attr.aria-label]="barre.categorie + ' : ' + barre.valeur">
+                <span class="barre-fill barre-fill--proposes" [style.width.%]="barre.largeurPct"></span>
+              </span>
+              <strong class="barre-valeur">{{ barre.valeur }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (repartitionRecus().length > 0) {
+      <section class="card" aria-labelledby="repartition-recus-title">
+        <h2 id="repartition-recus-title">Quantités reçues par catégorie</h2>
+        <div class="barres">
+          @for (barre of repartitionRecus(); track barre.categorie) {
+            <div class="barre-row">
+              <span class="barre-label">{{ barre.categorie }}</span>
+              <span class="barre-track" role="img" [attr.aria-label]="barre.categorie + ' : ' + barre.valeur">
+                <span class="barre-fill barre-fill--recus" [style.width.%]="barre.largeurPct"></span>
+              </span>
+              <strong class="barre-valeur">{{ barre.valeur }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <p class="field-hint">
+      Limite connue : la ventilation par structure et par région n'est pas encore alimentée
+      (le journal d'audit ne porte pas ces dimensions) — seuls les totaux et les ventilations
+      par catégorie sont affichés.
+    </p>
+
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
           <tr>
-            <td>{{ libelle(indicateur.cle) }}</td>
-            <td>{{ indicateur.categorieCode || 'Toutes catégories' }}</td>
-            <td>{{ indicateur.valeur }}</td>
-            <td>{{ indicateur.dateModification }}</td>
+            <th scope="col">Indicateur</th>
+            <th scope="col">Catégorie</th>
+            <th scope="col">Valeur</th>
+            <th scope="col">Dernière mise à jour</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (indicateur of indicateurs(); track indicateur.id) {
+            <tr>
+              <td>
+                <span class="badge badge-info" title="{{ indicateur.cle }}">{{ libelle(indicateur.cle) }}</span>
+              </td>
+              <td>{{ indicateur.categorieCode || 'Toutes catégories' }}</td>
+              <td><strong>{{ indicateur.valeur }}</strong></td>
+              <td>{{ indicateur.dateModification }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </section>

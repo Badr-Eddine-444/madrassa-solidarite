@@ -1,27 +1,53 @@
-.alerte {
-  padding: 0.5rem 0.75rem;
-  border-radius: 4px;
+/* Harmonisation : classes du design system collectif (styles.scss de Badr) ;
+   filtres/pagination identiques à la structure CSS de la page Besoins. */
+.filters-card {
+  margin-bottom: 1.5rem;
 }
 
-.alerte-erreur {
-  background: #fdecea;
-  color: #7a1f1f;
+.filters-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
 }
 
-form label {
-  display: block;
-  margin-bottom: 0.5rem;
+@media (min-width: 640px) {
+  .filters-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
-table {
-  border-collapse: collapse;
-  width: 100%;
-  margin-bottom: 0.75rem;
+@media (min-width: 960px) {
+  .filters-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
-th,
-td {
-  border: 1px solid #ddd;
-  padding: 0.4rem 0.6rem;
-  text-align: left;
+.filters-actions {
+  margin-top: 1rem;
+}
+
+.pagination-bar {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+.pagination-info {
+  font-size: 0.94rem;
+  color: var(--color-text-muted);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  word-break: break-all;
+}
+
+.meta-count {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  margin: 0 0 0.75rem;
 }

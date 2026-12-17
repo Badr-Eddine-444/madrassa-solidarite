@@ -1,179 +1,273 @@
-<app-perimetre-nav />
-<section>
-  <h2>Espace coordinateur</h2>
+<section aria-labelledby="coordinateur-title">
+  <div class="page-header">
+    <div>
+      <h1 id="coordinateur-title">Espace coordinateur</h1>
+      <p>
+        Rapprochement offres ↔ besoins (RM-03/RM-05), regroupement des affectations acceptées en
+        opérations de distribution (RM-07) et suivi des statuts (RM-09).
+      </p>
+    </div>
+  </div>
 
   @if (erreur()) {
-    <p class="alerte alerte-erreur" role="alert">{{ erreur() }}</p>
+    <div class="alert alert-error" role="alert">{{ erreur() }}</div>
   }
   @if (succes()) {
-    <p class="alerte alerte-succes" role="status">{{ succes() }}</p>
+    <div class="alert alert-success" role="status">{{ succes() }}</div>
   }
 
-  <h3>Offres non ciblées disponibles (RM-03)</h3>
-  @if (chargementDons()) {
-    <p>Chargement…</p>
-  } @else if (dons().length === 0) {
-    <p>Aucune offre non ciblée disponible.</p>
-  } @else {
-    <table>
-      <thead>
-        <tr>
-          <th>Don</th>
-          <th>Catégorie</th>
-          <th>Proposée</th>
-          <th>Affectée</th>
-          <th>Solde</th>
-          <th>Statut</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (don of dons(); track don.id) {
-          <tr>
-            <td>{{ don.id.substring(0, 8) }}…</td>
-            <td>{{ don.categorieCode }}</td>
-            <td>{{ don.quantiteProposee }} {{ don.unite }}</td>
-            <td>{{ don.quantiteAffectee }}</td>
-            <td>{{ don.soldeDisponible }}</td>
-            <td>{{ don.statut }}</td>
-            <td>
-              @if (donSelectionne?.id === don.id) {
-                <span>sélectionné</span>
-              } @else {
-                <button type="button" (click)="selectionnerDon(don)">Affecter</button>
-              }
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  }
+  <section class="card" aria-labelledby="coord-offres-title">
+    <h2 id="coord-offres-title">Offres non ciblées disponibles (RM-03)</h2>
+    @if (chargementDons()) {
+      <p class="empty-state">Chargement…</p>
+    } @else if (dons().length === 0) {
+      <p class="empty-state">Aucune offre non ciblée disponible.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Don</th>
+              <th scope="col">Catégorie</th>
+              <th scope="col">Proposée</th>
+              <th scope="col">Affectée</th>
+              <th scope="col">Solde</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (don of dons(); track don.id) {
+              <tr>
+                <td class="mono">{{ don.id.substring(0, 8) }}…</td>
+                <td>{{ categorieLibelle(don.categorieCode) }}</td>
+                <td>{{ don.quantiteProposee }} {{ don.unite }}</td>
+                <td>{{ don.quantiteAffectee }}</td>
+                <td><strong>{{ don.soldeDisponible }}</strong></td>
+                <td>
+                  <span class="badge" [class]="badgeClasseDon(don.statut)">{{ don.statut }}</span>
+                </td>
+                <td>
+                  @if (donSelectionne?.id === don.id) {
+                    <span class="badge badge-info">sélectionné</span>
+                  } @else {
+                    <button type="button" class="btn btn-primary btn-sm" (click)="selectionnerDon(don)">
+                      Affecter
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
 
   @if (donSelectionne) {
-    <form (ngSubmit)="creerAffectation()" #formAffectation="ngForm">
-      <h3>Nouvelle affectation — don {{ donSelectionne.id.substring(0, 8) }}…</h3>
-      <p>
-        Catégorie {{ donSelectionne.categorieCode }} ({{ donSelectionne.unite }}), solde
-        disponible {{ donSelectionne.soldeDisponible }}.
+    <section class="card" aria-labelledby="coord-affectation-title">
+      <h2 id="coord-affectation-title">
+        Nouvelle affectation — don {{ donSelectionne.id.substring(0, 8) }}…
+      </h2>
+      <p class="field-hint">
+        Catégorie {{ donSelectionne.categorieCode }} ({{ donSelectionne.unite }}), solde disponible
+        {{ donSelectionne.soldeDisponible }}.
       </p>
-      <label>
-        Identifiant du besoin ciblé
-        <input name="besoinId" required [(ngModel)]="besoinId" placeholder="UUID du besoin publié" />
-      </label>
-      <label>
-        Quantité (≤ solde du don, ≤ besoin résiduel — RM-06)
-        <input name="quantite" type="number" min="1" required [(ngModel)]="quantite" />
-      </label>
-      <button type="submit" [disabled]="!formAffectation.valid">Créer l'affectation</button>
-      <button type="button" (click)="donSelectionne = null">Annuler</button>
-    </form>
-  }
-
-  <h3>Affectations acceptées disponibles (RM-07)</h3>
-  @if (disponibles().length === 0) {
-    <p>Aucune affectation acceptée en attente de regroupement.</p>
-  } @else {
-    <table>
-      <thead>
-        <tr>
-          <th></th>
-          <th>Affectation</th>
-          <th>Besoin</th>
-          <th>Quantité affectée</th>
-          <th>Quantité acceptée</th>
-          <th>Statut</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (affectation of disponibles(); track affectation.id) {
-          <tr>
-            <td>
-              <input
-                type="checkbox"
-                [checked]="selection.has(affectation.id)"
-                (change)="basculerSelection(affectation.id)"
-                [attr.aria-label]="'Regrouper l’affectation ' + affectation.id"
-              />
-            </td>
-            <td>{{ affectation.id.substring(0, 8) }}…</td>
-            <td>{{ affectation.besoinId.substring(0, 8) }}…</td>
-            <td>{{ affectation.quantiteAffectee }}</td>
-            <td>{{ affectation.quantiteAcceptee ?? 0 }}</td>
-            <td>{{ affectation.statut }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  }
-
-  <h3>Opérations de distribution (RM-07)</h3>
-
-  <form (ngSubmit)="creerOperation()" #formOperation="ngForm">
-    <label>
-      Date prévue
-      <input name="datePrevue" type="date" [(ngModel)]="datePrevue" />
-    </label>
-    <label>
-      Notes
-      <input name="notes" maxlength="500" [(ngModel)]="notesOperation" />
-    </label>
-    <button type="submit">Créer une opération</button>
-  </form>
-
-  @if (chargementOperations()) {
-    <p>Chargement…</p>
-  } @else if (operations().length === 0) {
-    <p>Aucune opération.</p>
-  } @else {
-    <table>
-      <thead>
-        <tr>
-          <th>Référence</th>
-          <th>Statut</th>
-          <th>Date prévue</th>
-          <th>Affectations</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (operation of operations(); track operation.id) {
-          <tr>
-            <td>{{ operation.reference }}</td>
-            <td>{{ operation.statut }}</td>
-            <td>{{ operation.datePrevue || '—' }}</td>
-            <td>{{ operation.affectations.length }}</td>
-            <td>
-              @if (operation.statut === 'PLANIFIEE') {
-                <button type="button" (click)="demarrer(operation)">Démarrer</button>
-                <button type="button" (click)="regrouperDans(operation)">Regrouper la sélection</button>
+      <form class="form-grid" (ngSubmit)="creerAffectation()" #formAffectation="ngForm">
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="coord-besoin">Besoin ciblé *</label>
+            <input
+              id="coord-besoin"
+              name="besoinId"
+              required
+              list="besoins-compatibles"
+              [(ngModel)]="besoinId"
+              placeholder="Sélectionnez un besoin publié, ou collez son identifiant"
+              aria-describedby="coord-besoin-aide"
+            />
+            <datalist id="besoins-compatibles">
+              @for (besoin of besoinsCompatibles(); track besoin.id) {
+                <option [value]="besoin.id">
+                  {{ besoin.titre }} — {{ besoin.quantiteDemandee }} {{ besoin.unite }}
+                </option>
               }
-              @if (operation.statut === 'EN_COURS') {
-                <button type="button" (click)="cloturer(operation)">Clôturer</button>
+            </datalist>
+            <span class="field-hint" id="coord-besoin-aide">
+              @if (chargementBesoins()) {
+                Chargement du catalogue des besoins publiés…
+              } @else if (besoinsCompatibles().length > 0) {
+                {{ besoinsCompatibles().length }} besoin(s) compatible(s) avec ce don
+                (catégorie RM-11 et unité identiques) — sélectionnez-le dans la liste du champ.
+              } @else {
+                Catalogue indisponible ou aucun besoin compatible : saisissez l'identifiant du
+                besoin publié ; la compatibilité reste vérifiée par le backend (RM-11).
               }
-              <button type="button" (click)="voirDetail(operation)">Détail</button>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  }
-
-  @if (operationDetail) {
-    <section>
-      <h4>Détail {{ operationDetail.reference }} ({{ operationDetail.statut }})</h4>
-      @if (operationDetail.affectations.length === 0) {
-        <p>Aucune affectation regroupée.</p>
-      } @else {
-        <ul>
-          @for (aff of operationDetail.affectations; track aff.id) {
-            <li>
-              Affectation {{ aff.id.substring(0, 8) }}… —
-              {{ aff.quantiteAffectee }} unité(s),
-              statut {{ aff.statut }}
-            </li>
-          }
-        </ul>
-      }
+            </span>
+          </div>
+          <div class="form-field">
+            <label for="coord-quantite">Quantité (≤ solde du don, ≤ besoin résiduel — RM-06)</label>
+            <input id="coord-quantite" name="quantite" type="number" min="1" [max]="donSelectionne.soldeDisponible" required [(ngModel)]="quantite" />
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary" [disabled]="!formAffectation.valid || creEnCours()">
+            {{ creEnCours() ? 'Création…' : "Créer l'affectation" }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="donSelectionne = null">Annuler</button>
+        </div>
+      </form>
     </section>
   }
+
+  <section class="card" aria-labelledby="coord-disponibles-title">
+    <h2 id="coord-disponibles-title">Affectations acceptées disponibles (RM-07)</h2>
+    @if (disponibles().length === 0) {
+      <p class="empty-state">Aucune affectation acceptée en attente de regroupement.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">
+                <input
+                  type="checkbox"
+                  [checked]="disponibles().length > 0 && selection.size === disponibles().length"
+                  (change)="toutSelectionner()"
+                  aria-label="Tout sélectionner"
+                />
+              </th>
+              <th scope="col">Affectation</th>
+              <th scope="col">Besoin</th>
+              <th scope="col">Quantité affectée</th>
+              <th scope="col">Quantité acceptée</th>
+              <th scope="col">Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (affectation of disponibles(); track affectation.id) {
+              <tr>
+                <td>
+                  <input
+                    type="checkbox"
+                    [checked]="selection.has(affectation.id)"
+                    (change)="basculerSelection(affectation.id)"
+                    [attr.aria-label]="'Regrouper l’affectation ' + affectation.id"
+                  />
+                </td>
+                <td class="mono">{{ affectation.id.substring(0, 8) }}…</td>
+                <td class="mono">{{ affectation.besoinId.substring(0, 8) }}…</td>
+                <td>{{ affectation.quantiteAffectee }}</td>
+                <td>{{ affectation.quantiteAcceptee ?? 0 }}</td>
+                <td>
+                  <span class="badge" [class]="badgeClasseAffectation(affectation.statut)">
+                    {{ affectation.statut }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="card" aria-labelledby="coord-op-title">
+    <h2 id="coord-op-title">Opérations de distribution (RM-07)</h2>
+
+    <form class="form-grid" (ngSubmit)="creerOperation()" #formOperation="ngForm">
+      <div class="form-row-2">
+        <div class="form-field">
+          <label for="op-date">Date prévue</label>
+          <input id="op-date" name="datePrevue" type="date" [(ngModel)]="datePrevue" />
+        </div>
+        <div class="form-field">
+          <label for="op-notes">Notes</label>
+          <input id="op-notes" name="notes" maxlength="500" [(ngModel)]="notesOperation" />
+        </div>
+      </div>
+      <div class="actions-row">
+        <button type="submit" class="btn btn-primary" [disabled]="operationEnCours()">Créer une opération</button>
+      </div>
+    </form>
+
+    @if (chargementOperations()) {
+      <p class="empty-state">Chargement…</p>
+    } @else if (operations().length === 0) {
+      <p class="empty-state">Aucune opération.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Référence</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Date prévue</th>
+              <th scope="col">Affectations</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (operation of operations(); track operation.id) {
+              <tr>
+                <td>{{ operation.reference }}</td>
+                <td>
+                  <span class="badge" [class]="badgeClasseOperation(operation.statut)">
+                    {{ operation.statut }}
+                  </span>
+                </td>
+                <td>{{ operation.datePrevue || '—' }}</td>
+                <td>{{ operation.affectations.length }}</td>
+                <td>
+                  <div class="actions-row">
+                    @if (operation.statut === 'PLANIFIEE') {
+                      <button type="button" class="btn btn-primary btn-sm" [disabled]="actionEnCours() === operation.id" (click)="demarrer(operation)">
+                        {{ actionEnCours() === operation.id ? '…' : 'Démarrer' }}
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        [disabled]="selection.size === 0 || actionEnCours() === operation.id"
+                        [attr.title]="selection.size === 0 ? 'Cochez d’abord au moins une affectation acceptée dans le tableau ci-dessus' : null"
+                        (click)="regrouperDans(operation)"
+                      >
+                        Regrouper la sélection
+                      </button>
+                    }
+                    @if (operation.statut === 'EN_COURS') {
+                      <button type="button" class="btn btn-danger btn-sm" [disabled]="actionEnCours() === operation.id" (click)="cloturer(operation)">
+                        {{ actionEnCours() === operation.id ? '…' : 'Clôturer' }}
+                      </button>
+                    }
+                    <button type="button" class="btn btn-secondary btn-sm" [disabled]="actionEnCours() === operation.id" (click)="voirDetail(operation)">
+                      Détail
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (operationDetail) {
+      <section class="detail-bloc">
+        <h3>Détail {{ operationDetail.reference }} ({{ operationDetail.statut }})</h3>
+        @if (operationDetail.affectations.length === 0) {
+          <p class="empty-state">Aucune affectation regroupée.</p>
+        } @else {
+          <ul class="detail-list">
+            @for (aff of operationDetail.affectations; track aff.id) {
+              <li>
+                Affectation {{ aff.id.substring(0, 8) }}… — {{ aff.quantiteAffectee }} unité(s),
+                statut
+                <span class="badge" [class]="badgeClasseAffectation(aff.statut)">{{ aff.statut }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </section>
 </section>

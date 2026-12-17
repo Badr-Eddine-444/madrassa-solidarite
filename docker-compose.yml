@@ -104,6 +104,45 @@ services:
       - "8082:8082"
     restart: unless-stopped
 
+  service-audit-statistiques:
+    build:
+      context: ./service-audit-statistiques
+    container_name: service-audit-statistiques
+    depends_on:
+      db-audit:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-audit:5432/db_audit
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "8084:8084"
+    restart: unless-stopped
+
+  service-dons-distribution:
+    build:
+      context: ./service-dons-distribution
+    container_name: service-dons-distribution
+    depends_on:
+      db-dons:
+        condition: service_healthy
+      service-utilisateurs-structures:
+        condition: service_started
+      service-besoins:
+        condition: service_started
+      service-audit-statistiques:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-dons:5432/db_dons
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      STRUCTURES_BASE_URL: http://service-utilisateurs-structures:8081
+      BESOINS_BASE_URL: http://service-besoins:8082
+      AUDIT_BASE_URL: http://service-audit-statistiques:8084
+    ports:
+      - "8083:8083"
+    restart: unless-stopped
+
   gateway:
     build:
       context: ./gateway

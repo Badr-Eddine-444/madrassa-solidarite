@@ -71,34 +71,42 @@ export const routes: Routes = [
     title: 'Administration des utilisateurs — MadrassaSolidarité',
   },
 
-  // Fonctionnalités métier : Yassir
+  // Fonctionnalités métier : Yassir — data.roles alignée sur les rôles
+  // backend (Décisions/Réceptions : REPRESENTANT ; Coordinateur :
+  // COORDINATEUR ; Audit : ADMIN — le backend reste la source de vérité,
+  // le guard est un confort UX).
   {
     path: 'dons',
     canActivate: [roleGuard],
+    data: { roles: ['DONATEUR', 'ADMIN'] },
     component: DonList,
     title: 'Gestion des dons — MadrassaSolidarité',
   },
   {
     path: 'affectations/decider',
     canActivate: [roleGuard],
+    data: { roles: ['REPRESENTANT', 'ADMIN'] },
     component: AffectationDecisions,
     title: 'Décisions des affectations — MadrassaSolidarité',
   },
   {
     path: 'affectations/coordinateur',
     canActivate: [roleGuard],
+    data: { roles: ['COORDINATEUR', 'ADMIN'] },
     component: CoordinateurConsole,
     title: 'Console coordinateur — MadrassaSolidarité',
   },
   {
     path: 'affectations/receptions',
     canActivate: [roleGuard],
+    data: { roles: ['REPRESENTANT', 'ADMIN'] },
     component: AffectationReceptions,
     title: 'Réceptions — MadrassaSolidarité',
   },
   {
     path: 'audit',
     canActivate: [roleGuard],
+    data: { roles: ['ADMIN'] },
     component: AuditJournal,
     title: 'Journal d’audit — MadrassaSolidarité',
   },

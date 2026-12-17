@@ -81,13 +81,20 @@ class ChargeConcurrenceIntegrationTest {
             return new ma.emsi.madrassa.dons.client.BesoinsClient(
                     "http://localhost:" + fauxBesoins.getAddress().getPort());
         }
+
+        @Bean
+        @Primary
+        ma.emsi.madrassa.dons.client.StructuresClient structuresClient() {
+            return new ma.emsi.madrassa.dons.client.StructuresClient(
+                    "http://localhost:" + fauxBesoins.getAddress().getPort());
+        }
     }
 
     @BeforeAll
     static void demarrerFauxBesoins() throws Exception {
         fauxBesoins = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         fauxBesoins.createContext(
-                "/internal/v1/besoins/",
+                "/internal/besoins/",
                 exchange -> {
                     String path = exchange.getRequestURI().getPath();
                     String id = path.substring(path.lastIndexOf('/') + 1);
@@ -96,10 +103,37 @@ class ChargeConcurrenceIntegrationTest {
                     if (BESOIN_ID.toString().equals(id)) {
                         code = 200;
                         body = """
-                                {"id":"%s","structureId":"%s","categorieCode":"CAHIERS",
+                                {"id":"%s","structureId":"%s","categorieId":1,
+                                 "categorieLibelle":"Cahiers","titre":"Cahiers pour l'école",
                                  "unite":"piece","quantiteDemandee":500,"statut":"PUBLIE"}
                                 """
                                 .formatted(BESOIN_ID, STRUCTURE_ID);
+                    } else {
+                        code = 404;
+                        body = "{}";
+                    }
+                    byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+                    exchange.getResponseHeaders().set("Content-Type", "application/json");
+                    exchange.sendResponseHeaders(code, bytes.length);
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(bytes);
+                    }
+                });
+        // RM-01 : faux 8081 — la structure du besoin est validée.
+        fauxBesoins.createContext(
+                "/internal/structures/",
+                exchange -> {
+                    String path = exchange.getRequestURI().getPath();
+                    String id = path.substring(path.lastIndexOf('/') + 1);
+                    String body;
+                    int code;
+                    if (STRUCTURE_ID.toString().equals(id)) {
+                        code = 200;
+                        body = """
+                                {"id":"%s","nom":"Ecole test","type":"ECOLE",
+                                 "statut":"VALIDEE","validee":true}
+                                """
+                                .formatted(STRUCTURE_ID);
                     } else {
                         code = 404;
                         body = "{}";
@@ -223,8 +257,8 @@ class ChargeConcurrenceIntegrationTest {
                         coordonne.await();
                         var reponse = mockMvc
                                 .perform(post("/api/v1/affectations")
-                                        .header("X-Utilisateur-Id", UUID.randomUUID())
-                                        .header("X-Utilisateur-Roles", "COORDINATEUR")
+                                        .header("X-User-Id", UUID.randomUUID())
+                                        .header("X-User-Roles", "COORDINATEUR")
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content("{\"donId\":\"" + donId
                                                 + "\",\"besoinId\":\"" + BESOIN_ID
@@ -298,8 +332,8 @@ class ChargeConcurrenceIntegrationTest {
                         coordonne.await();
                         var reponse = mockMvc
                                 .perform(post("/api/v1/affectations/" + affectationId + "/receptions")
-                                        .header("X-Utilisateur-Id", representantId)
-                                        .header("X-Utilisateur-Roles", "REPRESENTANT")
+                                        .header("X-User-Id", representantId)
+                                        .header("X-User-Roles", "REPRESENTANT")
                                         .header("X-Structure-Id", STRUCTURE_ID)
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content("{\"quantiteRecue\":" + quantite
