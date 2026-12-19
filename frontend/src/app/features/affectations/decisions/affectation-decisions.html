@@ -1,13 +1,13 @@
 <section aria-labelledby="decisions-title">
-  <div class="page-header">
+  <header class="page-header">
     <div>
       <h1 id="decisions-title">Affectations à décider</h1>
       <p>
         Décisions du représentant de la structure destinataire : acceptation totale, partielle
-        (quantité bornée côté serveur) ou refus motivé.
+        ou refus motivé.
       </p>
     </div>
-  </div>
+  </header>
 
   @if (structureManquante()) {
     <div class="alert alert-warning" role="alert">
@@ -28,60 +28,240 @@
   @if (chargement()) {
     <p class="empty-state">Chargement…</p>
   } @else if (!structureManquante() && affectations().length === 0) {
-    <div class="card empty-state">Aucune affectation en attente de décision pour votre structure.</div>
+    <div class="card empty-illustre">
+      <h2>Aucune affectation en attente</h2>
+      <p>Aucune affectation en attente de décision pour votre structure.</p>
+    </div>
   } @else if (!structureManquante()) {
-    <div class="table-wrapper">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th scope="col">Besoin</th>
-            <th scope="col">Quantité affectée</th>
-            <th scope="col">Décision</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (affectation of affectations(); track affectation.id) {
-            <tr>
-              <td class="mono">{{ affectation.besoinId }}</td>
-              <td>{{ affectation.quantiteAffectee }}</td>
-              <td>
-                <div class="actions-row decision-controls">
-                  <button type="button" class="btn btn-primary btn-sm" [disabled]="decisionEnCours() === affectation.id" (click)="accepter(affectation)">
-                    {{ decisionEnCours() === affectation.id ? '…' : 'Accepter' }}
-                  </button>
+    <div class="affectations-list">
+      @for (affectation of affectations(); track affectation.id) {
+        <article class="card affectation-card">
+          <div class="affectation-info">
+            <div class="affectation-badges">
+              @if (categorieBesoin(affectation.besoinId); as categorie) {
+                <span class="badge badge-info">{{ categorie }}</span>
+              }
+              <span class="badge badge-warning">En attente de décision</span>
+            </div>
 
-                  <input
-                    type="number"
-                    class="input-inline"
-                    min="1"
-                    [max]="affectation.quantiteAffectee - 1"
-                    [ngModel]="quantitePartielle.get(affectation.id)"
-                    (ngModelChange)="quantitePartielle.set(affectation.id, $event)"
-                    placeholder="Quantité acceptée"
-                    aria-label="Quantité acceptée (partiel)"
-                  />
-                  <button type="button" class="btn btn-secondary btn-sm" [disabled]="decisionEnCours() === affectation.id" (click)="accepterPartiellement(affectation)">
-                    Accepter partiellement
-                  </button>
+            <h2 class="affectation-title">{{ titreBesoin(affectation.besoinId) }}</h2>
 
-                  <input
-                    type="text"
-                    class="input-inline"
-                    maxlength="500"
-                    [ngModel]="motifRefus.get(affectation.id)"
-                    (ngModelChange)="motifRefus.set(affectation.id, $event)"
-                    placeholder="Motif du refus (obligatoire)"
-                    aria-label="Motif du refus"
-                  />
-                  <button type="button" class="btn btn-danger btn-sm" [disabled]="decisionEnCours() === affectation.id" (click)="refuser(affectation)">
-                    Refuser
-                  </button>
-                </div>
-              </td>
-            </tr>
+            <p class="affectation-qty">
+              <strong>{{ affectation.quantiteAffectee }}</strong>
+              {{ uniteBesoin(affectation.besoinId) }}
+              {{ libelleAffecte(affectation.besoinId, affectation.quantiteAffectee) }}
+            </p>
+          </div>
+
+          <div class="affectation-actions">
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              [disabled]="decisionEnCours() === affectation.id"
+              (click)="accepter(affectation)"
+            >
+              {{ decisionEnCours() === affectation.id ? 'Validation…' : 'Accepter' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [disabled]="decisionEnCours() === affectation.id || affectation.quantiteAffectee <= 1"
+              [attr.title]="affectation.quantiteAffectee <= 1 ? 'Quantité trop faible pour une acceptation partielle' : null"
+              (click)="ouvrirModalePartielle(affectation)"
+            >
+              Accepter partiellement
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-danger btn-sm"
+              [disabled]="decisionEnCours() === affectation.id"
+              (click)="ouvrirModaleRefus(affectation)"
+            >
+              Refuser
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  @if (affectationPartielle(); as affectation) {
+    <div class="modal-backdrop modal-partielle" (click)="fermerModales()">
+      <div
+        class="modal-panel modal-panel-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="partielle-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-header">
+          <div>
+            <h2 id="partielle-title">Accepter partiellement</h2>
+            <p class="field-hint">
+              Indiquez la quantité réellement acceptée par votre structure.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            aria-label="Fermer la modale"
+            [disabled]="!!decisionEnCours()"
+            (click)="fermerModales()"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="modal-recap">
+          <strong>{{ titreBesoin(affectation.besoinId) }}</strong>
+          @if (categorieBesoin(affectation.besoinId); as categorie) {
+            <span>{{ categorie }}</span>
           }
-        </tbody>
-      </table>
+          <span>
+            Quantité affectée max :
+            <strong>{{ affectation.quantiteAffectee }} {{ uniteBesoin(affectation.besoinId) }}</strong>
+          </span>
+        </div>
+
+        @if (erreurModaleApi()) {
+          <div class="alert alert-error" role="alert">{{ erreurModaleApi() }}</div>
+        }
+
+        <form class="form-grid" (ngSubmit)="confirmerAcceptationPartielle()" novalidate>
+          <div class="form-field">
+            <label for="quantite-partielle-input">Quantité acceptée *</label>
+            <input
+              id="quantite-partielle-input"
+              class="input-large"
+              name="quantiteAcceptee"
+              type="number"
+              min="1"
+              [max]="affectation.quantiteAffectee - 1"
+              step="1"
+              [ngModel]="quantitePartielleSaisie"
+              (ngModelChange)="onQuantitePartielleChange($event)"
+              [placeholder]="'Entre 1 et ' + (affectation.quantiteAffectee - 1)"
+              [attr.aria-invalid]="!!erreurChampModale()"
+              [attr.aria-describedby]="erreurChampModale() ? 'quantite-partielle-erreur' : 'quantite-partielle-aide'"
+            />
+            <span id="quantite-partielle-aide" class="field-hint">
+              Nombre entier compris entre 1 et {{ affectation.quantiteAffectee - 1 }}.
+            </span>
+            @if (erreurChampModale()) {
+              <span id="quantite-partielle-erreur" class="field-error" role="alert">
+                {{ erreurChampModale() }}
+              </span>
+            }
+          </div>
+
+          <div class="actions-row modal-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="!!decisionEnCours()"
+              (click)="fermerModales()"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="!!decisionEnCours()"
+              [attr.aria-busy]="!!decisionEnCours()"
+            >
+              {{ decisionEnCours() ? 'Validation…' : 'Confirmer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (affectationRefus(); as affectation) {
+    <div class="modal-backdrop modal-refus" (click)="fermerModales()">
+      <div
+        class="modal-panel modal-panel-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="refus-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-header">
+          <div>
+            <h2 id="refus-title">Refuser l'affectation</h2>
+            <p class="field-hint">
+              Ce refus doit être motivé afin de permettre le suivi par le coordinateur (RM-04).
+            </p>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            aria-label="Fermer la modale"
+            [disabled]="!!decisionEnCours()"
+            (click)="fermerModales()"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="modal-recap modal-recap-danger">
+          <strong>{{ titreBesoin(affectation.besoinId) }}</strong>
+          @if (categorieBesoin(affectation.besoinId); as categorie) {
+            <span>{{ categorie }}</span>
+          }
+          <span>
+            Quantité affectée :
+            <strong>{{ affectation.quantiteAffectee }} {{ uniteBesoin(affectation.besoinId) }}</strong>
+          </span>
+        </div>
+
+        @if (erreurModaleApi()) {
+          <div class="alert alert-error" role="alert">{{ erreurModaleApi() }}</div>
+        }
+
+        <form class="form-grid" (ngSubmit)="confirmerRefus()" novalidate>
+          <div class="form-field">
+            <label for="motif-refus-input">Motif du refus *</label>
+            <textarea
+              id="motif-refus-input"
+              name="motifRefus"
+              rows="3"
+              maxlength="500"
+              [ngModel]="motifRefusSaisi"
+              (ngModelChange)="onMotifRefusChange($event)"
+              placeholder="Ex. Besoin déjà couvert, matériel non adapté aux élèves, capacité dépassée…"
+              [attr.aria-invalid]="!!erreurChampModale()"
+              [attr.aria-describedby]="erreurChampModale() ? 'motif-refus-erreur' : null"
+            ></textarea>
+            @if (erreurChampModale()) {
+              <span id="motif-refus-erreur" class="field-error" role="alert">
+                {{ erreurChampModale() }}
+              </span>
+            }
+          </div>
+
+          <div class="actions-row modal-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="!!decisionEnCours()"
+              (click)="fermerModales()"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              class="btn btn-danger"
+              [disabled]="!!decisionEnCours()"
+              [attr.aria-busy]="!!decisionEnCours()"
+            >
+              {{ decisionEnCours() ? 'Refus en cours…' : 'Confirmer le refus' }}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   }
 </section>

@@ -1,19 +1,21 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { Besoin } from '../../besoins/besoin.models';
+import { BesoinService } from '../../besoins/besoin.service';
+import { messageErreurApi } from '../../dons/don-list/don-list';
 import {
   AffectationResponse,
   AffectationsService,
   DecisionRequest,
 } from '../affectations.service';
-import { messageErreurApi } from '../../dons/don-list/don-list';
 
 /**
  * Écran représentant de structure (Sprint 4) : affectations en attente de
  * décision pour sa structure (RM-04) — acceptation totale, partielle
- * (quantité bornée côté serveur) ou refus motivé (motif obligatoire).
+ * (modale bornée) ou refus motivé (modale avec motif obligatoire).
  */
 @Component({
   selector: 'app-affectation-decisions',
@@ -23,22 +25,28 @@ import { messageErreurApi } from '../../dons/don-list/don-list';
 })
 export class AffectationDecisions implements OnInit {
   private readonly affectationsService = inject(AffectationsService);
+  private readonly besoinService = inject(BesoinService);
   private readonly authService = inject(AuthService);
 
   protected readonly affectations = signal<AffectationResponse[]>([]);
+  protected readonly besoinsMap = signal<Map<string, Besoin>>(new Map());
   protected readonly chargement = signal(false);
   protected readonly erreur = signal<string | null>(null);
   protected readonly succes = signal<string | null>(null);
   protected readonly decisionEnCours = signal<string | null>(null);
 
+  /** Modales de décision (acceptation partielle / refus motivé). */
+  protected readonly affectationPartielle = signal<AffectationResponse | null>(null);
+  protected readonly affectationRefus = signal<AffectationResponse | null>(null);
+  protected quantitePartielleSaisie: number | null = null;
+  protected motifRefusSaisi = '';
+  protected readonly erreurChampModale = signal<string | null>(null);
+  protected readonly erreurModaleApi = signal<string | null>(null);
+
   /** REPRESENTANT sans structure bénéficiaire : aucune décision possible (RM-04). */
   protected readonly structureManquante = computed(
     () => this.authService.hasAnyRole(['REPRESENTANT']) && !this.authService.currentUser()?.structureId,
   );
-
-  /** Saisies par affectation : quantité acceptée (partiel) et motif (refus). */
-  protected quantitePartielle = new Map<string, number>();
-  protected motifRefus = new Map<string, string>();
 
   ngOnInit(): void {
     this.charger();
@@ -55,6 +63,7 @@ export class AffectationDecisions implements OnInit {
     }
     this.chargement.set(true);
     this.erreur.set(null);
+    this.chargerBesoins();
     this.affectationsService.aDecider().subscribe({
       next: (page) => {
         this.affectations.set(page.contenu);
@@ -67,47 +76,176 @@ export class AffectationDecisions implements OnInit {
     });
   }
 
-  accepter(affectation: AffectationResponse): void {
-    this.decider(affectation.id, { decision: 'ACCEPTEE' });
-  }
-
-  accepterPartiellement(affectation: AffectationResponse): void {
-    const quantite = this.quantitePartielle.get(affectation.id);
-    if (quantite === undefined || quantite <= 0 || quantite >= affectation.quantiteAffectee) {
-      this.erreur.set(
-        `Acceptation partielle : la quantité doit être entre 1 et ${affectation.quantiteAffectee - 1}.`,
-      );
+  private chargerBesoins(): void {
+    if (this.authService.currentUser()?.structureId) {
+      this.besoinService.getMesBesoins().subscribe({
+        next: (besoins) => this.enregistrerBesoins(besoins),
+        error: () => this.chargerBesoinsPublics(),
+      });
       return;
     }
-    this.decider(affectation.id, {
-      decision: 'PARTIELLEMENT_ACCEPTEE',
-      quantiteAcceptee: quantite,
+    this.chargerBesoinsPublics();
+  }
+
+  private chargerBesoinsPublics(): void {
+    this.besoinService.getPublicBesoins({}, 0, 100).subscribe({
+      next: (page) => this.enregistrerBesoins(page.content ?? []),
+      error: () => {
+        // Repli non bloquant : l'ID court sera affiché si les besoins sont indisponibles.
+      },
     });
   }
 
-  refuser(affectation: AffectationResponse): void {
-    const motif = this.motifRefus.get(affectation.id)?.trim();
-    if (!motif) {
-      this.erreur.set('Le motif du refus est obligatoire (RM-04).');
-      return;
+  private enregistrerBesoins(besoins: Besoin[]): void {
+    const map = new Map<string, Besoin>();
+    for (const besoin of besoins) {
+      map.set(besoin.id, besoin);
     }
-    this.decider(affectation.id, { decision: 'REFUSEE', motif });
+    this.besoinsMap.set(map);
   }
 
-  private decider(id: string, demande: DecisionRequest): void {
+  protected besoinInfo(besoinId: string): Besoin | undefined {
+    return this.besoinsMap().get(besoinId);
+  }
+
+  protected titreBesoin(besoinId: string): string {
+    return this.besoinInfo(besoinId)?.titre ?? `Besoin #${besoinId.slice(0, 8)}`;
+  }
+
+  protected categorieBesoin(besoinId: string): string | null {
+    return this.besoinInfo(besoinId)?.categorieLibelle ?? null;
+  }
+
+  protected uniteBesoin(besoinId: string): string {
+    return this.besoinInfo(besoinId)?.unite || 'unités';
+  }
+
+  protected libelleAffecte(besoinId: string, quantite: number): string {
+    const unite = this.uniteBesoin(besoinId).toLowerCase();
+    const feminin = unite.startsWith('unité') || unite.startsWith('unite');
+    if (feminin) {
+      return quantite > 1 ? 'affectées' : 'affectée';
+    }
+    return quantite > 1 ? 'affectés' : 'affecté';
+  }
+
+  accepter(affectation: AffectationResponse): void {
+    this.decider(affectation.id, { decision: 'ACCEPTEE' }, false);
+  }
+
+  ouvrirModalePartielle(affectation: AffectationResponse): void {
+    this.affectationRefus.set(null);
+    this.affectationPartielle.set(affectation);
+    this.quantitePartielleSaisie = null;
+    this.erreurChampModale.set(null);
+    this.erreurModaleApi.set(null);
+  }
+
+  onQuantitePartielleChange(valeur: number | string | null): void {
+    this.quantitePartielleSaisie = valeur === '' || valeur === null ? null : Number(valeur);
+    if (this.erreurChampModale()) {
+      this.erreurChampModale.set(null);
+    }
+  }
+
+  confirmerAcceptationPartielle(): void {
+    const affectation = this.affectationPartielle();
+    if (!affectation || this.decisionEnCours()) return;
+
+    const maxAutorise = affectation.quantiteAffectee - 1;
+    const quantite = this.quantitePartielleSaisie;
+    if (
+      quantite === null ||
+      !Number.isInteger(quantite) ||
+      quantite < 1 ||
+      quantite > maxAutorise
+    ) {
+      this.erreurChampModale.set(
+        `La quantité doit être un nombre entier compris entre 1 et ${maxAutorise}.`,
+      );
+      return;
+    }
+
+    this.erreurChampModale.set(null);
+    this.erreurModaleApi.set(null);
+    this.decider(
+      affectation.id,
+      { decision: 'PARTIELLEMENT_ACCEPTEE', quantiteAcceptee: quantite },
+      true,
+    );
+  }
+
+  ouvrirModaleRefus(affectation: AffectationResponse): void {
+    this.affectationPartielle.set(null);
+    this.affectationRefus.set(affectation);
+    this.motifRefusSaisi = '';
+    this.erreurChampModale.set(null);
+    this.erreurModaleApi.set(null);
+  }
+
+  onMotifRefusChange(valeur: string): void {
+    this.motifRefusSaisi = valeur;
+    if (this.erreurChampModale() && valeur.trim()) {
+      this.erreurChampModale.set(null);
+    }
+  }
+
+  confirmerRefus(): void {
+    const affectation = this.affectationRefus();
+    if (!affectation || this.decisionEnCours()) return;
+
+    const motif = this.motifRefusSaisi.trim();
+    if (!motif) {
+      this.erreurChampModale.set('Le motif du refus est obligatoire.');
+      return;
+    }
+
+    this.erreurChampModale.set(null);
+    this.erreurModaleApi.set(null);
+    this.decider(affectation.id, { decision: 'REFUSEE', motif }, true);
+  }
+
+  fermerModales(): void {
+    if (this.decisionEnCours()) return;
+    this.affectationPartielle.set(null);
+    this.affectationRefus.set(null);
+    this.quantitePartielleSaisie = null;
+    this.motifRefusSaisi = '';
+    this.erreurChampModale.set(null);
+    this.erreurModaleApi.set(null);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.affectationPartielle() || this.affectationRefus()) {
+      this.fermerModales();
+    }
+  }
+
+  private decider(id: string, demande: DecisionRequest, depuisModale: boolean): void {
     if (this.decisionEnCours()) return;
     this.decisionEnCours.set(id);
-    this.erreur.set(null);
+    if (!depuisModale) {
+      this.erreur.set(null);
+    }
     this.succes.set(null);
     this.affectationsService.decider(id, demande).subscribe({
       next: () => {
         this.decisionEnCours.set(null);
+        if (depuisModale) {
+          this.fermerModales();
+        }
         this.succes.set('Décision enregistrée.');
         this.charger();
       },
       error: (err) => {
         this.decisionEnCours.set(null);
-        this.erreur.set(messageErreurApi(err));
+        const msg = messageErreurApi(err);
+        if (depuisModale) {
+          this.erreurModaleApi.set(msg);
+        } else {
+          this.erreur.set(msg);
+        }
       },
     });
   }

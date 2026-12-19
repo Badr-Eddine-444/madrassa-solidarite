@@ -147,11 +147,13 @@ class BesoinsIntegrationTest {
     void categoriesNormaliseesDisponiblesPubliquement() throws Exception {
         mockMvc.perform(get("/api/v1/categories"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$.length()").value(6))
                 .andExpect(jsonPath("$[0].libelle").value("Cahiers"))
                 .andExpect(jsonPath("$[1].libelle").value("Livres"))
                 .andExpect(jsonPath("$[2].libelle").value("Fournitures scolaires"))
-                .andExpect(jsonPath("$[3].libelle").value("Matériel informatique"));
+                .andExpect(jsonPath("$[3].libelle").value("Matériel informatique"))
+                .andExpect(jsonPath("$[4].libelle").value("Cartables"))
+                .andExpect(jsonPath("$[5].libelle").value("Stylos"));
     }
 
     @Test

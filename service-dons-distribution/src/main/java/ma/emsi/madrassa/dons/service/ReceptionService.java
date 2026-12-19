@@ -139,6 +139,7 @@ public class ReceptionService {
                         + ",cumul=" + cumul
                         + ",soldeRestant=" + (plafond - cumul)
                         + ",conforme=" + conforme
+                        + ",categorie=" + don.getCategorieCode()
                         + (conforme ? "" : ",commentaire=" + request.commentaireEcart()));
 
         // F9 : une réception confirmée fait évoluer les indicateurs publics

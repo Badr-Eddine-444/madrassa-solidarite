@@ -1,6 +1,6 @@
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" routerLink="/besoins" (click)="closeMenu()">
+    <a class="brand" routerLink="/besoins" (click)="closeAll()">
       <span class="brand-mark" aria-hidden="true">M</span>
       <span>MadrassaSolidarité</span>
     </a>
@@ -22,34 +22,161 @@
       [class.open]="menuOpen()"
       aria-label="Navigation principale"
     >
-      <a routerLink="/besoins" routerLinkActive="active" (click)="closeMenu()">Besoins</a>
+      <a routerLink="/besoins" routerLinkActive="active" (click)="closeAll()">Besoins</a>
 
       @if (authService.isAuthenticated()) {
-        @if (authService.hasAnyRole(['REPRESENTANT', 'ADMIN'])) {
-          <a routerLink="/mes-besoins" routerLinkActive="active" (click)="closeMenu()">Mes besoins</a>
+        @if (isAdmin()) {
+          <div class="nav-dropdown" [class.open]="openDropdown() === 'admin'">
+            <button
+              type="button"
+              class="nav-dropdown-trigger"
+              [class.active]="isAdminActive()"
+              aria-haspopup="true"
+              [attr.aria-expanded]="openDropdown() === 'admin'"
+              aria-controls="dropdown-admin"
+              (click)="toggleDropdown('admin')"
+            >
+              <span>Administration</span>
+              <span class="dropdown-caret" aria-hidden="true">▾</span>
+            </button>
+            @if (openDropdown() === 'admin') {
+              <div id="dropdown-admin" class="dropdown-menu" role="menu" aria-label="Administration">
+                <a
+                  role="menuitem"
+                  routerLink="/admin/structures"
+                  routerLinkActive="active"
+                  (click)="closeAll()"
+                >
+                  Structures
+                </a>
+                <a
+                  role="menuitem"
+                  routerLink="/admin/utilisateurs"
+                  routerLinkActive="active"
+                  (click)="closeAll()"
+                >
+                  Utilisateurs
+                </a>
+                <a
+                  role="menuitem"
+                  routerLink="/audit"
+                  routerLinkActive="active"
+                  (click)="closeAll()"
+                >
+                  Journal d'audit
+                </a>
+              </div>
+            }
+          </div>
+        } @else {
+          @if (showDonateurLink()) {
+            <a routerLink="/dons" routerLinkActive="active" (click)="closeAll()">Mes dons</a>
+          }
+
+          @if (showCoordinateurLink()) {
+            <a
+              routerLink="/affectations/coordinateur"
+              routerLinkActive="active"
+              (click)="closeAll()"
+            >
+              Distribution
+            </a>
+          }
+
+          @if (showRepresentantMenus()) {
+            <div class="nav-dropdown" [class.open]="openDropdown() === 'structure'">
+              <button
+                type="button"
+                class="nav-dropdown-trigger"
+                [class.active]="isStructureActive()"
+                aria-haspopup="true"
+                [attr.aria-expanded]="openDropdown() === 'structure'"
+                aria-controls="dropdown-structure"
+                (click)="toggleDropdown('structure')"
+              >
+                <span>Structure</span>
+                <span class="dropdown-caret" aria-hidden="true">▾</span>
+              </button>
+              @if (openDropdown() === 'structure') {
+                <div
+                  id="dropdown-structure"
+                  class="dropdown-menu"
+                  role="menu"
+                  aria-label="Structure"
+                >
+                  <a
+                    role="menuitem"
+                    routerLink="/ma-structure"
+                    routerLinkActive="active"
+                    (click)="closeAll()"
+                  >
+                    Ma structure
+                  </a>
+                  <a
+                    role="menuitem"
+                    routerLink="/mes-besoins"
+                    routerLinkActive="active"
+                    (click)="closeAll()"
+                  >
+                    Mes besoins
+                  </a>
+                </div>
+              }
+            </div>
+
+            <div class="nav-dropdown" [class.open]="openDropdown() === 'receptions'">
+              <button
+                type="button"
+                class="nav-dropdown-trigger"
+                [class.active]="isReceptionsActive()"
+                aria-haspopup="true"
+                [attr.aria-expanded]="openDropdown() === 'receptions'"
+                aria-controls="dropdown-receptions"
+                (click)="toggleDropdown('receptions')"
+              >
+                <span>Réceptions</span>
+                <span class="dropdown-caret" aria-hidden="true">▾</span>
+              </button>
+              @if (openDropdown() === 'receptions') {
+                <div
+                  id="dropdown-receptions"
+                  class="dropdown-menu"
+                  role="menu"
+                  aria-label="Réceptions"
+                >
+                  <a
+                    role="menuitem"
+                    routerLink="/affectations/decider"
+                    routerLinkActive="active"
+                    (click)="closeAll()"
+                  >
+                    Décider
+                  </a>
+                  <a
+                    role="menuitem"
+                    routerLink="/affectations/receptions"
+                    routerLinkActive="active"
+                    (click)="closeAll()"
+                  >
+                    Réceptions
+                  </a>
+                </div>
+              }
+            </div>
+          }
         }
 
-        <a routerLink="/ma-structure" routerLinkActive="active" (click)="closeMenu()">Ma structure</a>
-
-        @if (authService.hasRole('ADMIN')) {
-          <a routerLink="/admin/structures" routerLinkActive="active" (click)="closeMenu()">
-            Admin structures
-          </a>
-          <a routerLink="/admin/utilisateurs" routerLinkActive="active" (click)="closeMenu()">
-            Admin utilisateurs
-          </a>
-        }
-
-        <a routerLink="/profil" routerLinkActive="active" (click)="closeMenu()">Profil</a>
+        <a routerLink="/indicateurs" routerLinkActive="active" (click)="closeAll()">Indicateurs</a>
+        <a routerLink="/profil" routerLinkActive="active" (click)="closeAll()">Profil</a>
 
         <button type="button" class="nav-logout" (click)="deconnexion()">Déconnexion</button>
       } @else {
-        <a routerLink="/connexion" routerLinkActive="active" (click)="closeMenu()">Connexion</a>
+        <a routerLink="/connexion" routerLinkActive="active" (click)="closeAll()">Connexion</a>
         <a
           class="nav-cta"
           routerLink="/inscription"
           routerLinkActive="active"
-          (click)="closeMenu()"
+          (click)="closeAll()"
         >
           Inscription
         </a>

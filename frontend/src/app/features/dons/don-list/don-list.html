@@ -1,11 +1,19 @@
 <section aria-labelledby="dons-title">
-  <header class="page-intro">
-    <p class="page-eyebrow" aria-hidden="true">Espace donateur</p>
-    <h1 id="dons-title">Mes dons</h1>
-    <p class="page-sub">
-      Proposez du matériel, suivez sa course — affectation, acceptation, réception —
-      et annulez avec motif si besoin (RM-03, RM-06, §7.2).
-    </p>
+  <header class="page-header">
+    <div>
+      <h1 id="dons-title">Mes dons</h1>
+      <p>
+        Proposez du matériel, suivez sa course — affectation, acceptation, réception —
+        et annulez avec motif si besoin.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="ouvrirModale()"
+    >
+      + Proposer un don
+    </button>
   </header>
 
   @if (erreur()) {
@@ -13,6 +21,36 @@
   }
   @if (succes()) {
     <div class="alert alert-success" role="status">{{ succes() }}</div>
+  }
+
+  @if (statsTotal() > 0) {
+    <div class="kpi-grid">
+      <div class="card kpi-card kpi-actifs">
+        <p class="kpi-label">Dons actifs</p>
+        <p class="kpi-valeur">{{ statActifs() }}</p>
+        <p class="kpi-meta">{{ statsTotal() }} don(s) au total</p>
+      </div>
+      <div class="card kpi-card kpi-proposee">
+        <p class="kpi-label">Quantité proposée</p>
+        <p class="kpi-valeur">{{ statProposee() }}</p>
+        <p class="kpi-meta">unités offertes</p>
+      </div>
+      <div class="card kpi-card kpi-recue">
+        <p class="kpi-label">Quantité reçue</p>
+        <p class="kpi-valeur">{{ statRecue() }}</p>
+        <p class="kpi-meta">réceptionnée par les structures</p>
+      </div>
+      <div class="card kpi-card kpi-solde">
+        <p class="kpi-label">Solde disponible</p>
+        <p class="kpi-valeur">{{ statSolde() }}</p>
+        <p class="kpi-meta">encore affectable par le coordinateur</p>
+      </div>
+    </div>
+    @if (statsTronquees()) {
+      <p class="field-hint kpi-tronque">
+        Statistiques calculées sur les 500 dons les plus récents ({{ statsTotal() }} au total).
+      </p>
+    }
   }
 
   <div class="card filters-card" role="group" aria-label="Filtrer mes dons par statut">
@@ -51,234 +89,67 @@
     </div>
   </div>
 
-  <section class="card proposer-card" aria-labelledby="proposer-title">
-    <div class="form-card-header">
-      <div>
-        <h2 id="proposer-title">Proposer un don</h2>
-        <p class="field-hint">
-          Décrivez le matériel offert. Un don non ciblé rejoint les offres libres ; un don ciblé
-          est rapproché du besoin choisi.
-        </p>
-      </div>
-    </div>
-    <form class="form-grid" (ngSubmit)="proposer()" #form="ngForm" novalidate>
-      <div class="form-row-2">
-        <div class="form-field">
-          <label for="don-categorie">Catégorie *</label>
-          @if (categories() && categories()!.length > 0) {
-            <select
-              id="don-categorie"
-              name="categorieCode"
-              required
-              [(ngModel)]="proposition.categorieCode"
-              (ngModelChange)="onCategorieChange($event)"
-              [attr.aria-invalid]="form.submitted && form.controls['categorieCode']?.invalid"
-              aria-describedby="don-categorie-aide"
-            >
-              <option value="" disabled>Choisir une catégorie…</option>
-              @for (categorie of categories(); track categorie.code) {
-                <option [value]="categorie.code">{{ categorie.libelle }} ({{ categorie.code }})</option>
-              }
-            </select>
-          } @else {
-            <input
-              id="don-categorie"
-              name="categorieCode"
-              required
-              [(ngModel)]="proposition.categorieCode"
-              placeholder="Ex. CAHIERS"
-              aria-describedby="don-categorie-aide"
-            />
-          }
-          <span class="field-hint" id="don-categorie-aide">
-            Catégorie du référentiel — la compatibilité avec le besoin sera vérifiée (RM-11).
-          </span>
-        </div>
-        <div class="form-field">
-          <label for="don-unite">Unité *</label>
-          <input
-            id="don-unite"
-            name="unite"
-            required
-            maxlength="30"
-            [(ngModel)]="proposition.unite"
-            [placeholder]="categorieChoisie()?.uniteReference ?? 'Ex. piece, exemplaire…'"
-            aria-describedby="don-unite-aide"
-          />
-          <span class="field-hint" id="don-unite-aide">
-            Unité de référence de la catégorie{{ categorieChoisie() ? ' : ' + categorieChoisie()!.uniteReference : '' }}.
-          </span>
-        </div>
-      </div>
-      <div class="form-row-2">
-        <div class="form-field">
-          <label for="don-quantite">Quantité proposée *</label>
-          <input
-            id="don-quantite"
-            name="quantiteProposee"
-            type="number"
-            min="1"
-            step="1"
-            required
-            [(ngModel)]="proposition.quantiteProposee"
-            aria-describedby="don-quantite-aide"
-          />
-          <span class="field-hint" id="don-quantite-aide">Nombre entier positif (unités).</span>
-        </div>
-        <div class="form-field">
-          <label for="don-besoin">Besoin ciblé (facultatif)</label>
-          @if (besoins() && besoins()!.length > 0) {
-            <select
-              id="don-besoin"
-              name="besoinCibleId"
-              [(ngModel)]="proposition.besoinCibleId"
-              aria-describedby="don-besoin-aide"
-            >
-              <option [ngValue]="null">— Don non ciblé (offre libre) —</option>
-              @for (besoin of besoins(); track besoin.id) {
-                <option [value]="besoin.id">
-                  {{ besoin.titre }} — {{ besoin.quantiteDemandee }} {{ besoin.unite }}
-                  @if (besoin.categorieLibelle) {
-                    ({{ besoin.categorieLibelle }})
-                  }
-                </option>
-              }
-            </select>
-          } @else {
-            <input
-              id="don-besoin"
-              name="besoinCibleId"
-              [(ngModel)]="proposition.besoinCibleId"
-              placeholder="UUID du besoin, ou laisser vide"
-              aria-describedby="don-besoin-aide"
-            />
-          }
-          <span class="field-hint" id="don-besoin-aide">
-            Besoins publiés du catalogue — choisissez-en un pour un don ciblé.
-          </span>
-        </div>
-      </div>
-      <div class="form-field">
-        <label for="don-etat">État descriptif</label>
-        <textarea
-          id="don-etat"
-          name="etatDescriptif"
-          rows="3"
-          maxlength="500"
-          [(ngModel)]="proposition.etatDescriptif"
-          placeholder="Ex. Neufs, encore emballés ; quelques exemplaires avec coins légèrement abîmés…"
-          aria-describedby="don-etat-aide"
-        ></textarea>
-        <span class="field-hint" id="don-etat-aide">
-          État, conditionnement, contraintes éventuelles (500 caractères max.).
-        </span>
-      </div>
-      @if (form.submitted && !form.valid) {
-        <div class="alert alert-warning" role="alert">
-          Vérifiez les champs marqués avec un astérisque avant d'envoyer.
-        </div>
-      }
-      <div class="actions-row">
-        <button
-          type="submit"
-          class="btn btn-primary"
-          [disabled]="envoiEnCours()"
-          [attr.aria-busy]="envoiEnCours()"
-        >
-          {{ envoiEnCours() ? 'Envoi en cours…' : 'Proposer le don' }}
-        </button>
-      </div>
-    </form>
-  </section>
-
-  @if (statsTotal() > 0) {
-    <div class="kpi-grid">
-      <div class="card kpi-card kpi-actifs">
-        <p class="kpi-label">Dons actifs</p>
-        <p class="kpi-valeur">{{ statActifs() }}</p>
-        <p class="kpi-meta">{{ statsTotal() }} don(s) au total</p>
-      </div>
-      <div class="card kpi-card kpi-proposee">
-        <p class="kpi-label">Quantité proposée</p>
-        <p class="kpi-valeur">{{ statProposee() }}</p>
-        <p class="kpi-meta">unités offertes</p>
-      </div>
-      <div class="card kpi-card kpi-recue">
-        <p class="kpi-label">Quantité reçue</p>
-        <p class="kpi-valeur">{{ statRecue() }}</p>
-        <p class="kpi-meta">réceptionnée par les structures</p>
-      </div>
-      <div class="card kpi-card kpi-solde">
-        <p class="kpi-label">Solde disponible</p>
-        <p class="kpi-valeur">{{ statSolde() }}</p>
-        <p class="kpi-meta">encore affectable par le coordinateur</p>
-      </div>
-    </div>
-    @if (statsTronquees()) {
-      <p class="field-hint kpi-tronque">
-        Statistiques calculées sur les 500 dons les plus récents ({{ statsTotal() }} au total).
-      </p>
-    }
-  }
-
   @if (chargement()) {
     <p class="empty-state">Chargement…</p>
   } @else if (dons().length === 0) {
     <div class="card empty-illustre">
       <h2>Aucun don trouvé</h2>
-      <p>Proposez un don ci-dessus, ou modifiez vos critères de filtrage.</p>
+      <p>Cliquez sur « + Proposer un don » ci-dessus, ou modifiez vos critères de filtrage.</p>
     </div>
   } @else {
     <p class="meta-count">{{ totalElements }} don(s) — page {{ page + 1 }} / {{ totalPages }}</p>
     <div class="besoins-grid">
       @for (don of dons(); track don.id) {
         <article class="card besoin-card">
-          <div class="card-badges">
-            <span class="badge badge-info">{{ categorieLibelle(don.categorieCode) }}</span>
-            <span [class]="'badge statut-badge ' + badgeClasseDon(don.statut)">{{ statutLibelle(don.statut) }}</span>
+          <div class="don-card-header">
+            <div class="don-card-identity">
+              <div class="don-badges">
+                <span class="badge badge-info">{{ categorieLibelle(don.categorieCode) }}</span>
+                <span [class]="'badge statut-badge ' + badgeClasseDon(don.statut)">{{ statutLibelle(don.statut) }}</span>
+              </div>
+              <h2 class="don-title">
+                {{ don.quantiteProposee }} {{ don.unite }} —
+                @if (besoinTitre(don.besoinCibleId); as titre) {
+                  pour « {{ titre }} »
+                } @else {
+                  offre libre
+                }
+              </h2>
+              @if (don.etatDescriptif) {
+                <p class="don-description">{{ don.etatDescriptif }}</p>
+              }
+            </div>
+
+            <div class="don-card-actions">
+              <span class="don-date">Proposé le {{ don.dateCreation | date: 'dd/MM/yyyy' }}</span>
+              @if (don.statut !== 'ANNULE') {
+                <button type="button" class="btn btn-secondary btn-sm" (click)="demanderAnnulation(don)">
+                  Annuler le don
+                </button>
+              }
+            </div>
           </div>
 
-          <h2 class="besoin-title">
-            {{ don.quantiteProposee }} {{ don.unite }} —
-            @if (besoinTitre(don.besoinCibleId); as titre) {
-              pour « {{ titre }} »
-            } @else {
-              offre libre
-            }
-          </h2>
+          <div class="don-metrics" aria-label="Suivi des quantités du don">
+            <div class="don-metric">
+              <span class="don-metric-label">Affectée</span>
+              <span class="don-metric-value">{{ don.quantiteAffectee }} {{ don.unite }}</span>
+            </div>
+            <div class="don-metric">
+              <span class="don-metric-label">Acceptée</span>
+              <span class="don-metric-value">{{ don.quantiteAcceptee }} {{ don.unite }}</span>
+            </div>
+            <div class="don-metric">
+              <span class="don-metric-label">Réceptionnée</span>
+              <span class="don-metric-value">{{ don.quantiteRecue }} {{ don.unite }}</span>
+            </div>
+            <div class="don-metric don-metric-solde">
+              <span class="don-metric-label">Solde affectable</span>
+              <span class="don-metric-value">{{ don.soldeDisponible }} {{ don.unite }}</span>
+            </div>
+          </div>
 
-          @if (don.etatDescriptif) {
-            <p class="besoin-description">{{ don.etatDescriptif }}</p>
-          }
-
-          <dl class="besoin-meta">
-            <div>
-              <dt>Proposé le</dt>
-              <dd>{{ don.dateCreation | date: 'dd/MM/yyyy' }}</dd>
-            </div>
-            <div>
-              <dt>Affectée</dt>
-              <dd>{{ don.quantiteAffectee }} {{ don.unite }}</dd>
-            </div>
-            <div>
-              <dt>Acceptée</dt>
-              <dd>{{ don.quantiteAcceptee }} {{ don.unite }}</dd>
-            </div>
-            <div>
-              <dt>Réceptionnée</dt>
-              <dd>{{ don.quantiteRecue }} {{ don.unite }}</dd>
-            </div>
-          </dl>
-
-          <div class="coverage-block">
-            <div class="coverage-figure">
-              <span class="coverage-pct">{{ progressionDon(don) }}<span class="coverage-pct-unit">%</span></span>
-              <span class="coverage-detail">
-                réceptionné — {{ don.quantiteRecue }} / {{ don.quantiteProposee }} {{ don.unite }}
-                <br />
-                solde affectable : <strong>{{ don.soldeDisponible }}</strong>
-              </span>
-            </div>
+          <div class="don-card-footer">
             <div
               class="progress-track"
               role="progressbar"
@@ -294,38 +165,18 @@
                 [style.width.%]="progressionDon(don)"
               ></div>
             </div>
+            <span class="don-progress-label">
+              <strong>{{ progressionDon(don) }}%</strong> réceptionné ({{ don.quantiteRecue }} / {{ don.quantiteProposee }} {{ don.unite }})
+            </span>
           </div>
 
           @if (don.statut === 'ANNULE') {
-            <p class="besoin-description">
+            <p class="don-annulation-note">
               Annulé le {{ don.dateAnnulation | date: 'dd/MM/yyyy' }}
               @if (don.motifAnnulation) {
                 — {{ don.motifAnnulation }}
               }
             </p>
-          } @else if (donEnAnnulation === don.id) {
-            <div class="actions-row decision-controls">
-              <input
-                class="input-inline"
-                name="motifAnnulation"
-                maxlength="500"
-                [(ngModel)]="motifAnnulation"
-                placeholder="Motif d'annulation (obligatoire)"
-                aria-label="Motif d'annulation"
-              />
-              <button type="button" class="btn btn-danger btn-sm" [disabled]="annulationEnCours()" (click)="confirmerAnnulation(don.id)">
-                {{ annulationEnCours() ? 'Annulation…' : "Confirmer l'annulation" }}
-              </button>
-              <button type="button" class="btn btn-secondary btn-sm" (click)="annulerSaisieAnnulation()">
-                Retour
-              </button>
-            </div>
-          } @else {
-            <div class="actions-row">
-              <button type="button" class="btn btn-secondary btn-sm" (click)="demanderAnnulation(don.id)">
-                Annuler le don
-              </button>
-            </div>
           }
         </article>
       }
@@ -350,5 +201,269 @@
         Suivant
       </button>
     </nav>
+  }
+
+  @if (modaleOuverte()) {
+    <div class="modal-backdrop" (click)="fermerModale()">
+      <div
+        class="modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="proposer-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-header">
+          <div>
+            <h2 id="proposer-title">Proposer un don</h2>
+            <p class="field-hint">
+              Décrivez le matériel offert. Un don non ciblé rejoint les offres libres ; un don ciblé
+              est rapproché du besoin choisi.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            aria-label="Fermer la modale"
+            [disabled]="envoiEnCours()"
+            (click)="fermerModale()"
+          >
+            ×
+          </button>
+        </div>
+
+        @if (erreurModale()) {
+          <div class="alert alert-error" role="alert">{{ erreurModale() }}</div>
+        }
+
+        <form class="form-grid" (ngSubmit)="proposer()" #form="ngForm" novalidate>
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="don-categorie">Catégorie *</label>
+              @if (categories() && categories()!.length > 0) {
+                <select
+                  id="don-categorie"
+                  name="categorieCode"
+                  required
+                  [(ngModel)]="proposition.categorieCode"
+                  (ngModelChange)="onCategorieChange($event)"
+                  [attr.aria-invalid]="form.submitted && form.controls['categorieCode']?.invalid"
+                  aria-describedby="don-categorie-aide"
+                >
+                  <option value="" disabled>Choisir une catégorie…</option>
+                  @for (categorie of categories(); track categorie.code) {
+                    <option [value]="categorie.code">{{ categorie.libelle }} ({{ categorie.code }})</option>
+                  }
+                </select>
+              } @else {
+                <input
+                  id="don-categorie"
+                  name="categorieCode"
+                  required
+                  [(ngModel)]="proposition.categorieCode"
+                  (ngModelChange)="onCategorieChange($event)"
+                  placeholder="Ex. CAHIERS"
+                  aria-describedby="don-categorie-aide"
+                />
+              }
+              <span class="field-hint" id="don-categorie-aide">
+                Catégorie du référentiel — la compatibilité avec le besoin sera vérifiée (RM-11).
+              </span>
+            </div>
+            <div class="form-field">
+              <label for="don-unite">Unité *</label>
+              <input
+                id="don-unite"
+                name="unite"
+                required
+                maxlength="30"
+                [(ngModel)]="proposition.unite"
+                [placeholder]="categorieChoisie()?.uniteReference ?? 'Ex. piece, exemplaire…'"
+                aria-describedby="don-unite-aide"
+              />
+              <span class="field-hint" id="don-unite-aide">
+                Unité de référence de la catégorie{{ categorieChoisie() ? ' : ' + categorieChoisie()!.uniteReference : '' }}.
+              </span>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="don-quantite">Quantité proposée *</label>
+              <input
+                id="don-quantite"
+                name="quantiteProposee"
+                type="number"
+                min="1"
+                step="1"
+                required
+                [(ngModel)]="proposition.quantiteProposee"
+                aria-describedby="don-quantite-aide"
+              />
+              <span class="field-hint" id="don-quantite-aide">Nombre entier positif (unités).</span>
+            </div>
+            <div class="form-field">
+              <label for="don-besoin">Besoin ciblé (facultatif)</label>
+              @if (besoins() && besoins()!.length > 0) {
+                <select
+                  id="don-besoin"
+                  name="besoinCibleId"
+                  [(ngModel)]="proposition.besoinCibleId"
+                  aria-describedby="don-besoin-aide"
+                >
+                  <option [ngValue]="null">— Don non ciblé (offre libre) —</option>
+                  @for (besoin of besoinsFiltres(); track besoin.id) {
+                    <option [value]="besoin.id">
+                      {{ besoin.titre }} — {{ besoin.quantiteDemandee }} {{ besoin.unite }}
+                      @if (besoin.categorieLibelle) {
+                        ({{ besoin.categorieLibelle }})
+                      }
+                    </option>
+                  }
+                </select>
+              } @else {
+                <input
+                  id="don-besoin"
+                  name="besoinCibleId"
+                  [(ngModel)]="proposition.besoinCibleId"
+                  placeholder="UUID du besoin, ou laisser vide"
+                  aria-describedby="don-besoin-aide"
+                />
+              }
+              <span class="field-hint" id="don-besoin-aide">
+                @if (proposition.categorieCode && besoins() && besoins()!.length > 0 && besoinsFiltres().length === 0) {
+                  Aucun besoin publié pour cette catégorie — le don sera proposé en offre libre.
+                } @else {
+                  Besoins publiés du catalogue — choisissez-en un pour un don ciblé.
+                }
+              </span>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="don-etat">État descriptif</label>
+            <textarea
+              id="don-etat"
+              name="etatDescriptif"
+              rows="3"
+              maxlength="500"
+              [(ngModel)]="proposition.etatDescriptif"
+              placeholder="Ex. Neufs, encore emballés ; quelques exemplaires avec coins légèrement abîmés…"
+              aria-describedby="don-etat-aide"
+            ></textarea>
+            <span class="field-hint" id="don-etat-aide">
+              État, conditionnement, contraintes éventuelles (500 caractères max.).
+            </span>
+          </div>
+          @if (form.submitted && !form.valid) {
+            <div class="alert alert-warning" role="alert">
+              Vérifiez les champs marqués avec un astérisque avant d'envoyer.
+            </div>
+          }
+          <div class="actions-row modal-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="envoiEnCours()"
+              (click)="fermerModale()"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="envoiEnCours()"
+              [attr.aria-busy]="envoiEnCours()"
+            >
+              {{ envoiEnCours() ? 'Envoi en cours…' : 'Proposer le don' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (donEnAnnulation(); as don) {
+    <div class="modal-backdrop modal-annulation" (click)="annulerSaisieAnnulation()">
+      <div
+        class="modal-panel modal-panel-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="annuler-don-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-header">
+          <div>
+            <h2 id="annuler-don-title">Annuler le don</h2>
+            <p class="field-hint">
+              Cette action est définitive et doit être motivée (RM-07).
+            </p>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            aria-label="Fermer la modale d'annulation"
+            [disabled]="annulationEnCours()"
+            (click)="annulerSaisieAnnulation()"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="don-recap">
+          <strong>{{ categorieLibelle(don.categorieCode) }}</strong>
+          <span>{{ don.quantiteProposee }} {{ don.unite }}</span>
+          <span>
+            @if (besoinTitre(don.besoinCibleId); as titre) {
+              Besoin ciblé : « {{ titre }} »
+            } @else {
+              Offre libre (don non ciblé)
+            }
+          </span>
+        </div>
+
+        @if (erreurAnnulationApi()) {
+          <div class="alert alert-error" role="alert">{{ erreurAnnulationApi() }}</div>
+        }
+
+        <form class="form-grid" (ngSubmit)="confirmerAnnulation()" novalidate>
+          <div class="form-field">
+            <label for="don-motif-annulation">Motif d'annulation *</label>
+            <textarea
+              id="don-motif-annulation"
+              name="motifAnnulation"
+              rows="3"
+              maxlength="500"
+              [ngModel]="motifAnnulation"
+              (ngModelChange)="onMotifAnnulationChange($event)"
+              placeholder="Ex. Matériel déjà remis à une autre école, changement de disponibilité…"
+              [attr.aria-invalid]="!!erreurMotifAnnulation()"
+              [attr.aria-describedby]="erreurMotifAnnulation() ? 'don-motif-erreur' : null"
+            ></textarea>
+            @if (erreurMotifAnnulation()) {
+              <span id="don-motif-erreur" class="field-error" role="alert">
+                {{ erreurMotifAnnulation() }}
+              </span>
+            }
+          </div>
+
+          <div class="actions-row modal-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="annulationEnCours()"
+              (click)="annulerSaisieAnnulation()"
+            >
+              Retour
+            </button>
+            <button
+              type="submit"
+              class="btn btn-danger"
+              [disabled]="annulationEnCours()"
+              [attr.aria-busy]="annulationEnCours()"
+            >
+              {{ annulationEnCours() ? 'Annulation…' : "Confirmer l'annulation" }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   }
 </section>

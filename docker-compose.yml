@@ -150,6 +150,8 @@ services:
     depends_on:
       - service-utilisateurs-structures
       - service-besoins
+      - service-dons-distribution
+      - service-audit-statistiques
     environment:
       JWT_SECRET: ${JWT_SECRET}
       SERVICE_UTILISATEURS_URL: http://service-utilisateurs-structures:8081

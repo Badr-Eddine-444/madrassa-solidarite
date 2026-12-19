@@ -2,7 +2,7 @@
   <div class="page-header">
     <div>
       <h1 id="audit-title">Journal d'audit</h1>
-      <p>Traçabilité des opérations (RM-12), lecture réservée ADMIN. Journal append-only.</p>
+      <p>Traçabilité des opérations enregistrées, lecture réservée aux administrateurs.</p>
     </div>
   </div>
 
@@ -43,27 +43,63 @@
     <div class="card empty-state">Aucun événement.</div>
   } @else {
     <p class="meta-count">{{ totalElements() }} événement(s)</p>
-    <div class="table-wrapper">
-      <table class="data-table">
+    <div class="table-wrapper audit-table-wrapper">
+      <table class="data-table audit-table">
         <thead>
           <tr>
-            <th scope="col">Horodatage</th>
-            <th scope="col">Service source</th>
-            <th scope="col">Action</th>
-            <th scope="col">Cible</th>
-            <th scope="col">Acteur</th>
-            <th scope="col">Détails</th>
+            <th scope="col" class="col-horodatage">Horodatage</th>
+            <th scope="col" class="col-service">Service source</th>
+            <th scope="col" class="col-action">Action</th>
+            <th scope="col" class="col-cible">Cible</th>
+            <th scope="col" class="col-acteur">Acteur</th>
+            <th scope="col" class="col-details">Détails</th>
           </tr>
         </thead>
         <tbody>
           @for (evenement of evenements(); track evenement.id) {
             <tr>
-              <td class="mono">{{ evenement.horodatage }}</td>
-              <td>{{ evenement.sourceService }}</td>
-              <td><span class="badge badge-neutral">{{ evenement.action }}</span></td>
-              <td class="mono">{{ evenement.cibleType }} / {{ evenement.cibleId.substring(0, 8) }}…</td>
-              <td class="mono">{{ evenement.acteurId ? evenement.acteurId.substring(0, 8) + '…' : 'système' }}</td>
-              <td>{{ evenement.details || '—' }}</td>
+              <td class="col-horodatage" [title]="evenement.horodatage">
+                {{ evenement.horodatage | date: 'dd/MM/yyyy HH:mm:ss' }}
+              </td>
+              <td class="col-service">
+                <span class="service-tag" [title]="evenement.sourceService">
+                  {{ serviceCourt(evenement.sourceService) }}
+                </span>
+              </td>
+              <td class="col-action">
+                <span [class]="'badge action-badge ' + actionBadgeClasse(evenement.action)">
+                  {{ evenement.action }}
+                </span>
+              </td>
+              <td class="col-cible">
+                <div class="cible-cell">
+                  <span class="cible-type">{{ evenement.cibleType }}</span>
+                  <span class="mono-id" [title]="evenement.cibleId">{{ idCourt(evenement.cibleId) }}</span>
+                </div>
+              </td>
+              <td class="col-acteur">
+                @if (evenement.acteurId) {
+                  <span class="mono-id" [title]="evenement.acteurId">{{ idCourt(evenement.acteurId) }}</span>
+                } @else {
+                  <span class="acteur-systeme">système</span>
+                }
+              </td>
+              <td class="col-details">
+                @if (parserDetails(evenement.details); as paires) {
+                  <div class="details-chips">
+                    @for (paire of paires; track $index) {
+                      <span class="detail-chip" [attr.title]="paire.estRaccourcie ? paire.valeur : null">
+                        <span class="detail-key">{{ paire.cle }}</span>=<!--
+                        --><span [class.mono-inline]="paire.estRaccourcie">{{ paire.valeurAffichee }}</span>
+                      </span>
+                    }
+                  </div>
+                } @else if (evenement.details) {
+                  <span class="details-texte">{{ evenement.details }}</span>
+                } @else {
+                  <span class="details-vide">—</span>
+                }
+              </td>
             </tr>
           }
         </tbody>

@@ -1,5 +1,4 @@
-/* Harmonisation : classes du design system collectif (styles.scss de Badr) ;
-   filtres/pagination identiques à la structure CSS de la page Besoins. */
+/* Réutilise styles.scss (.page-header, .card, .table-wrapper, .data-table, .badge). */
 .filters-card {
   margin-bottom: 1.5rem;
 }
@@ -35,19 +34,130 @@
   gap: 1rem;
 }
 
-.pagination-info {
-  font-size: 0.94rem;
+.pagination-info,
+.meta-count,
+.acteur-systeme,
+.details-vide {
   color: var(--color-text-muted);
 }
 
-.mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85em;
-  word-break: break-all;
+.pagination-info {
+  font-size: 0.94rem;
 }
 
 .meta-count {
-  color: var(--color-text-muted);
   font-size: 0.9rem;
   margin: 0 0 0.75rem;
+}
+
+.audit-table-wrapper {
+  overflow-x: auto;
+}
+
+.audit-table {
+  min-width: 980px;
+}
+
+.col-horodatage {
+  min-width: 160px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.col-service {
+  min-width: 145px;
+  white-space: nowrap;
+}
+
+.col-action {
+  min-width: 190px;
+  white-space: nowrap;
+}
+
+.col-cible {
+  min-width: 135px;
+  word-break: normal;
+}
+
+.col-acteur {
+  min-width: 110px;
+  white-space: nowrap;
+  word-break: normal;
+}
+
+.col-details {
+  min-width: 260px;
+}
+
+.service-tag {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: #f4f7f5;
+  color: var(--color-forest);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.action-badge {
+  white-space: nowrap;
+}
+
+.cible-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.cible-type {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--color-text);
+  white-space: nowrap;
+  word-break: normal;
+}
+
+.mono-id,
+.mono-inline {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  word-break: normal;
+  white-space: nowrap;
+}
+
+.mono-id {
+  color: var(--color-text-muted);
+}
+
+.details-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.detail-chip {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: #f7faf8;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--color-text);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.detail-key {
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.details-texte {
+  display: block;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
 }

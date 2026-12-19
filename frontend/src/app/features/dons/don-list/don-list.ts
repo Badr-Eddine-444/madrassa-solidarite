@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -11,8 +11,8 @@ import {
 } from '../dons.service';
 
 /**
- * Écran donateur (Sprint 4) : proposer un don (RM-03), suivre ses dons avec
- * quantités/solde (RM-06) et annuler un don avec motif obligatoire (§7.2).
+ * Écran donateur (Sprint 4) : proposer un don (RM-03) via modale, suivre ses
+ * dons avec quantités/solde (RM-06) et annuler un don avec motif obligatoire (§7.2).
  */
 @Component({
   selector: 'app-don-list',
@@ -26,7 +26,11 @@ export class DonList implements OnInit {
   protected readonly dons = signal<DonResponse[]>([]);
   protected readonly chargement = signal(false);
   protected readonly erreur = signal<string | null>(null);
+  protected readonly erreurModale = signal<string | null>(null);
+  protected readonly erreurMotifAnnulation = signal<string | null>(null);
+  protected readonly erreurAnnulationApi = signal<string | null>(null);
   protected readonly succes = signal<string | null>(null);
+  protected readonly modaleOuverte = signal(false);
 
   /** Filtres + pagination de la liste (même structure que la page Besoins). */
   protected readonly statuts: string[] = [
@@ -68,8 +72,8 @@ export class DonList implements OnInit {
     etatDescriptif: '',
   };
 
-  /** Annulation en cours : id du don sélectionné et motif saisi. */
-  protected donEnAnnulation: string | null = null;
+  /** Annulation en cours : don sélectionné et motif saisi. */
+  protected readonly donEnAnnulation = signal<DonResponse | null>(null);
   protected motifAnnulation = '';
 
   /** Référentiel réel des catégories (backend), null tant que non chargé ou en échec. */
@@ -77,6 +81,23 @@ export class DonList implements OnInit {
 
   /** Besoins publiés proposables en sélecteur (backend de Badr, lecture publique). */
   protected readonly besoins = signal<BesoinPublic[] | null>(null);
+
+  /** Code de catégorie sélectionné (signal synchronisé avec le formulaire pour le filtrage réactif). */
+  private readonly categorieCodeSelectionnee = signal('');
+
+  /** Besoins publiés filtrés dynamiquement selon la catégorie sélectionnée. */
+  protected readonly besoinsFiltres = computed<BesoinPublic[]>(() => {
+    const publies = (this.besoins() ?? []).filter((b) => !b.statut || b.statut === 'PUBLIE');
+    const code = this.categorieCodeSelectionnee().trim();
+    if (!code) {
+      return publies;
+    }
+    const categorie = this.categories()?.find((c) => c.code === code) ?? null;
+    const cible = normaliserTexte(categorie ? categorie.libelle : code.replace(/_/g, ' '));
+    return publies.filter(
+      (b) => !!b.categorieLibelle && normaliserTexte(b.categorieLibelle) === cible
+    );
+  });
 
   /** État d'envoi du formulaire (bouton : chargement / désactivé). */
   protected readonly envoiEnCours = signal(false);
@@ -94,6 +115,28 @@ export class DonList implements OnInit {
   protected readonly statProposee = computed(() => this.stats().reduce((s, d) => s + d.quantiteProposee, 0));
   protected readonly statRecue = computed(() => this.stats().reduce((s, d) => s + d.quantiteRecue, 0));
   protected readonly statSolde = computed(() => this.stats().reduce((s, d) => s + d.soldeDisponible, 0));
+
+  ouvrirModale(): void {
+    this.erreurModale.set(null);
+    this.modaleOuverte.set(true);
+  }
+
+  fermerModale(): void {
+    if (this.envoiEnCours()) {
+      return;
+    }
+    this.erreurModale.set(null);
+    this.modaleOuverte.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.donEnAnnulation()) {
+      this.annulerSaisieAnnulation();
+    } else if (this.modaleOuverte()) {
+      this.fermerModale();
+    }
+  }
 
   /** Catégorie choisie dans le référentiel (dérive l'unité par défaut). */
   protected categorieChoisie(): CategorieMateriel | null {
@@ -183,12 +226,19 @@ export class DonList implements OnInit {
     });
   }
 
-  /** Au choix d'une catégorie, l'unité par défaut du référentiel est préremplie. */
+  /** Au choix d'une catégorie, l'unité par défaut est préremplie et un besoin ciblé incompatible est réinitialisé. */
   onCategorieChange(code: string): void {
     this.proposition.categorieCode = code;
+    this.categorieCodeSelectionnee.set(code);
     const categorie = this.categorieChoisie();
     if (categorie) {
       this.proposition.unite = categorie.uniteReference;
+    }
+    if (this.proposition.besoinCibleId) {
+      const compatible = this.besoinsFiltres().some((b) => b.id === this.proposition.besoinCibleId);
+      if (!compatible) {
+        this.proposition.besoinCibleId = null;
+      }
     }
   }
 
@@ -247,13 +297,14 @@ export class DonList implements OnInit {
     // (quantité entière ≥ 1, catégorie et unité non vides).
     const quantite = Number(this.proposition.quantiteProposee);
     if (!Number.isInteger(quantite) || quantite < 1) {
-      this.erreur.set('La quantité proposée doit être un nombre entier ≥ 1 (RM-03).');
+      this.erreurModale.set('La quantité proposée doit être un nombre entier ≥ 1 (RM-03).');
       return;
     }
     if (!this.proposition.categorieCode.trim() || !this.proposition.unite.trim()) {
-      this.erreur.set('La catégorie et l’unité sont obligatoires (RM-03).');
+      this.erreurModale.set('La catégorie et l’unité sont obligatoires (RM-03).');
       return;
     }
+    this.erreurModale.set(null);
     this.erreur.set(null);
     this.succes.set(null);
     this.envoiEnCours.set(true);
@@ -275,48 +326,65 @@ export class DonList implements OnInit {
           besoinCibleId: null,
           etatDescriptif: '',
         };
+        this.categorieCodeSelectionnee.set('');
+        this.erreurModale.set(null);
+        this.modaleOuverte.set(false);
         this.chargerMesDons();
         this.chargerStats();
       },
       error: (err) => {
         this.envoiEnCours.set(false);
-        this.erreur.set(messageErreurApi(err));
+        this.erreurModale.set(messageErreurApi(err));
       },
     });
   }
 
-  demanderAnnulation(id: string): void {
-    this.donEnAnnulation = id;
+  demanderAnnulation(don: DonResponse): void {
+    this.donEnAnnulation.set(don);
     this.motifAnnulation = '';
-    this.erreur.set(null);
+    this.erreurMotifAnnulation.set(null);
+    this.erreurAnnulationApi.set(null);
   }
 
-  confirmerAnnulation(id: string): void {
-    if (this.annulationEnCours()) return;
+  onMotifAnnulationChange(valeur: string): void {
+    this.motifAnnulation = valeur;
+    if (this.erreurMotifAnnulation() && valeur.trim()) {
+      this.erreurMotifAnnulation.set(null);
+    }
+  }
+
+  confirmerAnnulation(): void {
+    const don = this.donEnAnnulation();
+    if (!don || this.annulationEnCours()) return;
     if (!this.motifAnnulation.trim()) {
-      this.erreur.set("Le motif d'annulation est obligatoire.");
+      this.erreurMotifAnnulation.set("Le motif d'annulation est obligatoire.");
       return;
     }
-    this.erreur.set(null);
+    this.erreurMotifAnnulation.set(null);
+    this.erreurAnnulationApi.set(null);
     this.annulationEnCours.set(true);
-    this.donsService.annulerDon(id, this.motifAnnulation.trim()).subscribe({
+    this.donsService.annulerDon(don.id, this.motifAnnulation.trim()).subscribe({
       next: () => {
         this.annulationEnCours.set(false);
         this.succes.set('Don annulé.');
-        this.donEnAnnulation = null;
+        this.donEnAnnulation.set(null);
+        this.motifAnnulation = '';
         this.chargerMesDons();
         this.chargerStats();
       },
       error: (err) => {
         this.annulationEnCours.set(false);
-        this.erreur.set(messageErreurApi(err));
+        this.erreurAnnulationApi.set(messageErreurApi(err));
       },
     });
   }
 
   annulerSaisieAnnulation(): void {
-    this.donEnAnnulation = null;
+    if (this.annulationEnCours()) return;
+    this.donEnAnnulation.set(null);
     this.motifAnnulation = '';
+    this.erreurMotifAnnulation.set(null);
+    this.erreurAnnulationApi.set(null);
   }
 }
 
@@ -339,4 +407,12 @@ export function messageErreurApi(err: unknown): string {
     return body?.detail ?? body?.message ?? `Erreur HTTP ${err.status}`;
   }
   return 'Erreur inattendue';
+}
+
+function normaliserTexte(valeur: string): string {
+  return valeur
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }

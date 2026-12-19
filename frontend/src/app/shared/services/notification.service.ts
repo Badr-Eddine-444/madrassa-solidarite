@@ -41,9 +41,17 @@ export class NotificationService {
 
   extractErrorMessage(error: unknown, fallback = 'Une erreur est survenue.'): string {
     if (error instanceof HttpErrorResponse) {
-      const payload = error.error as Partial<ApiError> | string | null;
-      if (payload && typeof payload === 'object' && typeof payload.message === 'string' && payload.message.trim()) {
-        return payload.message;
+      const payload = error.error as (Partial<ApiError> & { detail?: unknown }) | string | null;
+      if (payload && typeof payload === 'object') {
+        const message =
+          typeof payload.message === 'string' && payload.message.trim()
+            ? payload.message
+            : typeof payload.detail === 'string' && payload.detail.trim()
+              ? payload.detail
+              : null;
+        if (message) {
+          return message;
+        }
       }
       if (typeof payload === 'string' && payload.trim()) {
         return payload;

@@ -104,7 +104,7 @@ class ReceptionServiceTest {
         assertThat(a.getStatut()).isEqualTo(StatutAffectation.RECUE);
         verify(auditPublisher, org.mockito.Mockito.times(2)).publier(
                 eq(representant.id()), eq("RECEPTION_CONFIRMEE"), eq("AFFECTATION"),
-                anyString(), anyString());
+                anyString(), org.mockito.ArgumentMatchers.contains("categorie=CAHIERS"));
     }
 
     @Test

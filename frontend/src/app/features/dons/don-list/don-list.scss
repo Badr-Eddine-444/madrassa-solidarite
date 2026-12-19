@@ -1,67 +1,39 @@
-/* Harmonisation : classes du design system collectif (styles.scss de Badr) ;
-   ajustements locaux uniquement. Les classes de filtres/pagination reprennent
-   à l'identique la structure CSS de la page Besoins (besoin-list.scss). */
-
-/* En-tête éditorial de la page — barre d'accent dégradée, sans icône. */
-.page-intro {
-  position: relative;
-  padding: 0.25rem 0 1.25rem;
+/* Cartes horizontales pleine largeur ; réutilise styles.scss (.page-header, .card, .modal-*). */
+.filters-card,
+.kpi-grid {
   margin-bottom: 1.5rem;
 }
 
-.page-intro::after {
-  content: '';
-  display: block;
-  width: 8.5rem;
-  height: 4px;
-  margin-top: 0.9rem;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
-}
-
-.page-eyebrow {
-  margin: 0 0 0.3rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--color-accent);
-}
-
-.page-intro h1 {
-  margin: 0 0 0.4rem;
-}
-
-.page-sub {
-  margin: 0;
-  max-width: 46rem;
-  color: var(--color-text-muted);
-}
-
-/* Filtres : puces de statut cliquables (application immédiate, sans bouton). */
-.filters-card {
-  margin-bottom: 1.5rem;
+.filters-head,
+.don-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
 }
 
 .filters-head {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
   margin-bottom: 0.75rem;
 }
 
-.filters-label {
-  font-size: 0.85rem;
+.filters-label,
+.kpi-label,
+.don-metric-label {
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
-.chips-row {
+.chips-row,
+.don-badges,
+.don-card-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -74,7 +46,6 @@
   font-size: 0.88rem;
   padding: 0.35rem 0.9rem;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .chip:hover {
@@ -82,218 +53,87 @@
   color: var(--color-primary);
 }
 
-.chip:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
 .chip-active,
 .chip-active:hover {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #ffffff;
+  color: #fff;
   font-weight: 600;
 }
 
-.meta-count {
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-  margin: 0 0 0.75rem;
-}
+.meta-count,
+.pagination-info,
+.kpi-meta,
+.don-date,
+.don-description,
+.don-progress-label,
+.don-recap,
+.empty-illustre p { color: var(--color-text-muted); font-size: 0.88rem; }
 
-.pagination-bar {
-  margin-top: 1.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 1rem;
-}
+.meta-count { margin: 0 0 0.75rem; }
+.pagination-bar { margin-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; }
 
-.pagination-info {
-  font-size: 0.94rem;
-  color: var(--color-text-muted);
-}
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+.kpi-card { padding-top: 1.1rem; border-top: 3px solid var(--kpi-accent, var(--color-primary)); }
+.kpi-actifs { --kpi-accent: var(--color-primary); }
+.kpi-proposee { --kpi-accent: var(--color-info); }
+.kpi-recue { --kpi-accent: var(--color-success); }
+.kpi-solde { --kpi-accent: var(--color-accent); }
+.kpi-label, .kpi-meta, .don-title, .empty-illustre p, .don-annulation-note { margin: 0; }
+.kpi-valeur { margin: 0.2rem 0; font-size: 2.1rem; font-weight: 800; color: var(--kpi-accent, var(--color-primary)); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi-tronque { margin: -0.5rem 0 1.5rem; }
 
-/* Tuiles d'impact — sans icône, chaque tuile porte sa propre couleur d'accent. */
-.kpi-grid {
+.besoins-grid, .besoin-card, .don-metric, .don-recap { display: flex; flex-direction: column; }
+.besoins-grid { gap: 1rem; }
+.besoin-card { gap: 0.9rem; }
+.besoin-card:hover, .kpi-card:hover { box-shadow: var(--shadow-md); }
+.besoin-card:has(.statut-badge.badge-success) { box-shadow: inset 4px 0 0 var(--color-success); }
+.besoin-card:has(.statut-badge.badge-info) { box-shadow: inset 4px 0 0 var(--color-info); }
+.besoin-card:has(.statut-badge.badge-danger) { box-shadow: inset 4px 0 0 var(--color-danger); }
+
+.don-card-identity { flex: 1 1 260px; min-width: 0; }
+.don-badges { margin-bottom: 0.35rem; }
+.don-title { font-size: 1.15rem; color: var(--color-forest); line-height: 1.3; }
+.don-description { margin: 0.25rem 0 0; }
+.don-date, .don-progress-label { white-space: nowrap; }
+.don-annulation-note { padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); background: var(--color-danger-bg); color: var(--color-danger); }
+
+.don-metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65rem;
 }
 
-.kpi-card {
-  position: relative;
-  text-align: left;
-  padding-top: 1.1rem;
-  border-top: none;
-  transition: box-shadow 0.15s ease, transform 0.15s ease;
+@media (min-width: 640px) {
+  .don-metrics { grid-template-columns: repeat(4, 1fr); }
 }
 
-.kpi-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--kpi-accent, var(--color-primary));
+.don-metric {
+  gap: 0.15rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #f6f9f7;
 }
 
-.kpi-card::after {
-  content: '';
-  position: absolute;
-  top: 1.1rem;
-  left: 0;
-  bottom: 1.1rem;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--kpi-accent, var(--color-primary));
-  opacity: 0.35;
-}
+.don-metric-solde { background: var(--color-accent-soft); }
 
-.kpi-card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.kpi-actifs {
-  --kpi-accent: var(--color-primary);
-}
-
-.kpi-proposee {
-  --kpi-accent: var(--color-info);
-}
-
-.kpi-recue {
-  --kpi-accent: var(--color-success);
-}
-
-.kpi-solde {
-  --kpi-accent: var(--color-accent);
-}
-
-.kpi-label {
-  margin: 0 0 0.2rem 0.75rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.kpi-valeur {
-  margin: 0.15rem 0 0.25rem 0.75rem;
-  font-size: 2.1rem;
-  font-weight: 800;
-  color: var(--kpi-accent, var(--color-primary));
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.kpi-meta {
-  margin: 0 0 0 0.75rem;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-}
-
-.kpi-tronque {
-  margin: -0.5rem 0 1.5rem;
-}
-
-/* Cartes dons — mêmes classes que les cartes besoins (besoin-list.scss). */
-.besoins-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-}
-
-@media (min-width: 720px) {
-  .besoins-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1080px) {
-  .besoins-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* Liseré latéral accordé au statut du don (aucune icône : la couleur parle). */
-@media (hover: hover) {
-  .besoin-card {
-    transition: box-shadow 0.15s ease, transform 0.15s ease;
-  }
-
-  .besoin-card:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
-  }
-
-  .besoin-card:has(.statut-badge.badge-success):hover {
-    box-shadow: var(--shadow-md), inset 3px 0 0 var(--color-success);
-  }
-
-  .besoin-card:has(.statut-badge.badge-info):hover {
-    box-shadow: var(--shadow-md), inset 3px 0 0 var(--color-info);
-  }
-
-  .besoin-card:has(.statut-badge.badge-danger):hover {
-    box-shadow: var(--shadow-md), inset 3px 0 0 var(--color-danger);
-  }
-}
-
-.besoin-card:has(.statut-badge.badge-success) {
-  box-shadow: inset 3px 0 0 var(--color-success);
-}
-
-.besoin-card:has(.statut-badge.badge-info) {
-  box-shadow: inset 3px 0 0 var(--color-info);
-}
-
-.besoin-card:has(.statut-badge.badge-danger) {
-  box-shadow: inset 3px 0 0 var(--color-danger);
-}
-
-.coverage-block {
-  margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--color-border);
-}
-
-/* Figure de progression : pourcentage en grand, détail à côté (sans icône). */
-.coverage-figure {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  margin-bottom: 0.6rem;
-}
-
-.coverage-pct {
-  font-size: 1.7rem;
-  font-weight: 800;
-  line-height: 1;
-  color: var(--color-primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.coverage-pct-unit {
+.don-metric-value {
   font-size: 1rem;
   font-weight: 700;
-  margin-left: 0.1rem;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
-.coverage-detail {
-  font-size: 0.84rem;
-  line-height: 1.45;
-  color: var(--color-text-muted);
+.don-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
 }
 
 .progress-track {
-  width: 100%;
+  flex: 1 1 200px;
   height: 10px;
   border-radius: 999px;
   background: #e5e7eb;
@@ -307,64 +147,27 @@
   transition: width 0.4s ease;
 }
 
-.progress-fill.fill-partial {
-  background: #d97706;
-}
+.fill-partial { background: #d97706; }
+.fill-complete { background: #16a34a; }
+.don-progress-label strong { color: var(--color-primary); }
 
-.progress-fill.fill-complete {
-  background: #16a34a;
-}
-
-.decision-controls {
-  align-items: center;
-}
-
-.input-inline {
-  width: min(11rem, 100%);
-}
-
-.mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85em;
-  word-break: break-all;
-}
-
-/* En-tête de la carte formulaire — accent vertical à la place de l'icône. */
-.form-card-header {
-  position: relative;
-  padding-left: 1.1rem;
+/* Modale & état vide */
+.modal-panel-sm { width: min(500px, 100%); }
+.modal-actions { justify-content: flex-end; }
+.don-recap {
+  gap: 0.2rem;
   margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  background: #f9fafb;
 }
+.don-recap strong { color: var(--color-text); }
 
-.form-card-header::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.2rem;
-  bottom: 0.2rem;
-  width: 4px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--color-primary), var(--color-accent));
-}
-
-.form-card-header h2 {
-  margin: 0 0 0.25rem;
-}
-
-/* État vide illustré — cadre pointillé typographique, sans icône. */
 .empty-illustre {
   text-align: center;
   padding: 2.5rem 1.5rem;
   border: 2px dashed var(--color-border);
   background: var(--color-primary-soft);
 }
-
-.empty-illustre h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.2rem;
-}
-
-.empty-illustre p {
-  margin: 0;
-  color: var(--color-text-muted);
-}
+.empty-illustre h2 { margin: 0 0 0.35rem; font-size: 1.2rem; }

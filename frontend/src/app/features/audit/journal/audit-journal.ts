@@ -4,9 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { AuditService, EvenementAuditResponse } from '../audit.service';
 import { messageErreurApi } from '../../dons/don-list/don-list';
 
+export interface DetailChip {
+  cle: string;
+  valeur: string;
+  valeurAffichee: string;
+  estRaccourcie: boolean;
+}
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
- * Journal d'audit admin (Sprint 5, RM-12) : lecture réservée ADMIN côté
- * backend (403 sinon). Filtres action/cibleType/période, append-only.
+ * Journal d'audit admin : lecture réservée ADMIN côté backend (403 sinon).
+ * Filtres action/cibleType/période.
  */
 @Component({
   selector: 'app-audit-journal',
@@ -87,5 +96,60 @@ export class AuditJournal implements OnInit {
       this.page++;
       this.charger();
     }
+  }
+
+  protected serviceCourt(source: string): string {
+    return source.replace(/^service-/i, '');
+  }
+
+  protected idCourt(id: string): string {
+    return id.length > 8 ? `${id.substring(0, 8)}…` : id;
+  }
+
+  protected actionBadgeClasse(action: string): string {
+    const upper = action.toUpperCase();
+    if (/(ACCEPTE|ACCEPTEE|CONFIRME|CONFIRMEE|VALIDEE|VALIDER|DISTRIBUE|DISTRIBUEE)/.test(upper)) {
+      return 'badge-success';
+    }
+    if (/(ANNULE|ANNULEE|REFUSE|REFUSEE|SUSPEND|REJET)/.test(upper)) {
+      return 'badge-danger';
+    }
+    if (/(CREE|CREEE|PROPOSE|PROPOSEE|PUBLIE|PUBLIEE|AFFECTE|AFFECTEE|INSCRIP)/.test(upper)) {
+      return 'badge-info';
+    }
+    return 'badge-neutral';
+  }
+
+  protected parserDetails(details: string | null): DetailChip[] | null {
+    if (!details || !details.trim()) {
+      return null;
+    }
+    const segments = details
+      .split(',')
+      .map((segment) => segment.trim())
+      .filter(Boolean);
+    if (segments.length === 0) {
+      return null;
+    }
+    const paires: DetailChip[] = [];
+    for (const segment of segments) {
+      const indexEgal = segment.indexOf('=');
+      if (indexEgal <= 0) {
+        return null;
+      }
+      const cle = segment.slice(0, indexEgal).trim();
+      const valeur = segment.slice(indexEgal + 1).trim();
+      if (!cle || /\s/.test(cle)) {
+        return null;
+      }
+      const estUuid = UUID_REGEX.test(valeur);
+      paires.push({
+        cle,
+        valeur,
+        valeurAffichee: estUuid ? `${valeur.substring(0, 8)}…` : valeur,
+        estRaccourcie: estUuid,
+      });
+    }
+    return paires;
   }
 }
