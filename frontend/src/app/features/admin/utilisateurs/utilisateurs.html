@@ -48,15 +48,27 @@
                   {{ u.statut }}
                 </span>
               </td>
-              <td>{{ u.structureId ? u.structureId : '—' }}</td>
+              <td>
+                @if (u.structureId) {
+                  <span class="structure-id" [title]="u.structureId">
+                    {{ u.structureId.length > 8 ? u.structureId.slice(0, 8) + '…' : u.structureId }}
+                  </span>
+                } @else {
+                  <span>—</span>
+                }
+              </td>
               <td>
                 <fieldset class="roles-fieldset">
                   <legend class="sr-only">Rôles de {{ u.nom }}</legend>
                   @for (role of allRoles; track role) {
-                    <label class="role-checkbox">
+                    <label
+                      class="role-checkbox"
+                      [class.selected]="isRoleChecked(u.id, role)"
+                    >
                       <input
                         type="checkbox"
                         [checked]="isRoleChecked(u.id, role)"
+                        [attr.aria-label]="role + ' pour ' + u.nom"
                         (change)="toggleRole(u.id, role)"
                       />
                       <span>{{ role }}</span>
@@ -65,7 +77,7 @@
                 </fieldset>
               </td>
               <td>
-                <div class="actions-row">
+                <div class="user-actions">
                   <button
                     type="button"
                     class="btn btn-primary btn-sm"

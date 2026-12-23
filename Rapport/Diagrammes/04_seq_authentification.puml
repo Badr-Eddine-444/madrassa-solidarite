@@ -1,0 +1,63 @@
+@startuml 04_seq_authentification
+title Séquence — Inscription, Connexion JWT & Filtrage Gateway
+autonumber
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceParticipantBorderColor #111111
+skinparam sequenceParticipantBackgroundColor #F4F4F4
+skinparam sequenceLifeLineBorderColor #4A4A4A
+skinparam noteBackgroundColor #F4F4F4
+skinparam noteBorderColor #4A4A4A
+skinparam ArrowColor #111111
+
+actor "Utilisateur" as U
+participant "Frontend\n(Angular 21)" as FE
+participant "Gateway\n(JwtGatewayFilter :8080)" as GW
+participant "service-utilisateurs\n(AuthController :8081)" as US
+database "db-utilisateurs" as DB
+participant "Service cible\n(:8081–:8084)" as SVC
+
+== Inscription publique ==
+U -> FE : Remplit nom, email, mot de passe
+FE -> GW : POST /api/v1/auth/inscription
+note right of GW : Route publique autorisée sans JWT
+GW -> US : Forward POST /api/v1/auth/inscription
+alt Auto-attribution du rôle ADMIN demandée
+  US --> GW : 403 Forbidden
+  GW --> FE : 403 Forbidden
+else Inscription valide
+  US -> US : Hash BCrypt + rôle DONATEUR par défaut
+  US -> DB : INSERT utilisateur (statut ACTIF) + utilisateur_role
+  US -> US : Génère JWT HS256\n(sub, email, roles, structureId, iat, exp)
+  US --> GW : 201 Created { token, utilisateur }
+  GW --> FE : 201 Created
+  FE -> FE : Stocke le token (localStorage)
+end
+
+== Connexion ==
+U -> FE : Saisit email + mot de passe
+FE -> GW : POST /api/v1/auth/connexion
+GW -> US : Forward
+US -> DB : SELECT utilisateur + roles
+alt Compte SUSPENDU
+  US --> GW : 403 Forbidden
+  GW --> FE : 403 Forbidden
+else Identifiants valides
+  US --> GW : 200 OK { token, utilisateur }
+  GW --> FE : 200 OK
+end
+
+== Appel d'une route protégée (ou interne) ==
+FE -> GW : GET /api/v1/dons/mes-dons\nAuthorization: Bearer <JWT>
+alt Chemin /internal/**
+  GW --> FE : 403 Forbidden (blocage strict)
+else Token absent, falsifié ou expiré
+  GW --> FE : 401 Unauthorized (JSON erreur)
+else Token HS256 valide
+  GW -> GW : Extrait sub, roles, structureId
+  GW -> SVC : Forward + Authorization\n+ X-User-Id, X-User-Roles, X-Structure-Id
+  SVC --> GW : 200 OK
+  GW --> FE : 200 OK
+end
+
+@enduml

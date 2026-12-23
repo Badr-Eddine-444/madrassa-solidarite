@@ -153,6 +153,23 @@ class UtilisateursStructuresIntegrationTest {
     }
 
     @Test
+    void inscriptionAvecRoleCoordinateurInterdite() throws Exception {
+        InscriptionRequest inscription = new InscriptionRequest(
+                "Fake Coordinateur",
+                "fakecoord@madrassa.ma",
+                PASSWORD,
+                Set.of("COORDINATEUR")
+        );
+
+        mockMvc.perform(post("/api/v1/auth/inscription")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inscription)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.path").value("/api/v1/auth/inscription"));
+    }
+
+    @Test
     void connexionCompteSuspenduRefusee403() throws Exception {
         Utilisateur suspended = createUser("Karim Suspendu", "karim@madrassa.ma", PASSWORD,
                 StatutUtilisateur.SUSPENDU, RoleCode.DONATEUR);

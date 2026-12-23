@@ -43,6 +43,10 @@
   --radius-lg: 16px;
   --shadow-sm: 0 1px 2px rgba(10, 61, 49, 0.05), 0 2px 6px rgba(10, 61, 49, 0.07);
   --shadow-md: 0 4px 12px rgba(10, 61, 49, 0.1), 0 12px 32px rgba(10, 61, 49, 0.12);
+
+  /* Textures éditoriales centralisées (SVG inline, zéro dépendance) */
+  --texture-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --texture-topo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cg fill='none' stroke='%230b4f3a' stroke-width='1' stroke-opacity='0.06'%3E%3Cpath d='M-20 80 C60 40, 120 130, 210 95 C290 65, 340 20, 420 60'/%3E%3Cpath d='M-20 115 C55 75, 130 165, 220 125 C300 90, 345 50, 420 95'/%3E%3Cpath d='M-20 155 C65 110, 140 205, 235 160 C310 125, 355 85, 420 135'/%3E%3Cpath d='M-20 250 C70 215, 135 305, 230 265 C315 230, 360 195, 420 235'/%3E%3Cpath d='M-20 290 C80 250, 150 345, 245 305 C325 270, 365 240, 420 280'/%3E%3Cpath d='M-20 335 C75 300, 155 380, 255 345 C330 315, 370 285, 420 325'/%3E%3Cpath d='M85 45 C120 18, 178 24, 198 52 C216 78, 190 112, 148 118 C102 124, 62 96, 68 68 C71 57, 76 51, 85 45Z'/%3E%3Cpath d='M105 58 C126 42, 162 46, 174 63 C186 79, 170 98, 143 101 C116 104, 92 88, 96 72 C98 65, 100 62, 105 58Z'/%3E%3Cpath d='M255 210 C295 178, 358 186, 376 220 C394 256, 364 300, 316 306 C268 312, 224 282, 232 246 C235 230, 243 220, 255 210Z'/%3E%3Cpath d='M278 228 C302 208, 342 214, 352 234 C362 254, 344 278, 314 282 C284 286, 258 268, 264 248 C266 239, 271 233, 278 228Z'/%3E%3Cpath d='M298 242 C312 232, 330 236, 334 246 C338 256, 328 266, 314 267 C300 268, 288 260, 291 250 C292 246, 294 244, 298 242Z'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 *,
@@ -61,6 +65,31 @@ body {
   color: var(--color-text);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Grain papier subtil sur le fond crème (aucun impact sur la lisibilité ou les clics). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: var(--texture-paper);
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+/* Micro-grain discret sur la barre de navigation principale. */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.045;
+  background-image: var(--texture-paper);
+  background-size: 220px 220px;
 }
 
 ::selection {
@@ -102,6 +131,8 @@ a:hover {
 }
 
 .app-shell {
+  position: relative;
+  z-index: 1;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -149,6 +180,36 @@ a:hover {
   color: var(--color-text-muted);
 }
 
+/* Filigrane topographique discret pour les bandeaux clés (/besoins, /indicateurs). */
+.topo-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid rgba(11, 79, 58, 0.08);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(11, 79, 58, 0.035) 0%, rgba(198, 161, 91, 0.05) 100%);
+}
+
+.topo-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--texture-topo);
+  background-repeat: repeat;
+  background-size: 400px 400px;
+  background-position: right top;
+  -webkit-mask-image: linear-gradient(125deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 68%, transparent 100%);
+  mask-image: linear-gradient(125deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 68%, transparent 100%);
+}
+
+.topo-header > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* Cartes : surface nette, bord doux, ombre légère, apparition discrète. */
 .card {
   background: var(--color-surface);
@@ -176,9 +237,32 @@ a:hover {
   }
 }
 
+/* Halo topographique doux autour des cartes de connexion et d'inscription. */
+.auth-page {
+  position: relative;
+  isolation: isolate;
+  padding: 2rem 0.5rem 2.5rem;
+}
+
+.auth-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--texture-topo);
+  background-repeat: repeat;
+  background-size: 400px 400px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 82%);
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 82%);
+}
+
 .auth-card {
+  position: relative;
+  z-index: 1;
   max-width: 500px;
-  margin: 1rem auto;
+  margin: 0 auto;
   border-top: 3px solid var(--color-accent);
 }
 

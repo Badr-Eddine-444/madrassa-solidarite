@@ -102,8 +102,8 @@ public class AuthService {
                 throw new BadRequestException("Code de rôle invalide");
             }
             String code = role.trim().toUpperCase(Locale.ROOT);
-            if (RoleCode.ADMIN.name().equals(code)) {
-                throw new ForbiddenException("Impossible de s'auto-attribuer le rôle ADMIN à l'inscription");
+            if (RoleCode.ADMIN.name().equals(code) || RoleCode.COORDINATEUR.name().equals(code)) {
+                throw new ForbiddenException("Impossible de s'auto-attribuer le rôle " + code + " à l'inscription");
             }
             normalized.add(code);
         }

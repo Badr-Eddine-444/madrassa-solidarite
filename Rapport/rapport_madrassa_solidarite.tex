@@ -1,0 +1,815 @@
+\documentclass[12pt,a4paper]{report}
+
+% ============================================================================
+% ENCODAGE, LANGUE ET POLICES
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ============================================================================
+% MISE EN PAGE ET EN-TÊTES / PIEDS DE PAGE
+% ============================================================================
+\usepackage[margin=2.5cm,headheight=25pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\setstretch{1.15}
+
+% ============================================================================
+% COULEURS, GRAPHIQUES, TABLEAUX ET ENCADRÉS
+% ============================================================================
+\usepackage[table]{xcolor}
+\definecolor{msBlack}{HTML}{111111}
+\definecolor{msGray}{HTML}{4A4A4A}
+\definecolor{msLight}{HTML}{F4F4F4}
+\definecolor{msBorder}{HTML}{CCCCCC}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{
+  labelfont={bf,color=msBlack},
+  textfont={small,color=msGray},
+  skip=6pt
+}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{itemsep=2pt,topsep=4pt}
+
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{csquotes}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=msBlack,
+  citecolor=msBlack,
+  urlcolor=msGray,
+  bookmarksnumbered=true,
+  pdftitle={Rapport de Projet -- MadrassaSolidarité},
+  pdfauthor={KHALLOUKI Badr Eddine, ADDAOUI Yassir}
+]{hyperref}
+
+% ============================================================================
+% VARIABLES CONFIGURABLES DU RAPPORT (À PERSONNALISER FACILEMENT)
+% ============================================================================
+\newcommand{\NomProjet}{MadrassaSolidarité}
+\newcommand{\NomEcole}{ÉCOLE MAROCAINE DES SCIENCES DE L'INGÉNIEUR}
+\newcommand{\SousTitreEcole}{Membre de Honoris United Universities}
+\newcommand{\Campus}{EMSI Rabat}
+\newcommand{\Filiere}{5\up{ème} année Ingénierie Informatique et Réseaux (IIR)}
+\newcommand{\TitreRapport}{Conception et développement d'une plateforme web microservices pour la gestion solidaire des besoins et dons scolaires}
+\newcommand{\Auteurs}{KHALLOUKI Badr Eddine \& ADDAOUI Yassir}
+\newcommand{\NomEncadrant}{Mme. QANOUNE SAMIYA}
+\newcommand{\jury}{[Nom du membre du jury]}
+\newcommand{\AnneeUniversitaire}{2026 - 2027}
+
+% ============================================================================
+% STYLES DES TITRES ET DES EN-TÊTES
+% ============================================================================
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{msBlack}}
+  {\filleft\Large\MakeUppercase{\chaptertitlename}\ \Huge\thechapter}
+  {1ex}
+  {\titlerule[1.5pt]\vspace{1ex}\LARGE\filright}
+  [\vspace{0.5ex}{\color{msGray}\titlerule[0.8pt]}]
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{msBlack}}
+  {\thesection}{0.8em}{}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{msBlack}}
+  {\thesubsection}{0.7em}{}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{msGray}}
+  {\thesubsubsection}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{msGray}{\textbf{Rapport de Projet --- \NomProjet}}}
+\fancyhead[R]{\small\textcolor{msGray}{EMSI 2026/2027}}
+\fancyfoot[C]{\small\textcolor{msGray}{\thepage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{msGray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\textcolor{msGray}{\thepage}}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% ============================================================================
+% COMMANDE D'INSERTION D'IMAGE AVEC PLACEHOLDER AUTOMATIQUE
+% Usage : \insertfigure[largeur]{chemin}{legende}{label}
+% ============================================================================
+\newtcolorbox{figplaceholder}{
+  enhanced,
+  colback=msLight,
+  colframe=msGray,
+  boxrule=0pt,
+  borderline={0.8pt}{0pt}{msGray,dashed},
+  arc=2mm,
+  left=12pt,
+  right=12pt,
+  top=16pt,
+  bottom=16pt,
+  halign=center
+}
+
+\newcommand{\insertfigure}[4][0.95\textwidth]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{#2}{%
+      \fcolorbox{msBorder}{white}{%
+        \includegraphics[width=#1,keepaspectratio]{#2}%
+      }%
+    }{%
+      \begin{figplaceholder}
+        {\color{msBlack}\textbf{Emplacement de figure}}\\[6pt]
+        {\small\textbf{Fichier attendu :} \texttt{\detokenize{#2}}}\\[4pt]
+        {\small\color{msGray}#3}
+      \end{figplaceholder}%
+    }%
+    \caption{#3}
+    \label{#4}
+  \end{figure}
+}
+
+\newtcolorbox{encadre}[1][]{
+  enhanced,
+  breakable,
+  colback=msLight,
+  colframe=msGray,
+  leftrule=2.5pt,
+  rightrule=0.5pt,
+  toprule=0.5pt,
+  bottomrule=0.5pt,
+  arc=1.5mm,
+  title=#1,
+  fonttitle=\bfseries\color{msBlack},
+  coltitle=msBlack,
+  colbacktitle=msLight,
+  top=6pt,
+  bottom=6pt
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ============================================================================
+% DÉBUT DU DOCUMENT
+% ============================================================================
+\begin{document}
+\color{msBlack}
+
+% ----------------------------------------------------------------------------
+% 1. PAGE DE GARDE EMSI / HONORIS UNITED UNIVERSITIES (FOND BLANC SOBRE)
+% ----------------------------------------------------------------------------
+\begin{titlepage}
+  \thispagestyle{empty}
+  \pagecolor{white}
+  \centering
+
+  % En-tête : 2 logos séparés sur la même ligne
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}X}
+    \IfFileExists{LOGO/Emsi.png}{%
+      \raisebox{-0.5\height}{\includegraphics[height=1.7cm,keepaspectratio]{LOGO/Emsi.png}}%
+    }{%
+      \IfFileExists{Pictures/logo_emsi.png}{%
+        \raisebox{-0.5\height}{\includegraphics[height=1.7cm,keepaspectratio]{Pictures/logo_emsi.png}}%
+      }{%
+        \fbox{\parbox[c][1.3cm][c]{4.8cm}{\centering\small\textbf{EMSI}\\\scriptsize\texttt{\detokenize{Pictures/logo_emsi.png}}}}%
+      }%
+    }
+    &
+    \IfFileExists{LOGO/honoris.jpg}{%
+      \raisebox{-0.5\height}{\includegraphics[width=4.6cm,height=2.3cm,keepaspectratio]{LOGO/honoris.jpg}}%
+    }{%
+      \IfFileExists{Pictures/logo_honoris.png}{%
+        \raisebox{-0.5\height}{\includegraphics[width=4.6cm,height=2.3cm,keepaspectratio]{Pictures/logo_honoris.png}}%
+      }{%
+        \fbox{\parbox[c][1.3cm][c]{4.8cm}{\centering\small\textbf{HONORIS}\\\scriptsize\texttt{\detokenize{Pictures/logo_honoris.png}}}}%
+      }%
+    }
+  \end{tabularx}
+
+  \vspace{1.6cm}
+
+  % Corps centré
+  {\Huge\bfseries\color{msBlack} Rapport de Projet}\\[0.4cm]
+  {\Large\color{msGray} 5\up{ème} Année Universitaire}\\[0.22cm]
+  {\large\bfseries\color{msBlack} Filière Ingénierie Informatique et Réseaux (IIR)}\\[0.95cm]
+  {\normalsize\itshape\color{msGray} Sous le thème :}\\[0.5cm]
+
+  % Deux filets horizontaux noirs encadrant le titre principal et le logo du projet
+  {\color{msBlack}\rule{\textwidth}{1.5pt}}\\[0.7cm]
+  {\LARGE\bfseries\color{msBlack}\TitreRapport}\\[0.55cm]
+  {\large\color{msBlack}\textbf{Nom du projet : \NomProjet}}\\[0.45cm]
+  \IfFileExists{LOGO/logo_madrassa.png}{%
+    \includegraphics[width=5.8cm,keepaspectratio]{LOGO/logo_madrassa.png}\\[0.6cm]
+  }{%
+    \IfFileExists{Pictures/logo_madrassa.png}{%
+      \includegraphics[width=5.8cm,keepaspectratio]{Pictures/logo_madrassa.png}\\[0.6cm]
+    }{%
+      \fbox{\parbox[c][1.0cm][c]{5.8cm}{\centering\scriptsize\textbf{MadrassaSolidarité}\\\texttt{\detokenize{Pictures/logo_madrassa.png}}}}\\[0.6cm]
+    }%
+  }
+  {\color{msBlack}\rule{\textwidth}{1.5pt}}
+
+  \vfill
+
+  % Bloc signatures (2 colonnes équilibrées : Réalisé par à gauche, Encadré par + Membre du jury à droite)
+  \noindent\begin{minipage}[t]{0.46\textwidth}
+    \raggedright
+    \textbf{\color{msBlack}Réalisé par :}\\[0.18cm]
+    KHALLOUKI Badr Eddine\\[0.08cm]
+    ADDAOUI Yassir
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.46\textwidth}
+    \raggedleft
+    \textbf{\color{msBlack}Encadré par :}\\[0.18cm]
+    \NomEncadrant\\[0.4cm]
+    \textbf{\color{msBlack}Membre du jury :}\\[0.18cm]
+    \jury
+  \end{minipage}
+
+  \vfill
+
+  % Pied de page centré
+  {\color{msGray}\rule{0.7\textwidth}{0.6pt}}\\[0.3cm]
+  {\normalsize\bfseries\color{msBlack} Année Universitaire : \AnneeUniversitaire}\\[0.12cm]
+  {\normalsize\color{msGray}\Campus}
+\end{titlepage}
+
+% ----------------------------------------------------------------------------
+% PAGES PRÉLIMINAIRES (NUMÉROTATION ROMAINE)
+% ----------------------------------------------------------------------------
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% ----------------------------------------------------------------------------
+% 2. REMERCIEMENTS
+% ----------------------------------------------------------------------------
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+
+Au terme de ce travail réalisé dans le cadre de notre \Filiere{} à l'\Campus, nous tenons à exprimer notre profonde gratitude à toutes les personnes qui ont contribué, de près ou de loin, à l'aboutissement du projet \textbf{\NomProjet}.
+
+Nous adressons nos remerciements les plus sincères à notre encadrante, \textbf{Madame QANOUNE SAMIYA}, pour sa disponibilité, la pertinence de ses remarques méthodologiques et ses conseils avisés tout au long des phases d'analyse, de conception et de validation de notre architecture microservices.
+
+Nous tenons également à remercier chaleureusement le membre du jury, \textbf{\jury}, pour l'honneur qu'il nous fait en acceptant d'évaluer notre travail, ainsi que pour l'intérêt porté à notre soutenance et la richesse de ses observations.
+
+Nous remercions enfin l'ensemble du corps professoral et de la direction pédagogique de l'\NomEcole{} (\Campus) pour la qualité de la formation dispensée en génie logiciel, en architecture distribuée, en bases de données et en sécurité des systèmes d'information, ainsi que nos familles et nos proches pour leur soutien constant et leurs encouragements continus durant l'ensemble de ce projet.
+
+\clearpage
+
+% ----------------------------------------------------------------------------
+% 3. RÉSUMÉ
+% ----------------------------------------------------------------------------
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+La solidarité scolaire souffre fréquemment d'un manque de visibilité entre les besoins réels exprimés par les écoles ou associations bénéficiaires et les contributions matérielles proposées par les donateurs. Les échanges informels (réseaux sociaux, feuilles de calcul partagées, appels téléphoniques) entraînent des doublons, des erreurs d'affectation, un suivi incomplet des livraisons et une absence de traçabilité fiable.
+
+Le projet \textbf{\NomProjet} propose une plateforme web distribuée dédiée à la gestion transparente et bout en bout des besoins et des dons scolaires. Conçue selon une architecture \textbf{microservices} conteneurisée sous Docker Compose (10 conteneurs), la solution sépare clairement les responsabilités autour de quatre services Spring Boot~4.2.0 (Java~21) dotés chacun de leur propre base PostgreSQL~16 administrée par Flyway~: \textit{utilisateurs et structures} (port~8081), \textit{besoins} (port~8082), \textit{dons et distribution} (port~8083) et \textit{audit et statistiques} (port~8084). Une passerelle \textbf{Spring Cloud Gateway Server WebMVC} (port~8080) assure le routage unique, la validation des jetons JWT (HMAC-SHA256) et le blocage strict des routes internes \texttt{/internal/**}. L'interface utilisateur est développée avec \textbf{Angular~21.2} et servie en production par \textbf{Nginx~1.27} (port~4200).
+
+Douze règles métier (\texttt{RM-01} à \texttt{RM-12}) garantissent l'intégrité du cycle de vie : validation préalable des structures, harmonisation de six catégories de matériel, verrouillage pessimiste contre les sur-affectations concurrentes, décisions motivées des représentants, confirmations de réception \textit{append-only}, journal d'audit horodaté et indicateurs publics agrégés (\texttt{F9}) sans données personnelles. L'ensemble est validé par 90 tests backend (JUnit~5, Testcontainers PostgreSQL, H2), 70 tests frontend (Vitest), un scénario bout en bout via la passerelle et un test de performance mesurant un temps de réponse \textit{p95} de \textbf{16,97~ms} sur 1\,000 besoins publiés.
+
+\vspace{0.8cm}
+\noindent\textbf{\color{msBlack}Mots-clés :} Microservices, Spring Boot~4, Spring Cloud Gateway, Angular~21, PostgreSQL~16, Flyway, Docker Compose, JWT, Audit \textit{append-only}, Solidarité scolaire.
+
+\clearpage
+
+% ----------------------------------------------------------------------------
+% 4. ABSTRACT
+% ----------------------------------------------------------------------------
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+School solidarity initiatives frequently face a lack of coordination and transparency between the actual material needs expressed by schools or associations and the donations offered by citizens and organizations. Informal channels (messaging apps, spreadsheets, phone calls) often lead to duplicated efforts, mismatched allocations, incomplete delivery tracking, and a lack of verifiable auditability.
+
+The \textbf{\NomProjet} project delivers a distributed web platform designed to manage the complete lifecycle of school needs and material donations with full traceability. Built around a containerized \textbf{microservices architecture} orchestrated with Docker Compose (10 containers), the platform isolates four independent Spring Boot~4.2.0 (Java~21) services, each owning its dedicated PostgreSQL~16 database versioned with Flyway: \textit{users and structures} (port~8081), \textit{needs} (port~8082), \textit{donations and distribution} (port~8083), and \textit{audit and statistics} (port~8084). A single \textbf{Spring Cloud Gateway Server WebMVC} entry point (port~8080) handles request routing, HMAC-SHA256 JWT authentication, role header propagation, and strict blocking of internal endpoints (\texttt{/internal/**}). The responsive user interface is implemented in \textbf{Angular~21.2} and served via \textbf{Nginx~1.27} (port~4200).
+
+Twelve core business rules (\texttt{RM-01} to \texttt{RM-12}) enforce domain integrity: prior validation of beneficiary structures, harmonization of six material categories, pessimistic database locking against concurrent over-allocations, justified recipient decisions, append-only reception confirmations, an immutable audit log, and anonymized public indicators (\texttt{F9}). Verification relies on 90 backend tests (JUnit~5, Testcontainers PostgreSQL, H2), 70 frontend tests (Vitest), a full end-to-end scenario executed through the gateway, and a load benchmark achieving a \textit{p95} latency of \textbf{16.97~ms} across 1,000 published needs.
+
+\vspace{0.8cm}
+\noindent\textbf{\color{msBlack}Keywords:} Microservices, Spring Boot~4, Spring Cloud Gateway, Angular~21, PostgreSQL~16, Flyway, Docker Compose, JWT, Append-only Audit, Educational Solidarity.
+
+\clearpage
+
+% ----------------------------------------------------------------------------
+% 5. TABLES DES MATIÈRES, DES FIGURES ET DES TABLEAUX
+% ----------------------------------------------------------------------------
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% ----------------------------------------------------------------------------
+% 6. INTRODUCTION GÉNÉRALE (NUMÉROTATION ARABE)
+% ----------------------------------------------------------------------------
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\chapter*{Introduction Générale}
+\addcontentsline{toc}{chapter}{Introduction Générale}
+
+L'accès équitable au matériel scolaire (cahiers, livres, fournitures de base, cartables, stylos et équipements informatiques) constitue un levier essentiel pour lutter contre le décrochage et favoriser la réussite éducative. À chaque rentrée scolaire, de nombreuses écoles rurales, associations locales et initiatives citoyennes se mobilisent afin de collecter et redistribuer des ressources pédagogiques aux élèves qui en ont le plus besoin.
+
+Toutefois, cette chaîne de solidarité repose encore largement sur des outils non intégrés et des processus manuels. Sans plateforme centralisée et fiable, les donateurs ne disposent pas d'une vue claire des besoins prioritaires déjà couverts ou restant à satisfaire, tandis que les coordinateurs peinent à rapprocher efficacement les offres libres des demandes validées. De plus, l'absence de contrôle rigoureux des quantités et d'historique immuable des réceptions nuit à la confiance des acteurs et rend difficile l'évaluation de l'impact réel des actions menées.
+
+C'est dans ce contexte que s'inscrit le projet \textbf{\NomProjet}, réalisé au sein de la filière \Filiere{} à l'\Campus. Notre ambition est de concevoir, développer et conteneuriser une plateforme web moderne fondée sur une architecture microservices découplée, sécurisée par jetons JWT et garantissant à la fois la cohérence métier des flux logistiques, la protection des données personnelles et la traçabilité complète des opérations.
+
+Le présent rapport s'articule autour de quatre chapitres complémentaires :
+\begin{itemize}
+  \item Le \textbf{chapitre~1} présente le contexte du projet, l'étude de l'existant, la problématique retenue, les objectifs poursuivis ainsi que les cinq profils d'acteurs impliqués.
+  \item Le \textbf{chapitre~2} détaille les outils de modélisation, la pile technologique retenue (backend, frontend, persistance et infrastructure) et les pratiques de qualité logicielle mises en œuvre.
+  \item Le \textbf{chapitre~3} expose l'analyse et la conception du système : cahier des charges, règles de gestion (\texttt{RM-01} à \texttt{RM-12}), architecture de déploiement des dix conteneurs et modélisation UML (cas d'utilisation, diagramme de classes et diagrammes de séquence).
+  \item Le \textbf{chapitre~4} illustre la réalisation concrète de l'application à travers les différents espaces utilisateurs, la conteneurisation Docker Compose, les résultats des tests automatisés, le test de performance et la validation bout en bout.
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 1 : PRÉSENTATION DU PROJET
+% ============================================================================
+\chapter{Présentation du projet}
+
+\section{Introduction}
+Ce premier chapitre pose les bases fonctionnelles et organisationnelles de \NomProjet. Après une analyse critique des pratiques actuelles de gestion des dons scolaires, nous précisons le contexte et la justification de notre démarche, formulons la problématique centrale, définissons les objectifs généraux et spécifiques et recensons les acteurs appelés à interagir avec le système.
+
+\section{Étude de l'existant}
+Dans le cadre des campagnes de soutien scolaire menées par les associations et les établissements, la mise en relation entre besoins et dons s'effectue majoritairement selon trois modalités :
+\begin{itemize}
+  \item \textbf{Publications informelles sur les réseaux sociaux :} les appels aux dons diffusés sur des groupes communautaires manquent de structuration (absence de catégorie normalisée, d'unité de référence ou d'indicateur de couverture). Un même besoin continue souvent d'être relayé alors qu'il est déjà satisfait.
+  \item \textbf{Outils bureautiques isolés (tableurs partagés) :} certains collectifs suivent les promesses de dons dans des fichiers Excel ou Google Sheets. Si cette approche offre un premier niveau d'organisation, elle ne prévient pas les saisies concurrentes contradictoires, n'assure pas de contrôle d'accès fin par rôle et expose fréquemment des données personnelles sensibles.
+  \item \textbf{Suivi logistique verbal ou papier :} la validation de l'état d'un établissement, la décision d'accepter tout ou partie d'un lot et la confirmation effective de réception ne laissent aucune piste d'audit centralisée permettant de produire des bilans fiables.
+\end{itemize}
+
+Le tableau~\ref{tab:etude-existant} synthétise les limites observées et la réponse apportée par \NomProjet.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparaison entre la gestion informelle existante et la solution \NomProjet}
+  \label{tab:etude-existant}
+  \begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm} Y Y}
+    \toprule
+    \rowcolor{msLight}
+    \textbf{Critère} & \textbf{Pratiques existantes} & \textbf{Apport de \NomProjet} \\
+    \midrule
+    Visibilité des besoins & Annonces dispersées, non filtrables & Catalogue public paginé, filtrable par catégorie, région, ville et priorité \\
+    Fiabilité des bénéficiaires & Vérification manuelle non tracée & Validation administrative obligatoire avant toute publication ou affectation \\
+    Cohérence des quantités & Risque de doublon ou sur-affectation & Verrous transactionnels en base et contrôle strict des soldes \\
+    Suivi des réceptions & Confirmations informelles & Journal \textit{append-only} des réceptions et signalement motivé des écarts \\
+    Transparence \& bilan & Comptages manuels tardifs & Indicateurs agrégés \texttt{F9} publics et journal d'audit administrateur \\
+    Protection des données & Partage potentiel d'adresses ou pièces & Minimisation des données (aucun CIN, seule la ville/région est publique) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Contexte et justification}
+Le projet \NomProjet{} s'inscrit dans le cadre du Projet de Fin d'Année (PFA) de \Filiere{} à l'\Campus. Il vise à répondre à un double enjeu :
+\begin{enumerate}
+  \item \textbf{Un enjeu sociétal :} offrir aux écoles, associations et citoyens une plateforme claire, accessible et digne de confiance pour orienter les ressources matérielles vers les élèves prioritaires, tout en évitant le gaspillage logistique et les promesses non suivies.
+  \item \textbf{Un enjeu d'ingénierie logicielle :} concevoir une application web réelle mettant en œuvre les standards professionnels actuels --- architecture microservices avec séparation stricte des bases de données, API Gateway sécurisée par JWT, migrations versionnées, tests d'intégration sous conteneurs et déploiement reproductible avec Docker Compose.
+\end{enumerate}
+
+\section{Problématique}
+À partir de ce constat, la problématique directrice de notre projet se formule ainsi :
+\begin{encadre}[Problématique]
+Comment concevoir et développer une plateforme web distribuée, sécurisée et évolutive permettant de coordonner de manière transparente l'expression des besoins scolaires, la proposition de dons matériels, leur affectation sans sur-allocation et le suivi vérifiable des réceptions, tout en garantissant la protection des données personnelles des bénéficiaires ?
+\end{encadre}
+
+\section{Objectifs}
+\subsection{Objectif général}
+Réaliser une plateforme web microservices complète, conteneurisée et opérationnelle permettant à des structures bénéficiaires validées, des donateurs, des coordinateurs et des administrateurs de collaborer sur l'ensemble du cycle de vie d'un don scolaire.
+
+\subsection{Objectifs spécifiques}
+\begin{itemize}
+  \item \textbf{Modularité microservices :} découper le système en quatre microservices métier autonomes possédant chacun leur base PostgreSQL dédiée, orchestrés derrière une passerelle API unique.
+  \item \textbf{Contrôle d'accès sécurisé :} implémenter une authentification \textit{stateless} par JWT (HMAC-SHA256), une gestion fine des rôles et l'isolation des endpoints internes (\texttt{/internal/**}).
+  \item \textbf{Intégrité transactionnelle :} garantir l'absence de sur-affectation et de réception excédentaire même en cas de requêtes concurrentes, grâce à des verrous pessimistes et des contraintes SQL explicites.
+  \item \textbf{Couverture dynamique sans duplication :} calculer en temps réel la quantité couverte d'un besoin en croisant les services métier sans dupliquer les données d'affectation dans la base des besoins.
+  \item \textbf{Traçabilité et transparence :} journaliser les opérations critiques dans un registre \textit{append-only} consultable par l'administrateur et alimenter des indicateurs publics agrégés (\texttt{F9}) dépourvus de données personnelles.
+  \item \textbf{Expérience utilisateur moderne et qualité :} fournir une interface Angular responsive entièrement en français, appuyée par des tests automatisés backend et frontend ainsi qu'un pipeline CI GitHub Actions.
+\end{itemize}
+
+\section{Acteurs du système}
+Le système s'articule autour de cinq profils d'acteurs aux responsabilités strictement cloisonnées (principe du moindre privilège), résumés dans le tableau~\ref{tab:acteurs}.
+
+\begin{table}[H]
+  \centering
+  \caption{Profils d'acteurs et périmètres de responsabilité}
+  \label{tab:acteurs}
+  \begin{tabularx}{\textwidth}{>{\bfseries}p{3.1cm} >{\ttfamily\small}p{3cm} Y}
+    \toprule
+    \rowcolor{msLight}
+    \textbf{Acteur} & \textbf{\normalfont\textbf{Code rôle}} & \textbf{Responsabilités principales} \\
+    \midrule
+    Visiteur & \normalfont\textit{(non connecté)} & Consulter le catalogue public des besoins publiés (filtres et pagination), consulter les catégories normalisées, s'inscrire ou se connecter. \\
+    Donateur & DONATEUR & Proposer un don matériel (ciblé sur un besoin ou en offre libre), suivre l'avancement et le solde disponible de ses dons, annuler un don avec motif obligatoire, consulter les indicateurs. \\
+    Représentant & REPRESENTANT & Déclarer sa structure bénéficiaire (école ou association), gérer et publier les besoins de sa structure validée, accepter (totalement/partiellement) ou refuser les affectations reçues, confirmer les réceptions ou signaler des écarts. \\
+    Coordinateur & COORDINATEUR & Consulter les dons non ciblés, créer les affectations liant un don à un besoin validé en respectant les soldes et catégories, regrouper les affectations acceptées en opérations de distribution (\texttt{PLANIFIEE} $\rightarrow$ \texttt{EN\_COURS} $\rightarrow$ \texttt{CLOTUREE}). \\
+    Administrateur & ADMIN & Valider, refuser (avec motif) ou suspendre les structures bénéficiaires, gérer les comptes et rôles utilisateurs, consulter le journal d'audit complet avec filtres et pagination. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Conclusion}
+Ce chapitre a permis de situer \NomProjet{} dans son contexte fonctionnel, d'identifier les insuffisances des démarches informelles existantes et de cadrer précisément les objectifs et les acteurs de la plateforme. Le chapitre suivant présente les outils et technologies retenus pour concrétiser cette architecture.
+
+% ============================================================================
+% CHAPITRE 2 : OUTILS ET TECHNOLOGIES UTILISÉS
+% ============================================================================
+\chapter{Outils et technologies utilisés}
+
+\section{Introduction}
+Le choix technologique d'une plateforme microservices conditionne directement sa maintenabilité, sa sécurité et sa facilité de déploiement. Ce chapitre présente les outils de modélisation, la pile logicielle backend et frontend, l'infrastructure de conteneurisation ainsi que le dispositif d'assurance qualité mis en place dans le dépôt \texttt{madrassa-solidarite}.
+
+\section{Outils de modélisation}
+Afin de formaliser l'architecture et les interactions avant et pendant le développement, nous avons adopté le langage standard \textbf{UML~2.5} (\textit{Unified Modeling Language}) associé à \textbf{PlantUML}. Le choix de PlantUML présente plusieurs avantages déterminants pour un travail collaboratif en binôme :
+\begin{itemize}
+  \item les diagrammes sont décrits sous forme textuelle (\texttt{.puml}) et versionnés directement dans Git aux côtés du code source ;
+  \item les modifications d'architecture (ajout de routes internes, tables de verrouillage ou flux d'audit) sont facilement traçables et régénérables en images PNG en un clic ;
+  \item l'ensemble des six diagrammes du chapitre~3 est directement aligné avec les entités, contrôleurs et services du code réel.
+\end{itemize}
+
+\section{Stack de développement et infrastructure}
+La plateforme repose sur des technologies éprouvées et récentes, toutes configurées pour une exécution uniforme sous Linux (conteneurs Docker) et en environnement local de développement. Le tableau~\ref{tab:stack} récapitule les composants et versions réellement présents dans le dépôt.
+
+\begin{table}[H]
+  \centering
+  \caption{Récapitulatif des technologies et versions du projet \NomProjet}
+  \label{tab:stack}
+  \begin{tabularx}{\textwidth}{>{\bfseries}p{3.4cm} p{3.6cm} Y}
+    \toprule
+    \rowcolor{msLight}
+    \textbf{Couche / Domaine} & \textbf{Technologie \& version} & \textbf{Rôle dans l'architecture} \\
+    \midrule
+    Langage Backend & Java 21 (Temurin) & Langage principal des 4 microservices et de la passerelle (records, types forts, performances). \\
+    Framework Backend & Spring Boot 4.2.0 & API REST WebMVC, Spring Data JPA, Spring Security, Validation, Actuator (\texttt{/actuator/health}). \\
+    API Gateway & Spring Cloud Gateway Server WebMVC 2026.0.0 & Point d'entrée unique (port~8080), routage par préfixes, CORS, filtre JWT et blocage \texttt{/internal/**}. \\
+    Sécurité \& JWT & JJWT 0.12.6 + BCrypt & Signature/vérification HMAC-SHA256 des jetons JWT (\texttt{sub}, \texttt{email}, \texttt{roles}, \texttt{structureId}, \texttt{exp}) et hachage des mots de passe. \\
+    Frontend Web & Angular 21.2.0, TypeScript 5.9.2, RxJS 7.8 & Application SPA composants \textit{standalone}, \textit{signals}, formulaires réactifs, routes \textit{lazy-loaded} et modales accessibles. \\
+    Serveur Frontend & Nginx 1.27-alpine & Distribution optimisée du bundle Angular (port conteneur~80 exposé sur~4200), fallback SPA \texttt{try\_files} et cache des assets. \\
+    Base de données & PostgreSQL 16 & Quatre bases isolées (\textit{database-per-service}) avec contraintes d'intégrité, indexation et verrous \texttt{FOR UPDATE}. \\
+    Migrations SQL & Flyway (\texttt{flyway-database-postgresql}) & Versionnement reproductible des schémas au démarrage de chaque service (\texttt{V1} à \texttt{V8} selon le module). \\
+    Conteneurisation & Docker \& Docker Compose & Builds multi-stages (JDK~21 / JRE~21, Node~22 / Nginx~1.27), orchestration des 10 conteneurs et volumes persistants. \\
+    Outils de dev & VS Code \& IntelliJ IDEA & Édition TypeScript/SCSS/LaTeX et développement/débogage Java/Maven (\texttt{mvnw}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Gestion de versions et qualité}
+\subsection{Git, GitHub et stratégie de branches}
+Le code source est hébergé sur GitHub et structuré selon un flux inspiré de \textbf{GitFlow} autour des branches principales \texttt{main} et \texttt{develop}, complétées par des branches de fonctionnalités dédiées (par exemple pour les évolutions du périmètre dons, affectations, audit et interface). Les secrets applicatifs (\texttt{DB\_PASSWORD}, \texttt{JWT\_SECRET}) sont exclus du dépôt via \texttt{.gitignore} et documentés dans \texttt{.env.example}.
+
+\subsection{Intégration continue (GitHub Actions)}
+Le fichier \texttt{.github/workflows/ci.yml} déclenche automatiquement deux jobs sur chaque \texttt{push} et \texttt{pull\_request} vers \texttt{main} et \texttt{develop} :
+\begin{itemize}
+  \item \textbf{\texttt{backend-build} (Java 21, cache Maven) :} exécute \texttt{./mvnw -B test} dans chacun des cinq modules (\texttt{gateway} et les quatre microservices).
+  \item \textbf{\texttt{frontend-build} (Node.js 22, cache npm) :} exécute \texttt{npm ci} puis \texttt{npm run build} dans \texttt{frontend/} afin de vérifier la compilation de production et le respect des budgets SCSS.
+\end{itemize}
+
+\subsection{Outils de tests automatisés}
+\begin{itemize}
+  \item \textbf{JUnit 5 \& Spring Boot Test :} tests unitaires de services et tests d'intégration REST/sécurité (\texttt{MockMvc}).
+  \item \textbf{H2 (scope test) :} utilisé par \texttt{service-utilisateurs-structures} et \texttt{service-besoins} pour exécuter rapidement les scénarios d'intégration sécurité et métier.
+  \item \textbf{Testcontainers PostgreSQL 1.21.0 :} utilisé par \texttt{service-dons-distribution} et \texttt{service-audit-statistiques} afin de valider les migrations Flyway réelles, les contraintes SQL (\texttt{NULLS NOT DISTINCT}, \texttt{CHECK}), l'idempotence de l'audit et la concurrence transactionnelle sous une véritable instance PostgreSQL.
+  \item \textbf{Vitest 4.0.8 (\texttt{ng test}) :} exécution rapide des tests unitaires Angular (intercepteur JWT, garde de rôles, services HTTP, en-tête de navigation, modales de dons, d'acceptation/refus et tableau d'audit).
+\end{itemize}
+
+\section{Conclusion}
+La combinaison Spring Boot~4.2.0, Spring Cloud Gateway, Angular~21.2, PostgreSQL~16, Flyway et Docker Compose offre une base technique moderne, cohérente et industrialisée. Le chapitre suivant détaille l'analyse métier, l'architecture déployée et la conception UML de \NomProjet.
+
+% ============================================================================
+% CHAPITRE 3 : ANALYSE ET CONCEPTION
+% ============================================================================
+\chapter{Analyse et conception}
+
+\section{Introduction}
+Ce chapitre traduit les besoins du domaine solidaire en une architecture logicielle précise et vérifiable. Nous présentons successivement le cahier des charges fonctionnel et non fonctionnel, les douze règles de gestion réellement implémentées (\texttt{RM-01} à \texttt{RM-12}), la topologie des dix conteneurs Docker et les six diagrammes UML modélisant le système.
+
+\section{Cahier des charges}
+\subsection{Besoins fonctionnels par microservice}
+\begin{itemize}
+  \item \textbf{\texttt{service-utilisateurs-structures} (port 8081) :} inscription publique (rôle \texttt{DONATEUR} par défaut, interdiction d'auto-attribuer \texttt{ADMIN}), connexion avec blocage des comptes \texttt{SUSPENDU}, gestion du profil personnel (\texttt{GET/PUT /api/v1/\allowbreak utilisateurs/moi}), dépôt de demande de rattachement d'une structure (\texttt{ECOLE} ou \texttt{ASSOCIATION}), suivi par le représentant, administration des structures (validation, refus motivé, suspension) et gestion des utilisateurs et de leurs rôles.
+  \item \textbf{\texttt{service-besoins} (port 8082) :} consultation publique des catégories et du catalogue paginé des besoins publiés (filtres \texttt{categorieId}, \texttt{region}, \texttt{ville}, \texttt{priorite}), calcul dynamique de la couverture croisée auprès du service dons, cycle de vie complet d'un besoin (\texttt{BROUILLON} $\rightarrow$ \texttt{PUBLIE} $\rightarrow$ \texttt{CLOTURE} ou \texttt{ANNULE}), vue \texttt{mes-besoins} pour le représentant.
+  \item \textbf{\texttt{service-dons-distribution} (port 8083) :} référentiel des catégories actives, proposition de dons ciblés ou en offre libre, suivi des quantités et du solde disponible, annulation motivée d'un don, création d'affectations Don $\leftrightarrow$ Besoin par le coordinateur, décision du représentant (acceptation totale, partielle ou refus motivé), regroupement en opérations de distribution (\texttt{PLANIFIEE}, \texttt{EN\_COURS}, \texttt{CLOTUREE}), confirmations de réception \textit{append-only} avec gestion des écarts, endpoint interne \texttt{/internal/couvertures}.
+  \item \textbf{\texttt{service-audit-statistiques} (port 8084) :} ingestion interne idempotente des événements d'audit (clé UUID fournie par l'émetteur), consultation paginée et filtrable (\texttt{action}, \texttt{cibleType}, \texttt{cibleId}, \texttt{acteurId}, période) strictement réservée au rôle \texttt{ADMIN}, calcul et exposition des indicateurs agrégés \texttt{F9} (\texttt{DONS\_PROPOSES}, \texttt{QUANTITES\_RECUES}, \texttt{DONS\_DISTRIBUES}) ventilés par catégorie.
+\end{itemize}
+
+\subsection{Besoins non fonctionnels}
+Le tableau~\ref{tab:bnf} récapitule les exigences transverses de qualité, de sécurité et de performance retenues pour \NomProjet.
+
+\begin{table}[H]
+  \centering
+  \caption{Exigences non fonctionnelles de la plateforme}
+  \label{tab:bnf}
+  \begin{tabularx}{\textwidth}{>{\bfseries}p{3.4cm} Y}
+    \toprule
+    \rowcolor{msLight}
+    \textbf{Exigence} & \textbf{Mise en œuvre concrète} \\
+    \midrule
+    Sécurité \& cloisonnement & Authentification \textit{stateless} JWT HMAC-SHA256, mots de passe hachés BCrypt, blocage strict de \texttt{/internal/**} (HTTP~403) sur la Gateway, vérification exacte des rôles (token séparé par virgule pour éviter toute sous-chaîne trompeuse comme \texttt{NOTADMIN}). \\
+    Intégrité \& concurrence & Isolation des bases PostgreSQL, contraintes SQL \texttt{CHECK}, \texttt{version} pour verrouillage optimiste et verrous pessimistes \texttt{SELECT \dots\ FOR UPDATE} (ordre \texttt{don} $\rightarrow$ \texttt{verrou\_besoin}) empêchant toute sur-affectation concurrente. \\
+    Performance & Index SQL dédiés sur \texttt{besoin} (\texttt{categorie\_id}, \texttt{region}, \texttt{ville}, \texttt{priorite}, \texttt{statut}, \texttt{structure\_id}), \texttt{don}, \texttt{affectation} et \texttt{evenement\_audit} ; objectif \textit{p95} $< 2000$~ms sur 1\,000 besoins. \\
+    Résilience & Émission d'audit et recalcul des indicateurs \texttt{F9} exécutés dans des blocs non bloquants (\textit{try/catch}, après commit) ; repli gracieux de la couverture à~0 si \texttt{service-dons-distribution} est temporairement indisponible. \\
+    Ergonomie \& accessibilité & Interface Angular entièrement en français, responsive mobile/desktop, lien d'évitement (\textit{skip-link}), attributs ARIA sur les modales, menus déroulants et barres de progression, contrastes élevés. \\
+    Protection des données & Aucun champ CIN collecté, aucune adresse postale exacte exposée publiquement sur les besoins (uniquement \texttt{region} et \texttt{ville}), indicateurs publics agrégés sans donnée nominative. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Règles de gestion (\texttt{RM-01} à \texttt{RM-12})}
+Douze règles métier encadrent le comportement des services afin d'assurer la cohérence fonctionnelle de bout en bout. Elles sont synthétisées dans le tableau~\ref{tab:regles-metier}.
+
+\begin{longtable}{>{\bfseries\ttfamily}p{1.5cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{9.5cm}}
+  \caption{Règles de gestion implémentées dans \NomProjet}
+  \label{tab:regles-metier} \\
+  \toprule
+  \rowcolor{msLight}
+  \textbf{\normalfont\textbf{Code}} & \textbf{Intitulé} & \textbf{Application technique dans le code} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{msLight}
+  \textbf{\normalfont\textbf{Code}} & \textbf{Intitulé} & \textbf{Application technique dans le code} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  RM-01 & Structure bénéficiaire validée & Avant de publier un besoin (\texttt{service-besoins}) ou de créer une affectation (\texttt{service-dons-distribution}), appel interne \texttt{GET /internal/\allowbreak structures/\{id\}} sur \texttt{8081}. Si \texttt{validee} est faux ou la structure introuvable, la requête est refusée (403). \\
+  RM-02 & Complétude d'un besoin & La publication exige \texttt{categorieId}, \texttt{unite}, \texttt{quantiteDemandee > 0}, \texttt{priorite}, \texttt{region} et \texttt{ville} valides (HTTP~400 sinon). \\
+  RM-03 & Proposition de don & Un don est rattaché à un unique donateur, une catégorie active, une unité et une quantité entière $\geq 1$, avec un besoin ciblé optionnel (sinon offre libre). \\
+  RM-04 & Décision du représentant & Seul le représentant de la structure destinataire décide d'une affectation : acceptation totale, acceptation partielle (quantité strictement bornée) ou refus avec motif obligatoire. \\
+  RM-05 & Affectation par le coordinateur & L'affectation constitue l'entité pivot Don $\leftrightarrow$ Besoin ; seule une personne portant le rôle \texttt{COORDINATEUR} peut la créer. \\
+  RM-06 & Contrôle des soldes & La quantité affectée ne peut dépasser ni le solde disponible du don (\texttt{proposé - affecté}), ni le résiduel du besoin. La sérialisation est garantie par verrouillage pessimiste sur \texttt{don} et sur la table technique \texttt{verrou\_besoin}. \\
+  RM-07 & Opérations \& annulation motivée & Une opération de distribution ne regroupe que des affectations acceptées (sans colonne \texttt{structure\_id} directe). Par ailleurs, l'annulation d'un don par son donateur exige un motif obligatoire non vide. \\
+  RM-08 & Réception \textit{append-only} & Seul le représentant destinataire confirme une réception (jamais le coordinateur). Les lignes \texttt{confirmation\_reception} ne sont jamais modifiées ni supprimées ; le cumul ne peut excéder \texttt{quantite\_acceptee} (409 \texttt{QUANTITE\_DEPASSE}). Un écart (\texttt{conforme=false}) impose un commentaire. \\
+  RM-09 & Transitions de statut irréversibles & Un besoin \texttt{CLOTURE} ou \texttt{ANNULE} ne peut plus être modifié ni republié (409) ; une affectation annulée ou refusée n'accepte plus de réception ; les tables d'audit et de réception sont strictement immuables. \\
+  RM-10 & Minimisation des données & Appliquée transversalement par la conception des schémas et DTO : absence de CIN dans \texttt{utilisateur}, masquage d'adresse précise sur les besoins publics et anonymisation complète des indicateurs \texttt{F9}. \\
+  RM-11 & Catégories \& unités normalisées & Six catégories exactement harmonisées entre \texttt{db\_besoins} (migration \texttt{V3}) et \texttt{db\_dons} (migration \texttt{V8}) : \textit{Cahiers}, \textit{Livres}, \textit{Fournitures scolaires}, \textit{Matériel informatique}, \textit{Cartables} et \textit{Stylos}. L'affectation vérifie la correspondance catégorie/unité. \\
+  RM-12 & Audit immuable centralisé & Les mutations critiques émettent un événement vers \texttt{POST /internal/\allowbreak audit/evenements} (idempotent par UUID \texttt{id}, \textit{append-only}). La lecture (\texttt{GET /api/v1/\allowbreak audit/evenements}) est réservée au rôle exact \texttt{ADMIN}. \\
+\end{longtable}
+
+\paragraph{Gestion homogène des erreurs (RFC 7807).}
+Les services \texttt{service-dons-distribution} et \texttt{service-audit-statistiques} retournent des réponses conformes au standard \textbf{ProblemDetail (RFC 7807)} contenant les champs \texttt{status}, \texttt{detail} et \texttt{code} (ex. \texttt{QUANTITE\_DEPASSE}, \texttt{REGLE\_METIER}, \texttt{CONFLIT\_METIER}). Les services \texttt{8081} et \texttt{8082} retournent une enveloppe JSON uniforme (\texttt{timestamp}, \texttt{status}, \texttt{error}, \texttt{message}, \texttt{path}). Côté frontend, \texttt{NotificationService} extrait systématiquement \texttt{payload?.message || payload?.detail} afin d'offrir un affichage homogène dans les notifications toast.
+
+\paragraph{Couverture croisée sans duplication.}
+Afin de respecter l'autonomie des bases de données, la quantité couverte d'un besoin n'est jamais stockée dans \texttt{db\_besoins}. Lors de la consultation des besoins, \texttt{service-besoins} interroge \texttt{GET /internal/\allowbreak couvertures?\allowbreak besoinIds=...} sur \texttt{service-dons-distribution} (\texttt{8083}), qui renvoie la somme des quantités acceptées par besoin. En cas d'indisponibilité temporaire de \texttt{8083}, un repli sûr à \texttt{0} évite la panne en cascade.
+
+\section{Architecture microservices et déploiement}
+L'infrastructure Docker Compose déploie exactement \textbf{10 conteneurs} communicant sur un réseau interne dédié, accompagnés de \textbf{4 volumes nommés} assurant la persistance des données PostgreSQL. Le tableau~\ref{tab:conteneurs} détaille chaque conteneur.
+
+\begin{table}[H]
+  \centering
+  \caption{Inventaire des 10 conteneurs Docker de la plateforme \NomProjet}
+  \label{tab:conteneurs}
+  \begin{tabularx}{\textwidth}{>{\ttfamily\footnotesize}p{3.9cm} >{\footnotesize}p{2.3cm} >{\centering\arraybackslash\footnotesize}p{1.9cm} >{\footnotesize}Y}
+    \toprule
+    \rowcolor{msLight}
+    \textbf{\normalfont\textbf{Conteneur}} & \textbf{Image / Stack} & \textbf{Port hôte:cont.} & \textbf{Rôle \& migrations / volume} \\
+    \midrule
+    frontend & Node 22 $\rightarrow$ Nginx 1.27 & 4200:80 & Interface SPA Angular~21.2 servie par Nginx (\texttt{try\_files}). \\
+    gateway & Java 21 / Spring Cloud Gateway & 8080:8080 & Routage \texttt{/api/v1/**}, CORS, JWT HS256, blocage \texttt{/internal/**}. \\
+    service-utilisateurs-\allowbreak structures & Java 21 / Spring Boot 4.2 & 8081:8081 & Auth, profil, structures, administration, BCrypt/JWT. \\
+    service-besoins & Java 21 / Spring Boot 4.2 & 8082:8082 & Catalogue public, besoins, catégories, couverture croisée. \\
+    service-dons-\allowbreak distribution & Java 21 / Spring Boot 4.2 & 8083:8083 & Dons, affectations, opérations, réceptions, \texttt{verrou\_besoin}. \\
+    service-audit-\allowbreak statistiques & Java 21 / Spring Boot 4.2 & 8084:8084 & Journal d'audit \textit{append-only}, indicateurs agrégés \texttt{F9}. \\
+    db-utilisateurs & postgres:16 & 5433:5432 & Base \texttt{db\_utilisateurs}, Flyway \texttt{V1--V2}, vol. \texttt{db\_utilisateurs\_data}. \\
+    db-besoins & postgres:16 & 5434:5432 & Base \texttt{db\_besoins}, Flyway \texttt{V1--V3}, vol. \texttt{db\_besoins\_data}. \\
+    db-dons & postgres:16 & 5435:5432 & Base \texttt{db\_dons}, Flyway \texttt{V1--V8}, vol. \texttt{db\_dons\_data}. \\
+    db-audit & postgres:16 & 5436:5432 & Base \texttt{db\_audit}, Flyway \texttt{V1--V3}, vol. \texttt{db\_audit\_data}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+La figure~\ref{fig:archi} illustre les flux externes (client $\rightarrow$ frontend / passerelle) ainsi que les flux internes synchrones (\texttt{/internal/**}) protégés de tout accès direct depuis l'extérieur.
+
+\insertfigure[0.98\textwidth]{Diagrammes/01_architecture_microservices.png}{Architecture microservices et déploiement des 10 conteneurs Docker de \NomProjet}{fig:archi}
+
+\section{Modélisation UML}
+Les fichiers sources PlantUML correspondants aux six diagrammes ci-dessous sont fournis dans le dossier \texttt{Rapport/Diagrammes/} (\texttt{01} à \texttt{06}).
+
+\subsection{Diagramme de cas d'utilisation}
+Le diagramme de cas d'utilisation (figure~\ref{fig:usecase}) met en évidence la hiérarchie entre les cinq profils d'acteurs et les fonctionnalités accessibles à chacun. L'héritage depuis \textit{Visiteur} vers \textit{Utilisateur authentifié} puis vers les quatre rôles métier garantit que la consultation du catalogue reste ouverte sans authentification, tandis que les opérations de mutation et d'audit exigent des droits explicites.
+
+\insertfigure[0.96\textwidth]{Diagrammes/02_cas_utilisation.png}{Diagramme de cas d'utilisation global de la plateforme \NomProjet}{fig:usecase}
+
+\subsection{Diagramme de classes du domaine}
+La figure~\ref{fig:classes} regroupe les entités réelles des quatre microservices par base de données dédiée. Conformément au patron \textit{database-per-service}, aucune clé étrangère SQL ne traverse deux bases distinctes : les relations inter-services (\texttt{structureId}, \texttt{donateurId}, \texttt{besoinId}, \texttt{acteurId}) sont matérialisées par des références logiques \texttt{UUID} représentées en pointillés. On note également la présence de \texttt{VerrouBesoin} pour la sérialisation concurrente (\texttt{RM-06}) et la nature \textit{append-only} de \texttt{ConfirmationReception} et \texttt{EvenementAudit}.
+
+\insertfigure[0.98\textwidth]{Diagrammes/03_diagramme_classes.png}{Diagramme de classes du domaine réparti sur les quatre microservices}{fig:classes}
+
+\subsection{Diagramme de séquence : authentification et filtrage Gateway}
+La figure~\ref{fig:seq-auth} décrit les trois flux de sécurité essentiels : l'inscription publique (avec rejet immédiat \texttt{403} si un utilisateur tente de s'auto-attribuer le rôle \texttt{ADMIN}), la connexion (bloquant les comptes \texttt{SUSPENDU}) et la traversée d'une route protégée par \texttt{JwtGatewayFilter}. Ce filtre rejette toute tentative d'accès à \texttt{/internal/**} (\texttt{403}), refuse les jetons absents, altérés ou expirés (\texttt{401}), et propage les en-têtes fiables \texttt{X-User-Id}, \texttt{X-User-Roles} et \texttt{X-Structure-Id} vers le microservice cible.
+
+\insertfigure[0.96\textwidth]{Diagrammes/04_seq_authentification.png}{Diagramme de séquence : inscription, connexion JWT HS256 et filtrage sur la Gateway}{fig:seq-auth}
+
+\subsection{Diagramme de séquence : cycle don, affectation et couverture croisée}
+La figure~\ref{fig:seq-don} retrace la collaboration entre les quatre microservices depuis la proposition d'un don jusqu'au calcul de la couverture publique. L'affectation créée par le coordinateur applique une double vérification de verrouillage pessimiste (\texttt{don} puis \texttt{verrou\_besoin}), valide la structure bénéficiaire (\texttt{RM-01}), contrôle la compatibilité catégorie/unité (\texttt{RM-11}) et vérifie les soldes (\texttt{RM-06}). Après acceptation par le représentant (\texttt{RM-04}), toute consultation publique sur \texttt{GET /api/v1/besoins} reflète immédiatement la nouvelle couverture grâce à \texttt{GET /internal/couvertures}.
+
+\insertfigure[0.98\textwidth]{Diagrammes/05_seq_cycle_don_couverture.png}{Diagramme de séquence : cycle complet don, affectation, décision et couverture croisée}{fig:seq-don}
+
+\subsection{Diagramme de séquence : confirmation de réception, audit et indicateurs F9}
+La figure~\ref{fig:seq-reception} illustre le flux de confirmation physique d'une réception (\texttt{RM-08}). La transaction insère une ligne \textit{append-only} dans \texttt{confirmation\_reception} après vérification du plafond accepté, met à jour le statut de l'affectation et recalcule les totaux du don. L'événement \texttt{RECEPTION\_CONFIRMEE} (portant \texttt{categorie=CODE} dans \texttt{details}) est ensuite transmis au service audit, qui déclenche le recalcul idempotent des indicateurs publics \texttt{F9} (\texttt{DONS\_PROPOSES}, \texttt{QUANTITES\_RECUES}, \texttt{DONS\_DISTRIBUES}) ventilés par catégorie grâce à la contrainte PostgreSQL \texttt{UNIQUE NULLS NOT DISTINCT}.
+
+\insertfigure[0.98\textwidth]{Diagrammes/06_seq_reception_audit.png}{Diagramme de séquence : confirmation de réception, audit \textit{append-only} et indicateurs \texttt{F9}}{fig:seq-reception}
+
+\section{Conclusion}
+L'analyse et la conception présentées dans ce chapitre garantissent une séparation nette des domaines métier, une protection rigoureuse contre les anomalies de concurrence et une traçabilité intégrale. Le chapitre suivant présente la concrétisation applicative et la validation de la solution.
+
+% ============================================================================
+% CHAPITRE 4 : RÉALISATION ET APPLICATION
+% ============================================================================
+\chapter{Réalisation et application}
+
+\section{Introduction}
+Ce chapitre illustre la mise en œuvre effective de \NomProjet{} du point de vue des différents utilisateurs, ainsi que les choix d'ergonomie retenus sur le frontend Angular~21.2. La navigation a été unifiée dans une barre principale unique à menus déroulants filtrés par rôle (sans barre secondaire redondante), conservant l'identité visuelle vert forêt (\texttt{\#0B4F3A}) et doré (\texttt{\#C59B27}). Nous clôturons le chapitre par la conteneurisation Docker et la synthèse des validations automatisées, de performance et de bout en bout.
+
+\section{Espace public et authentification}
+L'accès à la plateforme débute par le catalogue public des besoins publiés (\texttt{/besoins}), consultable sans compte. L'utilisateur dispose de filtres combinables par catégorie (chargées dynamiquement depuis \texttt{/api/v1/categories}), région, ville et priorité (\texttt{BASSE}, \texttt{NORMALE}, \texttt{HAUTE}, \texttt{URGENTE}), ainsi que d'une pagination côté serveur. Chaque carte expose la jauge de couverture calculée dynamiquement sans jamais dévoiler d'adresse postale précise. Les pages de connexion (\texttt{/connexion}) et d'inscription (\texttt{/inscription}) s'appuient sur des formulaires réactifs validés en français, sans aucun champ de pièce d'identité (CIN).
+
+\insertfigure[0.95\textwidth]{Pictures/01_catalogue_besoins.png}{Interface du catalogue public des besoins publiés avec filtres et couverture}{fig:ui-catalogue}
+\insertfigure[0.85\textwidth]{Pictures/02_connexion.png}{Écran de connexion avec validation des champs et gestion des erreurs API}{fig:ui-connexion}
+\insertfigure[0.85\textwidth]{Pictures/03_inscription.png}{Écran d'inscription publique (rôle DONATEUR par défaut, sans champ CIN)}{fig:ui-inscription}
+
+\section{Espace Représentant}
+Le représentant dispose de deux menus déroulants dédiés dans l'en-tête principal : \textbf{Structure} (\textit{Ma structure}, \textit{Mes besoins}) et \textbf{Réceptions} (\textit{Décider}, \textit{Réceptions}).
+\begin{itemize}
+  \item \textbf{Ma structure (\texttt{/ma-structure}) :} permet de déposer une demande de rattachement (\texttt{ECOLE} ou \texttt{ASSOCIATION}) ou de suivre le statut courant (\texttt{EN\_ATTENTE}, \texttt{VALIDEE}, \texttt{REFUSEE} avec motif, \texttt{SUSPENDUE}).
+  \item \textbf{Mes besoins (\texttt{/mes-besoins}) :} affiche un bandeau d'avertissement explicite lorsque la structure n'est pas encore validée (\texttt{RM-01}), et permet de créer, modifier, publier, clôturer ou annuler les besoins avec modales de confirmation avant toute action irréversible.
+  \item \textbf{Affectations à décider (\texttt{/affectations/decider}) :} refondue en cartes horizontales pleine largeur résolvant les vrais titres, catégories et unités des besoins via \texttt{BesoinService} (avec ID court en repli). Chaque carte propose trois actions directes : \textit{Accepter}, \textit{Accepter partiellement} (modale bornée de \texttt{1} à \texttt{quantité - 1}) et \textit{Refuser} (modale exigeant le motif \texttt{RM-04}).
+  \item \textbf{Réceptions (\texttt{/affectations/receptions}) :} permet d'enregistrer des confirmations de réception partielles ou totales (\textit{append-only}), de signaler un écart non conforme avec commentaire obligatoire et de consulter l'historique cumulé.
+\end{itemize}
+
+\insertfigure[0.95\textwidth]{Pictures/04_ma_structure.png}{Écran Ma structure : déclaration et suivi de validation administrative}{fig:ui-structure}
+\insertfigure[0.95\textwidth]{Pictures/05_mes_besoins.png}{Espace Mes besoins du représentant (gestion du cycle de vie et alerte RM-01)}{fig:ui-mes-besoins}
+\insertfigure[0.95\textwidth]{Pictures/10_affectations_decider.png}{Écran Affectations à décider en cartes horizontales avec titres réels et modales}{fig:ui-decider}
+\insertfigure[0.95\textwidth]{Pictures/11_receptions.png}{Écran de confirmation des réceptions et suivi des écarts (RM-08)}{fig:ui-receptions}
+
+\section{Espace Donateur}
+L'espace \textbf{Mes dons} (\texttt{/dons}) a été optimisé pour offrir une lecture immédiate de l'impact du donateur : en-tête avec bouton principal vert \textit{+ Proposer un don}, quatre cartes KPI agrégées (\textit{Dons actifs}, \textit{Quantité proposée}, \textit{Quantité reçue}, \textit{Solde disponible}), barre de filtres par statut placée juste au-dessus des résultats, puis liste de cartes horizontales pleine largeur dotées d'un bandeau de suivi à quatre indicateurs (\textit{Affectée}, \textit{Acceptée}, \textit{Réceptionnée}, \textit{Solde affectable}) et d'une barre de progression.
+
+Le formulaire de création réside dans une modale centrée : le sélecteur \textit{Besoin ciblé} filtre dynamiquement les besoins publiés selon la catégorie choisie (en réinitialisant un choix devenu incompatible et en conservant toujours l'option \textit{Don non ciblé}). De même, l'annulation motivée (\texttt{RM-07}) s'ouvre dans une modale de confirmation dédiée résumant le don et affichant l'erreur directement sous le champ \texttt{textarea} si le motif est vide.
+
+\insertfigure[0.95\textwidth]{Pictures/06_mes_dons.png}{Page Mes dons : KPI, filtres par statut et cartes horizontales pleine largeur}{fig:ui-dons}
+\insertfigure[0.88\textwidth]{Pictures/07_modal_proposer_don.png}{Modale Proposer un don avec filtrage dynamique du besoin ciblé selon la catégorie}{fig:ui-modal-don}
+\insertfigure[0.82\textwidth]{Pictures/08_modal_annulation_don.png}{Modale de confirmation d'annulation motivée d'un don (RM-07)}{fig:ui-modal-annul}
+
+\section{Espace Coordinateur}
+Accessible via le lien \textbf{Distribution} (\texttt{/affectations/coordinateur}), la console coordinateur permet de visualiser les dons disponibles (y compris les offres libres non ciblées), de créer des affectations Don $\leftrightarrow$ Besoin dans le respect des règles \texttt{RM-01}, \texttt{RM-05}, \texttt{RM-06} et \texttt{RM-11}, puis de regrouper les affectations acceptées au sein d'opérations de distribution suivant les transitions \texttt{PLANIFIEE} $\rightarrow$ \texttt{EN\_COURS} $\rightarrow$ \texttt{CLOTUREE}.
+
+\insertfigure[0.95\textwidth]{Pictures/09_espace_coordinateur.png}{Console coordinateur : rapprochement Don--Besoin et opérations de distribution}{fig:ui-coord}
+
+\section{Espace Administrateur, Audit et Indicateurs}
+L'administrateur dispose dans l'en-tête d'un menu unique \textbf{Administration} regroupant trois écrans (sans mélange avec les écrans opérationnels des autres rôles) :
+\begin{itemize}
+  \item \textbf{Structures (\texttt{/admin/structures}) :} validation, refus motivé ou suspension des établissements bénéficiaires.
+  \item \textbf{Utilisateurs (\texttt{/admin/utilisateurs}) :} attribution/retrait des rôles et suspension ou réactivation des comptes.
+  \item \textbf{Journal d'audit (\texttt{/audit}) :} tableau paginé et filtrable (\textit{action}, \textit{type de cible}, période) avec horodatage lisible (\texttt{dd/MM/yyyy HH:mm:ss}), tags compacts de service source, badges d'action colorés selon la sémantique métier (vert pour validation/confirmation/acceptation, rouge pour refus/annulation, bleu pour création/proposition), identifiants UUID raccourcis avec valeur complète au survol (\texttt{title}) et détails \texttt{cle=valeur} découpés en puces flexibles sans débordement.
+\end{itemize}
+Enfin, la page \textbf{Indicateurs} (\texttt{/indicateurs}) restitue les agrégats publics \texttt{F9} (\texttt{DONS\_PROPOSES}, \texttt{QUANTITES\_RECUES}, \texttt{DONS\_DISTRIBUES}) ventilés par catégorie, calculés exclusivement à partir du journal d'audit sans aucune donnée personnelle.
+
+\insertfigure[0.95\textwidth]{Pictures/12_admin_structures.png}{Écran d'administration des structures bénéficiaires}{fig:ui-admin-struct}
+\insertfigure[0.95\textwidth]{Pictures/13_admin_utilisateurs.png}{Écran d'administration des comptes et des rôles utilisateurs}{fig:ui-admin-users}
+\insertfigure[0.98\textwidth]{Pictures/14_journal_audit.png}{Journal d'audit administrateur avec badges sémantiques et détails cle=valeur}{fig:ui-audit}
+\insertfigure[0.95\textwidth]{Pictures/15_indicateurs.png}{Page Indicateurs publics (F9) ventilés par catégorie}{fig:ui-indicateurs}
+
+\section{Conteneurisation, tests et validation bout en bout}
+L'ensemble de la plateforme démarre par une unique commande :
+\begin{center}
+  \texttt{docker compose up -d -{}-build}
+\end{center}
+Les services Spring Boot attendent la disponibilité effective (\textit{healthcheck} \texttt{pg\_isready}) de leur base PostgreSQL respective avant d'exécuter automatiquement les migrations Flyway. Le démarrage de la passerelle attend l'ensemble des quatre microservices, puis le frontend Nginx est exposé sur \texttt{http://localhost:4200}.
+
+\insertfigure[0.95\textwidth]{Pictures/16_docker_stack.png}{Exécution des 10 conteneurs Docker Compose (\texttt{docker compose ps}) et vérification de santé}{fig:docker-stack}
+
+\subsection{Synthèse des tests automatisés}
+Le tableau~\ref{tab:tests} présente le volume exact des tests automatisés présents dans le dépôt et exécutés en intégration continue.
+
+\begin{table}[H]
+  \centering
+  \caption{Bilan des tests automatisés par module du dépôt}
+  \label{tab:tests}
+  \begin{tabularx}{\textwidth}{>{\ttfamily\small}p{4.4cm} c c Y}
+    \toprule
+    \rowcolor{msLight}
+    \textbf{\normalfont\textbf{Module}} & \textbf{Fichiers} & \textbf{Tests} & \textbf{Couverture / Outils} \\
+    \midrule
+    gateway & 2 & 6 & Blocage \texttt{/internal/**} (403), rejet JWT absent/expiré/falsifié (401), routes publiques (\texttt{MockMvc}). \\
+    service-utilisateurs-\allowbreak structures & 2 & 7 & Inscription, connexion compte \texttt{SUSPENDU}, RBAC \texttt{ADMIN}, \texttt{/internal/\allowbreak structures/\{id\}} (H2). \\
+    service-besoins & 2 & 6 & Propriété structure, \texttt{RM-01}, \texttt{RM-02}, \texttt{RM-09}, filtres/pagination, 6 catégories \texttt{RM-11} (H2). \\
+    service-dons-\allowbreak distribution & 9 & 63 & Dons, affectations, opérations, réceptions \texttt{RM-08}, concurrence \texttt{RM-06} (Testcontainers PostgreSQL 1.21.0). \\
+    service-audit-\allowbreak statistiques & 5 & 8 & Ingestion idempotente, contrôle exact du rôle \texttt{ADMIN}, indicateurs \texttt{F9} (Testcontainers PostgreSQL 1.21.0). \\
+    \midrule
+    \normalfont\textbf{Total Backend (JUnit 5)} & \textbf{20} & \textbf{90} & \textbf{Exécutés via \texttt{./mvnw -B test} en CI GitHub Actions} \\
+    frontend (Vitest 4.0.8) & 28 & 70 & Intercepteur JWT, garde de rôles, header unifié, modales dons \& décisions, journal d'audit, build prod sans avertissement SCSS. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Validation bout en bout et test de performance}
+En complément des tests automatisés, deux campagnes réelles ont été menées sur la stack Docker active (en passant uniquement par la passerelle \texttt{http://localhost:8080}, avec nettoyage complet des données temporaires ensuite) :
+\begin{itemize}
+  \item \textbf{Scénario E2E multi-rôles :} vérification des accès anonymes et du blocage de \texttt{/internal/couvertures} via la passerelle ; inscription et validation administrative d'une structure (\texttt{RM-01}) ; publication d'un besoin de 30 cahiers ; proposition d'un don de 20 cahiers et test de l'annulation motivée (\texttt{RM-07}) ; création d'une affectation de 15 cahiers par le coordinateur ; acceptation par le représentant (\texttt{RM-04}) et vérification immédiate du passage de la couverture à \texttt{15 / 30} (\texttt{PARTIELLEMENT\_COUVERT}) côté \texttt{service-besoins} ; rejet \texttt{409} d'une réception excédentaire de 20 cahiers (\texttt{RM-08}) puis validation d'une réception conforme de 15 cahiers ; contrôle de présence des événements dans le journal d'audit et mise à jour des indicateurs \texttt{F9} ventilés par catégorie.
+  \item \textbf{Benchmark de lecture sur volume :} création et publication de \textbf{1\,000 besoins} puis mesure de 50 requêtes filtrées \texttt{GET /api/v1/besoins?\allowbreak region=Rabat-Salé-Kénitra\allowbreak \&priorite=HAUTE\allowbreak \&page=0\&size=20}. Les latences relevées sont présentées dans le tableau~\ref{tab:perf} et confirment un large respect de l'objectif \textit{p95} $< 2000$~ms.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Temps de réponse mesurés sur 1\,000 besoins publiés (50 requêtes filtrées)}
+  \label{tab:perf}
+  \begin{tabular}{cccccc}
+    \toprule
+    \rowcolor{msLight}
+    \textbf{Minimum} & \textbf{Médiane (p50)} & \textbf{p95} & \textbf{Maximum} & \textbf{Moyenne} & \textbf{Objectif p95} \\
+    \midrule
+    10,74 ms & 13,51 ms & \textbf{16,97 ms} & 40,83 ms & 14,14 ms & $< 2000$ ms (Atteint) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+Ce chapitre a présenté les interfaces réalisées pour chacun des cinq acteurs ainsi que l'harmonisation ergonomique apportée aux écrans critiques (\textit{Mes dons}, \textit{Affectations à décider}, \textit{Journal d'audit} et en-tête unifié). La conteneurisation complète, les 160 tests automatisés cumulés (backend et frontend), le scénario bout en bout et les performances mesurées confirment la robustesse opérationnelle de \NomProjet.
+
+% ============================================================================
+% CONCLUSION GÉNÉRALE
+% ============================================================================
+\chapter*{Conclusion Générale}
+\addcontentsline{toc}{chapter}{Conclusion Générale}
+
+Le projet \textbf{\NomProjet} a permis de concevoir, développer, tester et conteneuriser une plateforme web complète répondant à une problématique concrète de solidarité scolaire. En remplaçant les échanges informels par un système structuré autour de quatre microservices autonomes, d'une passerelle API sécurisée par JWT et d'une interface Angular moderne, la solution garantit la fiabilité des structures bénéficiaires, la cohérence transactionnelle des affectations, le suivi immuable des réceptions et la transparence des résultats grâce aux indicateurs publics \texttt{F9}.
+
+Sur le plan technique, ce travail a consolidé notre maîtrise de l'ensemble de la chaîne d'ingénierie logicielle moderne : modélisation UML en PlantUML, séparation \textit{database-per-service} sous PostgreSQL~16 et Flyway, gestion de concurrence par verrouillage pessimiste, harmonisation de contrats REST et \textit{ProblemDetail} RFC~7807, développement Angular~21 basé sur les \textit{signals}, tests d'intégration réels avec Testcontainers, tests unitaires Vitest et orchestration Docker Compose. L'atteinte d'un temps de réponse \textit{p95} de \textbf{16,97~ms} sur 1\,000 besoins ainsi que la réussite des tests automatisés et du scénario bout en bout valident les choix architecturaux retenus.
+
+\section*{Perspectives d'évolution}
+Plusieurs améliorations pourraient enrichir la plateforme dans des itérations futures :
+\begin{itemize}
+  \item \textbf{Notifications multicanales (email / SMS) :} alerter automatiquement le représentant lorsqu'une structure est validée ou qu'une affectation lui est proposée, et notifier le donateur lors de la réception effective de son don.
+  \item \textbf{Géolocalisation cartographique :} intégrer une carte interactive des besoins agrégés par région ou commune (sans révéler d'adresse sensible) afin d'aider les donateurs et coordinateurs à optimiser la proximité logistique.
+  \item \textbf{Enrichissement des indicateurs \texttt{F9} :} compléter les détails d'audit avec la région et la structure bénéficiaire (de manière anonymisée) pour activer les ventilations déjà prévues dans le schéma \texttt{indicateur\_agregat}.
+  \item \textbf{Déploiement cloud et observabilité avancée :} migrer la stack vers un cluster Kubernetes avec pipeline CI/CD complet, ajout d'un courtier de messages asynchrone (RabbitMQ ou Kafka) pour découpler l'émission des événements d'audit, rotation des jetons JWT (\textit{refresh tokens}) et supervision centralisée (Prometheus / Grafana).
+\end{itemize}
+
+% ============================================================================
+% BIBLIOGRAPHIE ET WEBOGRAPHIE
+% ============================================================================
+\begin{thebibliography}{99}
+  \addcontentsline{toc}{chapter}{Bibliographie et Webographie}
+
+  \bibitem{angular}
+  Google LLC, \textit{Angular Documentation --- v21}, \url{https://angular.dev/}.
+
+  \bibitem{springboot}
+  VMware / Broadcom, \textit{Spring Boot Reference Documentation}, \url{https://docs.spring.io/spring-boot/}.
+
+  \bibitem{scg}
+  VMware / Broadcom, \textit{Spring Cloud Gateway Reference Documentation (Server WebMVC)}, \url{https://docs.spring.io/spring-cloud-gateway/reference/}.
+
+  \bibitem{postgres}
+  PostgreSQL Global Development Group, \textit{PostgreSQL 16 Documentation}, \url{https://www.postgresql.org/docs/16/}.
+
+  \bibitem{flyway}
+  Redgate, \textit{Flyway Database Migrations Documentation}, \url{https://documentation.red-gate.com/fd}.
+
+  \bibitem{docker}
+  Docker Inc., \textit{Docker Compose Documentation}, \url{https://docs.docker.com/compose/}.
+
+  \bibitem{nginx}
+  F5 / Nginx, \textit{Nginx Official Documentation}, \url{https://nginx.org/en/docs/}.
+
+  \bibitem{omg-uml}
+  Object Management Group (OMG), \textit{Unified Modeling Language (UML) Specification v2.5.1}, \url{https://www.omg.org/spec/UML/2.5.1/}.
+
+  \bibitem{plantuml}
+  PlantUML, \textit{Open-Source UML Diagrams from Plain Text}, \url{https://plantuml.com/}.
+
+  \bibitem{rfc7807}
+  M. Nottingham, E. Wilde, S. Dalal, \textit{RFC 7807 --- Problem Details for HTTP APIs}, IETF, 2016, \url{https://datatracker.ietf.org/doc/html/rfc7807}.
+
+  \bibitem{rfc7519}
+  M. Jones, J. Bradley, N. Sakimura, \textit{RFC 7519 --- JSON Web Token (JWT)}, IETF, 2015, \url{https://datatracker.ietf.org/doc/html/rfc7519}.
+
+  \bibitem{testcontainers}
+  AtomicJar / Docker, \textit{Testcontainers for Java Documentation}, \url{https://java.testcontainers.org/}.
+
+  \bibitem{vitest}
+  Vitest Team, \textit{Vitest --- Next Generation Testing Framework}, \url{https://vitest.dev/}.
+
+\end{thebibliography}
+
+\end{document}

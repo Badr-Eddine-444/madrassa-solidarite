@@ -1,0 +1,57 @@
+@startuml 06_seq_reception_audit
+title Séquence — Confirmation de réception, Audit append-only & Indicateurs F9
+autonumber
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceParticipantBorderColor #111111
+skinparam sequenceParticipantBackgroundColor #F4F4F4
+skinparam sequenceLifeLineBorderColor #4A4A4A
+skinparam noteBackgroundColor #F4F4F4
+skinparam noteBorderColor #4A4A4A
+skinparam ArrowColor #111111
+
+actor "Représentant" as R
+actor "Administrateur" as A
+actor "Utilisateur" as U
+participant "Gateway\n(:8080)" as GW
+participant "service-dons\n(:8083)" as DON
+database "db-dons" as DBD
+participant "service-audit\n(:8084)" as AUD
+database "db-audit" as DBA
+
+== Confirmation de réception (RM-08, append-only) ==
+R -> GW : POST /api/v1/affectations/{id}/receptions\n{ quantiteRecue, dateReception, conforme, commentaireEcart }
+GW -> DON : Forward (X-User-Id, X-User-Roles=REPRESENTANT, X-Structure-Id)
+DON -> DBD : SELECT affectation FOR UPDATE
+DON -> DON : Vérifie rôle REPRESENTANT + structureId\n+ décision ACCEPTEE / PARTIELLEMENT_ACCEPTEE
+DON -> DBD : SELECT SUM(quantite_recue) FROM confirmation_reception
+alt conforme == false et commentaireEcart vide
+  DON --> GW : 422 Unprocessable Entity (ProblemDetail)
+else cumul > quantiteAcceptee
+  DON --> GW : 409 Conflict (QUANTITE_DEPASSE — RM-08)
+else Réception valide
+  DON -> DBD : INSERT confirmation_reception (append-only)
+  DON -> DBD : UPDATE affectation (RECUE / PARTIELLEMENT_RECUE / CONTESTEE)\n+ recalcul Don
+  DON -> AUD : POST /internal/audit/evenements\n(RECEPTION_CONFIRMEE ou ECART_SIGNALE,\ndétails: ...,categorie=CODE)
+  AUD -> DBA : INSERT evenement_audit (idempotence par UUID id)
+  opt conforme == true (après commit, non bloquant)
+    DON -> AUD : POST /internal/audit/indicateurs/recalculer
+    AUD -> DBA : Agrège DON_PROPOSE & RECEPTION_CONFIRMEE\nUPSERT indicateur_agregat\n(DONS_PROPOSES, QUANTITES_RECUES, DONS_DISTRIBUES)
+  end
+  DON --> GW : 201 Created (ReceptionResponse + cumul + soldeRestant)
+end
+
+== Consultation du journal d'audit (RM-12) ==
+A -> GW : GET /api/v1/audit/evenements?action=...&cibleType=...
+GW -> AUD : Forward (+ X-User-Roles=ADMIN)
+AUD -> AUD : Vérifie présence exacte du rôle ADMIN
+AUD -> DBA : SELECT paginé (filtré par action, cibleType, période)
+AUD --> GW : 200 OK (PageResponse<EvenementAuditResponse>)
+
+== Consultation des indicateurs publics F9 ==
+U -> GW : GET /api/v1/audit/indicateurs
+GW -> AUD : Forward (authentifié)
+AUD -> DBA : SELECT indicateur_agregat (aucune donnée personnelle)
+AUD --> GW : 200 OK (List<IndicateurResponse>)
+
+@enduml

@@ -1,0 +1,76 @@
+@startuml 01_architecture_microservices
+title Architecture Microservices & Déploiement — MadrassaSolidarité (10 conteneurs Docker)
+skinparam backgroundColor #FFFFFF
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam ArrowColor #111111
+skinparam packageBorderColor #4A4A4A
+skinparam packageBackgroundColor #F4F4F4
+skinparam databaseBackgroundColor #F4F4F4
+skinparam databaseBorderColor #111111
+skinparam nodeBorderColor #111111
+skinparam componentBorderColor #111111
+skinparam componentBackgroundColor #FFFFFF
+skinparam noteBackgroundColor #F4F4F4
+skinparam noteBorderColor #4A4A4A
+
+actor "Utilisateur\n(Navigateur)" as Client
+
+node "Réseau Docker Compose (madrassa-solidarite)" {
+
+  package "Couche Présentation" {
+    component "frontend\nAngular 21.2 + Nginx 1.27\nPort 4200 -> 80\nSPA try_files" as FE #FFFFFF
+  }
+
+  package "Point d'entrée unique" {
+    component "gateway\nSpring Cloud Gateway MVC 2026.0.0\nPort 8080 -> 8080\nJwtGatewayFilter (HS256)\nBlocage /internal/** (403)" as GW #FFFFFF
+  }
+
+  package "Microservices Spring Boot 4.2.0 (Java 21)" {
+    component "service-utilisateurs-structures\nPort 8081 -> 8081\nAuth, Profil, Structures, Admin" as S1 #FFFFFF
+    component "service-besoins\nPort 8082 -> 8082\nBesoins, Catégories, Couverture" as S2 #FFFFFF
+    component "service-dons-distribution\nPort 8083 -> 8083\nDons, Affectations, Opérations,\nRéceptions, VerrouBesoin" as S3 #FFFFFF
+    component "service-audit-statistiques\nPort 8084 -> 8084\nJournal append-only, Indicateurs F9" as S4 #FFFFFF
+  }
+
+  package "Persistance dédiée — PostgreSQL 16 (Flyway)" {
+    database "db-utilisateurs\ndb_utilisateurs\nPort 5433 -> 5432\nMigrations V1–V2\nvol: db_utilisateurs_data" as DB1
+    database "db-besoins\ndb_besoins\nPort 5434 -> 5432\nMigrations V1–V3\nvol: db_besoins_data" as DB2
+    database "db-dons\ndb_dons\nPort 5435 -> 5432\nMigrations V1–V8\nvol: db_dons_data" as DB3
+    database "db-audit\ndb_audit\nPort 5436 -> 5432\nMigrations V1–V3\nvol: db_audit_data" as DB4
+  }
+}
+
+Client --> FE : HTTP :4200
+Client --> GW : REST /api/v1/**\nAuthorization: Bearer <JWT>
+
+GW --> S1 : /api/v1/auth, utilisateurs,\nstructures, admin\n+ X-User-Id, X-User-Roles, X-Structure-Id
+GW --> S2 : /api/v1/besoins, categories
+GW --> S3 : /api/v1/dons, affectations,\noperations, receptions
+GW --> S4 : /api/v1/audit, statistiques
+
+S1 --> DB1 : JDBC
+S2 --> DB2 : JDBC
+S3 --> DB3 : JDBC
+S4 --> DB4 : JDBC
+
+' Appels synchrones internes (/internal/**) — bloqués depuis l'extérieur par la Gateway
+S2 ..> S1 : GET /internal/structures/{id}\n(RM-01)
+S2 ..> S3 : GET /internal/couvertures\n(fallback 0)
+S3 ..> S1 : GET /internal/structures/{id}\n(RM-01)
+S3 ..> S2 : GET /internal/besoins/{id}\n(RM-05, RM-06, RM-11)
+
+S1 ..> S4 : POST /internal/audit/evenements\n(non bloquant)
+S2 ..> S4 : POST /internal/audit/evenements\n(non bloquant)
+S3 ..> S4 : POST /internal/audit/evenements\n+ /internal/audit/indicateurs/recalculer
+
+note right of GW
+  Routes publiques :
+  OPTIONS /**, POST /auth/inscription,
+  POST /auth/connexion, GET /besoins,
+  GET /besoins/{id}, GET /categories,
+  GET /actuator/health
+end note
+
+@enduml

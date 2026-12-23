@@ -1,13 +1,17 @@
-/* Header institutionnel unifié : forêt profond + filet doré discret. */
+/* Header institutionnel unifié : forêt profond, micro-grain (styles.scss) et filet doré. */
 .site-header {
   position: relative;
   z-index: 100;
-  background: linear-gradient(135deg, var(--color-forest) 0%, var(--color-forest-2) 100%);
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(198, 161, 91, 0.14) 0%, transparent 48%),
+    linear-gradient(135deg, var(--color-forest) 0%, #0b4f3a 52%, var(--color-forest-2) 100%);
   color: #ffffff;
   border-bottom: 2px solid var(--color-accent);
 }
 
 .header-inner {
+  position: relative;
+  z-index: 1;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0.9rem 1rem;
