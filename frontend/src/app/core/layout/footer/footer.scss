@@ -1,65 +1,47 @@
-/* Pied de page — papier chaud + bandeau forêt profonde.
-   Fluted glass uniquement sur les liens (hover). */
+/* Pied de page — calme, sur papier de chaux, filet discret. */
 .site-footer {
-  background: var(--color-forest);
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 0.9rem;
-  margin-top: auto;
-  padding: 2rem 1rem 2rem;
+  margin-top: 56px;
   border-top: 1px solid var(--color-border);
-  background-image: var(--noise-paper);
-  background-size: 240px;
-}
-
-.site-footer,
-.footer-inner p {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-text-muted);
+  font-size: 0.86rem;
 }
 
 .footer-inner {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: 22px 1rem 38px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem 2rem;
+  gap: 10px 24px;
 }
 
 .footer-inner p {
   margin: 0;
-  max-width: 62ch;
-  color: var(--color-text-muted);
 }
 
 .footer-inner strong {
-  color: #ffffff;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.96rem;
   letter-spacing: -0.01em;
 }
 
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.4rem;
+  gap: 8px 18px;
 }
 
 .footer-links a {
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--color-text-2);
   text-decoration: none;
-  font-weight: 600;
-  padding-bottom: 2px;
-  border-bottom: 2px solid transparent;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  font-weight: 500;
 }
 
 .footer-links a:hover {
-  color: #ffffff;
-  border-color: var(--color-accent);
-}
-
-.footer-links a:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: 4px;
+  color: var(--color-primary-hover);
+  text-decoration: underline;
 }

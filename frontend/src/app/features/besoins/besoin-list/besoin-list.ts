@@ -153,9 +153,13 @@ export class BesoinList implements OnInit {
       case 'HAUTE':
         return 'badge badge-warning';
       case 'NORMALE':
-        return 'badge badge-info';
+        return 'badge badge-neutral';
       case 'BASSE':
         return 'badge badge-neutral';
     }
+  }
+
+  libellePriorite(priorite: PrioriteBesoin): string {
+    return priorite.charAt(0) + priorite.slice(1).toLowerCase();
   }
 }
