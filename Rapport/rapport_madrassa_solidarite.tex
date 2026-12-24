@@ -6,6 +6,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
+\frenchsetup{StandardItemLabels=true}
 \usepackage{lmodern}
 \usepackage{microtype}
 
@@ -41,7 +42,8 @@
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{enumitem}
-\setlist[itemize]{itemsep=2pt,topsep=4pt}
+\setlist[itemize,1]{label=\textbullet,itemsep=2pt,topsep=4pt}
+\setlist[itemize,2]{label=$\circ$,itemsep=2pt,topsep=2pt}
 \setlist[enumerate]{itemsep=2pt,topsep=4pt}
 
 \usepackage{tikz}
@@ -133,7 +135,7 @@
     \centering
     \IfFileExists{#2}{%
       \fcolorbox{msBorder}{white}{%
-        \includegraphics[width=#1,keepaspectratio]{#2}%
+        \includegraphics[width=#1,height=0.80\textheight,keepaspectratio]{#2}%
       }%
     }{%
       \begin{figplaceholder}
@@ -261,8 +263,10 @@
 % ----------------------------------------------------------------------------
 % 2. REMERCIEMENTS
 % ----------------------------------------------------------------------------
-\chapter*{Remerciements}
+\clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{Remerciements}
+\chapter*{Remerciements}
 
 Au terme de ce travail réalisé dans le cadre de notre \Filiere{} à l'\Campus, nous tenons à exprimer notre profonde gratitude à toutes les personnes qui ont contribué, de près ou de loin, à l'aboutissement du projet \textbf{\NomProjet}.
 
@@ -277,8 +281,10 @@ Nous remercions enfin l'ensemble du corps professoral et de la direction pédago
 % ----------------------------------------------------------------------------
 % 3. RÉSUMÉ
 % ----------------------------------------------------------------------------
-\chapter*{Résumé}
+\clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{Résumé}
+\chapter*{Résumé}
 
 La solidarité scolaire souffre fréquemment d'un manque de visibilité entre les besoins réels exprimés par les écoles ou associations bénéficiaires et les contributions matérielles proposées par les donateurs. Les échanges informels (réseaux sociaux, feuilles de calcul partagées, appels téléphoniques) entraînent des doublons, des erreurs d'affectation, un suivi incomplet des livraisons et une absence de traçabilité fiable.
 
@@ -294,8 +300,10 @@ Douze règles métier (\texttt{RM-01} à \texttt{RM-12}) garantissent l'intégri
 % ----------------------------------------------------------------------------
 % 4. ABSTRACT
 % ----------------------------------------------------------------------------
-\chapter*{Abstract}
+\clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{Abstract}
+\chapter*{Abstract}
 
 School solidarity initiatives frequently face a lack of coordination and transparency between the actual material needs expressed by schools or associations and the donations offered by citizens and organizations. Informal channels (messaging apps, spreadsheets, phone calls) often lead to duplicated efforts, mismatched allocations, incomplete delivery tracking, and a lack of verifiable auditability.
 
@@ -309,13 +317,77 @@ Twelve core business rules (\texttt{RM-01} to \texttt{RM-12}) enforce domain int
 \clearpage
 
 % ----------------------------------------------------------------------------
-% 5. TABLES DES MATIÈRES, DES FIGURES ET DES TABLEAUX
+% 5. TABLES DES MATIÈRES, DES FIGURES, DES TABLEAUX & LISTE DES ABRÉVIATIONS
 % ----------------------------------------------------------------------------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Table des matières}
 \tableofcontents
+
 \clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Table des figures}
 \listoffigures
+
 \clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Liste des tableaux}
 \listoftables
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Liste des abréviations}
+\chapter*{Liste des abréviations}
+
+Le tableau ci-dessous recense par ordre alphabétique les principaux sigles, acronymes et abréviations techniques employés dans ce rapport.
+
+\vspace{0.3cm}
+\begin{longtable}{>{\bfseries\ttfamily}p{2.6cm} >{\raggedright\arraybackslash}p{12.4cm}}
+  \toprule
+  \rowcolor{msLight}
+  \textbf{\normalfont\textbf{Abréviation}} & \textbf{Signification} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{msLight}
+  \textbf{\normalfont\textbf{Abréviation}} & \textbf{Signification} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  API & \textit{Application Programming Interface} --- Interface de programmation applicative. \\
+  CI/CD & \textit{Continuous Integration / Continuous Deployment} --- Intégration continue et déploiement continu. \\
+  CIN & Carte d'Identité Nationale (donnée non collectée dans l'application). \\
+  CORS & \textit{Cross-Origin Resource Sharing} --- Partage de ressources entre origines multiples. \\
+  CSS & \textit{Cascading Style Sheets} --- Feuilles de style en cascade. \\
+  DTO & \textit{Data Transfer Object} --- Objet de transfert de données entre couches ou services. \\
+  E2E & \textit{End-to-End} --- Test de bout en bout validant l'ensemble de la chaîne applicative. \\
+  EMSI & École Marocaine des Sciences de l'Ingénieur. \\
+  HMAC & \textit{Hash-based Message Authentication Code} --- Code d'authentification de message basé sur le hachage (ici HS256). \\
+  HTTP & \textit{Hypertext Transfer Protocol} --- Protocole de communication web client-serveur. \\
+  IIR & Ingénierie Informatique et Réseaux. \\
+  JDK & \textit{Java Development Kit} --- Kit de développement Java. \\
+  JPA & \textit{Jakarta Persistence API} --- Spécification Java de persistance objet-relationnelle. \\
+  JRE & \textit{Java Runtime Environment} --- Environnement d'exécution Java. \\
+  JSON & \textit{JavaScript Object Notation} --- Format léger d'échange de données textuelles. \\
+  JWT & \textit{JSON Web Token} --- Jeton d'authentification signé et compact. \\
+  KPI & \textit{Key Performance Indicator} --- Indicateur clé de performance et d'impact. \\
+  MVC & \textit{Model-View-Controller} --- Patron architectural Modèle-Vue-Contrôleur. \\
+  PFA & Projet de Fin d'Année. \\
+  RBAC & \textit{Role-Based Access Control} --- Contrôle d'accès basé sur les rôles. \\
+  REST & \textit{Representational State Transfer} --- Style d'architecture logicielle pour services web. \\
+  RFC & \textit{Request for Comments} --- Document normatif de l'IETF (ici RFC~7519 et RFC~7807). \\
+  RM & Règle Métier (\texttt{RM-01} à \texttt{RM-12}). \\
+  SCSS & \textit{Sassy Cascading Style Sheets} --- Syntaxe évoluée de feuilles de style CSS. \\
+  SGBDR & Système de Gestion de Base de Données Relationnelle (ici PostgreSQL~16). \\
+  SPA & \textit{Single-Page Application} --- Application web monopage. \\
+  SQL & \textit{Structured Query Language} --- Langage de requête structuré pour bases relationnelles. \\
+  UML & \textit{Unified Modeling Language} --- Langage de modélisation unifié. \\
+  UTC & \textit{Coordinated Universal Time} --- Temps universel coordonné (horodatages ISO). \\
+  UUID & \textit{Universally Unique Identifier} --- Identifiant unique universel sur 128 bits. \\
+  WCAG & \textit{Web Content Accessibility Guidelines} --- Règles pour l'accessibilité des contenus web. \\
+\end{longtable}
+
 \clearpage
 
 % ----------------------------------------------------------------------------
@@ -324,8 +396,9 @@ Twelve core business rules (\texttt{RM-01} to \texttt{RM-12}) enforce domain int
 \pagenumbering{arabic}
 \setcounter{page}{1}
 
-\chapter*{Introduction Générale}
+\phantomsection
 \addcontentsline{toc}{chapter}{Introduction Générale}
+\chapter*{Introduction Générale}
 
 L'accès équitable au matériel scolaire (cahiers, livres, fournitures de base, cartables, stylos et équipements informatiques) constitue un levier essentiel pour lutter contre le décrochage et favoriser la réussite éducative. À chaque rentrée scolaire, de nombreuses écoles rurales, associations locales et initiatives citoyennes se mobilisent afin de collecter et redistribuer des ressources pédagogiques aux élèves qui en ont le plus besoin.
 
@@ -335,10 +408,10 @@ C'est dans ce contexte que s'inscrit le projet \textbf{\NomProjet}, réalisé au
 
 Le présent rapport s'articule autour de quatre chapitres complémentaires :
 \begin{itemize}
-  \item Le \textbf{chapitre~1} présente le contexte du projet, l'étude de l'existant, la problématique retenue, les objectifs poursuivis ainsi que les cinq profils d'acteurs impliqués.
+  \item Le \textbf{chapitre~1} présente le contexte du projet, l'étude de l'existant, la problématique retenue, les objectifs poursuivis, les cinq profils d'acteurs impliqués ainsi que le cahier des charges (besoins fonctionnels et non fonctionnels).
   \item Le \textbf{chapitre~2} détaille les outils de modélisation, la pile technologique retenue (backend, frontend, persistance et infrastructure) et les pratiques de qualité logicielle mises en œuvre.
-  \item Le \textbf{chapitre~3} expose l'analyse et la conception du système : cahier des charges, règles de gestion (\texttt{RM-01} à \texttt{RM-12}), architecture de déploiement des dix conteneurs et modélisation UML (cas d'utilisation, diagramme de classes et diagrammes de séquence).
-  \item Le \textbf{chapitre~4} illustre la réalisation concrète de l'application à travers les différents espaces utilisateurs, la conteneurisation Docker Compose, les résultats des tests automatisés, le test de performance et la validation bout en bout.
+  \item Le \textbf{chapitre~3} expose la conception détaillée du système : règles de gestion (\texttt{RM-01} à \texttt{RM-12}), organigramme microservices et de déploiement des dix conteneurs, ainsi que la modélisation UML (cas d'utilisation, diagrammes de classes et diagrammes de séquence).
+  \item Le \textbf{chapitre~4}, intitulé \textit{Réalisation}, illustre la mise en œuvre concrète de l'application à travers les différents espaces utilisateurs, la conteneurisation Docker Compose, les résultats des tests automatisés, le test de performance et la validation bout en bout.
 \end{itemize}
 
 % ============================================================================
@@ -426,8 +499,39 @@ Le système s'articule autour de cinq profils d'acteurs aux responsabilités str
   \end{tabularx}
 \end{table}
 
+\section{Cahier des charges}
+\subsection{Besoins fonctionnels par microservice}
+\begin{itemize}
+  \item \textbf{\texttt{service-utilisateurs-structures} (port 8081) :} inscription publique (rôle \texttt{DONATEUR} par défaut, interdiction d'auto-attribuer \texttt{ADMIN} ou \texttt{COORDINATEUR}), connexion avec blocage des comptes \texttt{SUSPENDU}, gestion du profil personnel (\texttt{GET/PUT /api/v1/\allowbreak utilisateurs/moi}), dépôt de demande de rattachement d'une structure (\texttt{ECOLE} ou \texttt{ASSOCIATION}), suivi par le représentant, administration des structures (validation, refus motivé, suspension) et gestion des utilisateurs et de leurs rôles.
+  \item \textbf{\texttt{service-besoins} (port 8082) :} consultation publique des catégories et du catalogue paginé des besoins publiés (filtres \texttt{categorieId}, \texttt{region}, \texttt{ville}, \texttt{priorite}), calcul dynamique de la couverture croisée auprès du service dons, cycle de vie complet d'un besoin (\texttt{BROUILLON} $\rightarrow$ \texttt{PUBLIE} $\rightarrow$ \texttt{CLOTURE} ou \texttt{ANNULE}), vue \texttt{mes-besoins} pour le représentant.
+  \item \textbf{\texttt{service-dons-distribution} (port 8083) :} référentiel des catégories actives, proposition de dons ciblés ou en offre libre, suivi des quantités et du solde disponible, annulation motivée d'un don, création d'affectations Don $\leftrightarrow$ Besoin par le coordinateur, décision du représentant (acceptation totale, partielle ou refus motivé), regroupement en opérations de distribution (\texttt{PLANIFIEE}, \texttt{EN\_COURS}, \texttt{CLOTUREE}), confirmations de réception \textit{append-only} avec gestion des écarts, endpoint interne \texttt{/internal/couvertures}.
+  \item \textbf{\texttt{service-audit-statistiques} (port 8084) :} ingestion interne idempotente des événements d'audit (clé UUID fournie par l'émetteur, horodatage UTC), consultation paginée et filtrable (\texttt{action}, \texttt{cibleType}, \texttt{cibleId}, \texttt{acteurId}, période) strictement réservée au rôle \texttt{ADMIN}, calcul et exposition des indicateurs agrégés \texttt{F9} (\texttt{DONS\_PROPOSES}, \texttt{QUANTITES\_RECUES}, \texttt{DONS\_DISTRIBUES}) ventilés par catégorie.
+\end{itemize}
+
+\subsection{Besoins non fonctionnels}
+Le tableau~\ref{tab:bnf} récapitule les exigences transverses de qualité, de sécurité et de performance retenues pour \NomProjet.
+
+\begin{table}[H]
+  \centering
+  \caption{Exigences non fonctionnelles de la plateforme}
+  \label{tab:bnf}
+  \begin{tabularx}{\textwidth}{>{\bfseries}p{3.4cm} Y}
+    \toprule
+    \rowcolor{msLight}
+    \textbf{Exigence} & \textbf{Mise en œuvre concrète} \\
+    \midrule
+    Sécurité \& cloisonnement & Authentification \textit{stateless} JWT HMAC-SHA256, mots de passe hachés BCrypt, blocage strict de \texttt{/internal/**} (HTTP~403) sur la Gateway, vérification exacte des rôles (token séparé par virgule pour éviter toute sous-chaîne trompeuse comme \texttt{NOTADMIN}). \\
+    Intégrité \& concurrence & Isolation des bases PostgreSQL (SGBDR), contraintes SQL \texttt{CHECK}, \texttt{version} pour verrouillage optimiste et verrous pessimistes \texttt{SELECT \dots\ FOR UPDATE} (ordre \texttt{don} $\rightarrow$ \texttt{verrou\_besoin}) empêchant toute sur-affectation concurrente. \\
+    Performance & Index SQL dédiés sur \texttt{besoin} (\texttt{categorie\_id}, \texttt{region}, \texttt{ville}, \texttt{priorite}, \texttt{statut}, \texttt{structure\_id}), \texttt{don}, \texttt{affectation} et \texttt{evenement\_audit} ; objectif \textit{p95} $< 2000$~ms sur 1\,000 besoins. \\
+    Résilience & Émission d'audit et recalcul des indicateurs \texttt{F9} exécutés dans des blocs non bloquants (\textit{try/catch}, après commit) ; repli gracieux de la couverture à~0 si \texttt{service-dons-distribution} est temporairement indisponible. \\
+    Ergonomie \& accessibilité & Interface Angular entièrement en français, responsive mobile/desktop, bonnes pratiques d'accessibilité WCAG (lien d'évitement, attributs ARIA sur les modales, menus déroulants et barres de progression, contrastes élevés). \\
+    Protection des données & Aucun champ CIN collecté, aucune adresse postale exacte exposée publiquement sur les besoins (uniquement \texttt{region} et \texttt{ville}), indicateurs publics agrégés sans donnée nominative. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
 \section{Conclusion}
-Ce chapitre a permis de situer \NomProjet{} dans son contexte fonctionnel, d'identifier les insuffisances des démarches informelles existantes et de cadrer précisément les objectifs et les acteurs de la plateforme. Le chapitre suivant présente les outils et technologies retenus pour concrétiser cette architecture.
+Ce chapitre a permis de situer \NomProjet{} dans son contexte fonctionnel, d'identifier les insuffisances des démarches informelles existantes et de cadrer précisément les objectifs, les acteurs ainsi que les besoins fonctionnels et non fonctionnels de la plateforme. Le chapitre suivant présente les outils et technologies retenus pour concrétiser cette solution.
 
 % ============================================================================
 % CHAPITRE 2 : OUTILS ET TECHNOLOGIES UTILISÉS
@@ -442,7 +546,7 @@ Afin de formaliser l'architecture et les interactions avant et pendant le dével
 \begin{itemize}
   \item les diagrammes sont décrits sous forme textuelle (\texttt{.puml}) et versionnés directement dans Git aux côtés du code source ;
   \item les modifications d'architecture (ajout de routes internes, tables de verrouillage ou flux d'audit) sont facilement traçables et régénérables en images PNG en un clic ;
-  \item l'ensemble des six diagrammes du chapitre~3 est directement aligné avec les entités, contrôleurs et services du code réel.
+  \item l'ensemble des diagrammes présentés au chapitre~3 est directement aligné avec les entités, contrôleurs et services du code réel.
 \end{itemize}
 
 \section{Stack de développement et infrastructure}
@@ -463,7 +567,7 @@ La plateforme repose sur des technologies éprouvées et récentes, toutes confi
     Sécurité \& JWT & JJWT 0.12.6 + BCrypt & Signature/vérification HMAC-SHA256 des jetons JWT (\texttt{sub}, \texttt{email}, \texttt{roles}, \texttt{structureId}, \texttt{exp}) et hachage des mots de passe. \\
     Frontend Web & Angular 21.2.0, TypeScript 5.9.2, RxJS 7.8 & Application SPA composants \textit{standalone}, \textit{signals}, formulaires réactifs, routes \textit{lazy-loaded} et modales accessibles. \\
     Serveur Frontend & Nginx 1.27-alpine & Distribution optimisée du bundle Angular (port conteneur~80 exposé sur~4200), fallback SPA \texttt{try\_files} et cache des assets. \\
-    Base de données & PostgreSQL 16 & Quatre bases isolées (\textit{database-per-service}) avec contraintes d'intégrité, indexation et verrous \texttt{FOR UPDATE}. \\
+    Base de données & PostgreSQL 16 (SGBDR) & Quatre bases isolées (\textit{database-per-service}) avec contraintes d'intégrité, indexation et verrous \texttt{FOR UPDATE}. \\
     Migrations SQL & Flyway (\texttt{flyway-database-postgresql}) & Versionnement reproductible des schémas au démarrage de chaque service (\texttt{V1} à \texttt{V8} selon le module). \\
     Conteneurisation & Docker \& Docker Compose & Builds multi-stages (JDK~21 / JRE~21, Node~22 / Nginx~1.27), orchestration des 10 conteneurs et volumes persistants. \\
     Outils de dev & VS Code \& IntelliJ IDEA & Édition TypeScript/SCSS/LaTeX et développement/débogage Java/Maven (\texttt{mvnw}). \\
@@ -499,38 +603,7 @@ La combinaison Spring Boot~4.2.0, Spring Cloud Gateway, Angular~21.2, PostgreSQL
 \chapter{Analyse et conception}
 
 \section{Introduction}
-Ce chapitre traduit les besoins du domaine solidaire en une architecture logicielle précise et vérifiable. Nous présentons successivement le cahier des charges fonctionnel et non fonctionnel, les douze règles de gestion réellement implémentées (\texttt{RM-01} à \texttt{RM-12}), la topologie des dix conteneurs Docker et les six diagrammes UML modélisant le système.
-
-\section{Cahier des charges}
-\subsection{Besoins fonctionnels par microservice}
-\begin{itemize}
-  \item \textbf{\texttt{service-utilisateurs-structures} (port 8081) :} inscription publique (rôle \texttt{DONATEUR} par défaut, interdiction d'auto-attribuer \texttt{ADMIN}), connexion avec blocage des comptes \texttt{SUSPENDU}, gestion du profil personnel (\texttt{GET/PUT /api/v1/\allowbreak utilisateurs/moi}), dépôt de demande de rattachement d'une structure (\texttt{ECOLE} ou \texttt{ASSOCIATION}), suivi par le représentant, administration des structures (validation, refus motivé, suspension) et gestion des utilisateurs et de leurs rôles.
-  \item \textbf{\texttt{service-besoins} (port 8082) :} consultation publique des catégories et du catalogue paginé des besoins publiés (filtres \texttt{categorieId}, \texttt{region}, \texttt{ville}, \texttt{priorite}), calcul dynamique de la couverture croisée auprès du service dons, cycle de vie complet d'un besoin (\texttt{BROUILLON} $\rightarrow$ \texttt{PUBLIE} $\rightarrow$ \texttt{CLOTURE} ou \texttt{ANNULE}), vue \texttt{mes-besoins} pour le représentant.
-  \item \textbf{\texttt{service-dons-distribution} (port 8083) :} référentiel des catégories actives, proposition de dons ciblés ou en offre libre, suivi des quantités et du solde disponible, annulation motivée d'un don, création d'affectations Don $\leftrightarrow$ Besoin par le coordinateur, décision du représentant (acceptation totale, partielle ou refus motivé), regroupement en opérations de distribution (\texttt{PLANIFIEE}, \texttt{EN\_COURS}, \texttt{CLOTUREE}), confirmations de réception \textit{append-only} avec gestion des écarts, endpoint interne \texttt{/internal/couvertures}.
-  \item \textbf{\texttt{service-audit-statistiques} (port 8084) :} ingestion interne idempotente des événements d'audit (clé UUID fournie par l'émetteur), consultation paginée et filtrable (\texttt{action}, \texttt{cibleType}, \texttt{cibleId}, \texttt{acteurId}, période) strictement réservée au rôle \texttt{ADMIN}, calcul et exposition des indicateurs agrégés \texttt{F9} (\texttt{DONS\_PROPOSES}, \texttt{QUANTITES\_RECUES}, \texttt{DONS\_DISTRIBUES}) ventilés par catégorie.
-\end{itemize}
-
-\subsection{Besoins non fonctionnels}
-Le tableau~\ref{tab:bnf} récapitule les exigences transverses de qualité, de sécurité et de performance retenues pour \NomProjet.
-
-\begin{table}[H]
-  \centering
-  \caption{Exigences non fonctionnelles de la plateforme}
-  \label{tab:bnf}
-  \begin{tabularx}{\textwidth}{>{\bfseries}p{3.4cm} Y}
-    \toprule
-    \rowcolor{msLight}
-    \textbf{Exigence} & \textbf{Mise en œuvre concrète} \\
-    \midrule
-    Sécurité \& cloisonnement & Authentification \textit{stateless} JWT HMAC-SHA256, mots de passe hachés BCrypt, blocage strict de \texttt{/internal/**} (HTTP~403) sur la Gateway, vérification exacte des rôles (token séparé par virgule pour éviter toute sous-chaîne trompeuse comme \texttt{NOTADMIN}). \\
-    Intégrité \& concurrence & Isolation des bases PostgreSQL, contraintes SQL \texttt{CHECK}, \texttt{version} pour verrouillage optimiste et verrous pessimistes \texttt{SELECT \dots\ FOR UPDATE} (ordre \texttt{don} $\rightarrow$ \texttt{verrou\_besoin}) empêchant toute sur-affectation concurrente. \\
-    Performance & Index SQL dédiés sur \texttt{besoin} (\texttt{categorie\_id}, \texttt{region}, \texttt{ville}, \texttt{priorite}, \texttt{statut}, \texttt{structure\_id}), \texttt{don}, \texttt{affectation} et \texttt{evenement\_audit} ; objectif \textit{p95} $< 2000$~ms sur 1\,000 besoins. \\
-    Résilience & Émission d'audit et recalcul des indicateurs \texttt{F9} exécutés dans des blocs non bloquants (\textit{try/catch}, après commit) ; repli gracieux de la couverture à~0 si \texttt{service-dons-distribution} est temporairement indisponible. \\
-    Ergonomie \& accessibilité & Interface Angular entièrement en français, responsive mobile/desktop, lien d'évitement (\textit{skip-link}), attributs ARIA sur les modales, menus déroulants et barres de progression, contrastes élevés. \\
-    Protection des données & Aucun champ CIN collecté, aucune adresse postale exacte exposée publiquement sur les besoins (uniquement \texttt{region} et \texttt{ville}), indicateurs publics agrégés sans donnée nominative. \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+Dans le prolongement du cahier des charges établi au chapitre~1 et de la pile technologique arrêtée au chapitre~2, ce chapitre détaille la conception technique du système. Nous présentons successivement les douze règles de gestion réellement implémentées (\texttt{RM-01} à \texttt{RM-12}), l'organigramme microservices et de déploiement des dix conteneurs Docker ainsi que les neuf diagrammes UML modélisant le domaine et ses interactions.
 
 \section{Règles de gestion (\texttt{RM-01} à \texttt{RM-12})}
 Douze règles métier encadrent le comportement des services afin d'assurer la cohérence fonctionnelle de bout en bout. Elles sont synthétisées dans le tableau~\ref{tab:regles-metier}.
@@ -570,7 +643,7 @@ Les services \texttt{service-dons-distribution} et \texttt{service-audit-statist
 \paragraph{Couverture croisée sans duplication.}
 Afin de respecter l'autonomie des bases de données, la quantité couverte d'un besoin n'est jamais stockée dans \texttt{db\_besoins}. Lors de la consultation des besoins, \texttt{service-besoins} interroge \texttt{GET /internal/\allowbreak couvertures?\allowbreak besoinIds=...} sur \texttt{service-dons-distribution} (\texttt{8083}), qui renvoie la somme des quantités acceptées par besoin. En cas d'indisponibilité temporaire de \texttt{8083}, un repli sûr à \texttt{0} évite la panne en cascade.
 
-\section{Architecture microservices et déploiement}
+\section{Organigramme microservices et déploiement}\label{sec:organigramme}
 L'infrastructure Docker Compose déploie exactement \textbf{10 conteneurs} communicant sur un réseau interne dédié, accompagnés de \textbf{4 volumes nommés} assurant la persistance des données PostgreSQL. Le tableau~\ref{tab:conteneurs} détaille chaque conteneur.
 
 \begin{table}[H]
@@ -596,32 +669,36 @@ L'infrastructure Docker Compose déploie exactement \textbf{10 conteneurs} commu
   \end{tabularx}
 \end{table}
 
-La figure~\ref{fig:archi} illustre les flux externes (client $\rightarrow$ frontend / passerelle) ainsi que les flux internes synchrones (\texttt{/internal/**}) protégés de tout accès direct depuis l'extérieur.
+L'organigramme microservices présenté à la figure~\ref{fig:archi} illustre les flux externes (client $\rightarrow$ frontend / passerelle) ainsi que les flux internes synchrones (\texttt{/internal/**}) protégés de tout accès direct depuis l'extérieur.
 
-\insertfigure[0.98\textwidth]{Diagrammes/01_architecture_microservices.png}{Architecture microservices et déploiement des 10 conteneurs Docker de \NomProjet}{fig:archi}
+\insertfigure[0.98\textwidth]{Diagrammes/01_architecture_microservices.png}{Organigramme microservices et déploiement des 10 conteneurs Docker de \NomProjet}{fig:archi}
 
-\section{Modélisation UML}
-Les fichiers sources PlantUML correspondants aux six diagrammes ci-dessous sont fournis dans le dossier \texttt{Rapport/Diagrammes/} (\texttt{01} à \texttt{06}).
+\section{Modélisation UML}\label{sec:uml}
+Les fichiers sources PlantUML et les rendus PNG correspondants aux diagrammes ci-dessous sont fournis dans le dossier \texttt{Rapport/Diagrammes/} (soit dix diagrammes au total avec l'organigramme microservices de la section~\ref{sec:organigramme}, dont un diagramme de cas d'utilisation, quatre diagrammes de classes et quatre diagrammes de séquence en section~\ref{sec:uml}).
 
 \subsection{Diagramme de cas d'utilisation}
 Le diagramme de cas d'utilisation (figure~\ref{fig:usecase}) met en évidence la hiérarchie entre les cinq profils d'acteurs et les fonctionnalités accessibles à chacun. L'héritage depuis \textit{Visiteur} vers \textit{Utilisateur authentifié} puis vers les quatre rôles métier garantit que la consultation du catalogue reste ouverte sans authentification, tandis que les opérations de mutation et d'audit exigent des droits explicites.
 
 \insertfigure[0.96\textwidth]{Diagrammes/02_cas_utilisation.png}{Diagramme de cas d'utilisation global de la plateforme \NomProjet}{fig:usecase}
 
-\subsection{Diagramme de classes du domaine}
-La figure~\ref{fig:classes} regroupe les entités réelles des quatre microservices par base de données dédiée. Conformément au patron \textit{database-per-service}, aucune clé étrangère SQL ne traverse deux bases distinctes : les relations inter-services (\texttt{structureId}, \texttt{donateurId}, \texttt{besoinId}, \texttt{acteurId}) sont matérialisées par des références logiques \texttt{UUID} représentées en pointillés. On note également la présence de \texttt{VerrouBesoin} pour la sérialisation concurrente (\texttt{RM-06}) et la nature \textit{append-only} de \texttt{ConfirmationReception} et \texttt{EvenementAudit}.
+\subsection{Diagrammes de classes du domaine}
+Les figures~\ref{fig:classes-utilisateurs} à~\ref{fig:classes-audit} détaillent les entités réelles de chacun des quatre microservices sur sa base de données dédiée. Conformément au patron \textit{database-per-service}, aucune clé étrangère SQL ne traverse deux bases distinctes : les relations inter-services (\texttt{structureId}, \texttt{donateurId}, \texttt{besoinId}, \texttt{acteurId}) sont matérialisées par des références logiques \texttt{UUID}. On note également la présence de \texttt{VerrouBesoin} pour la sérialisation concurrente (\texttt{RM-06}) et la nature \textit{append-only} de \texttt{ConfirmationReception} et \texttt{EvenementAudit}.
 
-\insertfigure[0.98\textwidth]{Diagrammes/03_diagramme_classes.png}{Diagramme de classes du domaine réparti sur les quatre microservices}{fig:classes}
+\insertfigure[0.96\textwidth]{Diagrammes/03a_classes_utilisateurs_structures.png}{Diagramme de classes du microservice \texttt{service-utilisateurs-structures} (\texttt{db\_utilisateurs})}{fig:classes-utilisateurs}
+\insertfigure[0.96\textwidth]{Diagrammes/03b_classes_besoins.png}{Diagramme de classes du microservice \texttt{service-besoins} (\texttt{db\_besoins})}{fig:classes-besoins}
+\insertfigure[0.98\textwidth]{Diagrammes/03c_classes_dons_distribution.png}{Diagramme de classes du microservice \texttt{service-dons-distribution} (\texttt{db\_dons})}{fig:classes-dons}
+\insertfigure[0.94\textwidth]{Diagrammes/03d_classes_audit_statistiques.png}{Diagramme de classes du microservice \texttt{service-audit-statistiques} (\texttt{db\_audit})}{fig:classes-audit}
 
 \subsection{Diagramme de séquence : authentification et filtrage Gateway}
-La figure~\ref{fig:seq-auth} décrit les trois flux de sécurité essentiels : l'inscription publique (avec rejet immédiat \texttt{403} si un utilisateur tente de s'auto-attribuer le rôle \texttt{ADMIN}), la connexion (bloquant les comptes \texttt{SUSPENDU}) et la traversée d'une route protégée par \texttt{JwtGatewayFilter}. Ce filtre rejette toute tentative d'accès à \texttt{/internal/**} (\texttt{403}), refuse les jetons absents, altérés ou expirés (\texttt{401}), et propage les en-têtes fiables \texttt{X-User-Id}, \texttt{X-User-Roles} et \texttt{X-Structure-Id} vers le microservice cible.
+La figure~\ref{fig:seq-auth} décrit les trois flux de sécurité essentiels : l'inscription publique (avec rejet immédiat \texttt{403} si un utilisateur tente de s'auto-attribuer le rôle \texttt{ADMIN} ou \texttt{COORDINATEUR}), la connexion (bloquant les comptes \texttt{SUSPENDU}) et la traversée d'une route protégée par \texttt{JwtGatewayFilter}. Ce filtre rejette toute tentative d'accès à \texttt{/internal/**} (\texttt{403}), refuse les jetons absents, altérés ou expirés (\texttt{401}), et propage les en-têtes fiables \texttt{X-User-Id}, \texttt{X-User-Roles} et \texttt{X-Structure-Id} vers le microservice cible.
 
 \insertfigure[0.96\textwidth]{Diagrammes/04_seq_authentification.png}{Diagramme de séquence : inscription, connexion JWT HS256 et filtrage sur la Gateway}{fig:seq-auth}
 
-\subsection{Diagramme de séquence : cycle don, affectation et couverture croisée}
-La figure~\ref{fig:seq-don} retrace la collaboration entre les quatre microservices depuis la proposition d'un don jusqu'au calcul de la couverture publique. L'affectation créée par le coordinateur applique une double vérification de verrouillage pessimiste (\texttt{don} puis \texttt{verrou\_besoin}), valide la structure bénéficiaire (\texttt{RM-01}), contrôle la compatibilité catégorie/unité (\texttt{RM-11}) et vérifie les soldes (\texttt{RM-06}). Après acceptation par le représentant (\texttt{RM-04}), toute consultation publique sur \texttt{GET /api/v1/besoins} reflète immédiatement la nouvelle couverture grâce à \texttt{GET /internal/couvertures}.
+\subsection{Diagrammes de séquence : cycle don, affectation et couverture croisée}
+Les figures~\ref{fig:seq-don-aff} et~\ref{fig:seq-dec-couv} retracent la collaboration entre les quatre microservices depuis la proposition d'un don jusqu'au calcul de la couverture publique. L'affectation créée par le coordinateur applique une double vérification de verrouillage pessimiste (\texttt{don} puis \texttt{verrou\_besoin}), valide la structure bénéficiaire (\texttt{RM-01}), contrôle la compatibilité catégorie/unité (\texttt{RM-11}) et vérifie les soldes (\texttt{RM-06}). Après acceptation par le représentant (\texttt{RM-04}), toute consultation publique sur \texttt{GET /api/v1/besoins} reflète immédiatement la nouvelle couverture grâce à \texttt{GET /internal/couvertures}.
 
-\insertfigure[0.98\textwidth]{Diagrammes/05_seq_cycle_don_couverture.png}{Diagramme de séquence : cycle complet don, affectation, décision et couverture croisée}{fig:seq-don}
+\insertfigure[0.98\textwidth]{Diagrammes/05a_seq_don_affectation.png}{Diagramme de séquence : proposition d'un don et création d'une affectation}{fig:seq-don-aff}
+\insertfigure[0.98\textwidth]{Diagrammes/05b_seq_decision_couverture.png}{Diagramme de séquence : décision du représentant et couverture croisée}{fig:seq-dec-couv}
 
 \subsection{Diagramme de séquence : confirmation de réception, audit et indicateurs F9}
 La figure~\ref{fig:seq-reception} illustre le flux de confirmation physique d'une réception (\texttt{RM-08}). La transaction insère une ligne \textit{append-only} dans \texttt{confirmation\_reception} après vérification du plafond accepté, met à jour le statut de l'affectation et recalcule les totaux du don. L'événement \texttt{RECEPTION\_CONFIRMEE} (portant \texttt{categorie=CODE} dans \texttt{details}) est ensuite transmis au service audit, qui déclenche le recalcul idempotent des indicateurs publics \texttt{F9} (\texttt{DONS\_PROPOSES}, \texttt{QUANTITES\_RECUES}, \texttt{DONS\_DISTRIBUES}) ventilés par catégorie grâce à la contrainte PostgreSQL \texttt{UNIQUE NULLS NOT DISTINCT}.
@@ -632,9 +709,9 @@ La figure~\ref{fig:seq-reception} illustre le flux de confirmation physique d'un
 L'analyse et la conception présentées dans ce chapitre garantissent une séparation nette des domaines métier, une protection rigoureuse contre les anomalies de concurrence et une traçabilité intégrale. Le chapitre suivant présente la concrétisation applicative et la validation de la solution.
 
 % ============================================================================
-% CHAPITRE 4 : RÉALISATION ET APPLICATION
+% CHAPITRE 4 : RÉALISATION
 % ============================================================================
-\chapter{Réalisation et application}
+\chapter{Réalisation}
 
 \section{Introduction}
 Ce chapitre illustre la mise en œuvre effective de \NomProjet{} du point de vue des différents utilisateurs, ainsi que les choix d'ergonomie retenus sur le frontend Angular~21.2. La navigation a été unifiée dans une barre principale unique à menus déroulants filtrés par rôle (sans barre secondaire redondante), conservant l'identité visuelle vert forêt (\texttt{\#0B4F3A}) et doré (\texttt{\#C59B27}). Nous clôturons le chapitre par la conteneurisation Docker et la synthèse des validations automatisées, de performance et de bout en bout.
