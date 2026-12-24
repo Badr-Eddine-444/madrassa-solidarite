@@ -1,19 +1,20 @@
 <section aria-labelledby="besoins-title">
-  <div class="page-header">
-    <div>
+  <header class="hero-band">
+    <div class="hero-content">
+      <p class="hero-kicker">Solidarité scolaire — Maroc</p>
       <h1 id="besoins-title">Besoins scolaires publiés</h1>
-      <p>
+      <p class="hero-sub">
         Consultez les besoins validés des écoles et associations bénéficiaires à travers le Maroc.
       </p>
+      <div class="actions-row hero-actions">
+        @if (authService.hasAnyRole(['REPRESENTANT', 'ADMIN'])) {
+          <a routerLink="/mes-besoins" class="btn btn-gold">Gérer mes besoins</a>
+        } @else if (!authService.isAuthenticated()) {
+          <a routerLink="/inscription" class="btn btn-gold">Contribuer</a>
+        }
+      </div>
     </div>
-    <div class="actions-row">
-      @if (authService.hasAnyRole(['REPRESENTANT', 'ADMIN'])) {
-        <a routerLink="/mes-besoins" class="btn btn-primary">Gérer mes besoins</a>
-      } @else if (!authService.isAuthenticated()) {
-        <a routerLink="/inscription" class="btn btn-primary">Contribuer</a>
-      }
-    </div>
-  </div>
+  </header>
 
   <form
     [formGroup]="filterForm"
@@ -73,7 +74,7 @@
   @if (loading()) {
     <div class="card">Chargement des besoins publiés...</div>
   } @else if (besoins().length === 0) {
-    <div class="card empty-state">
+    <div class="card empty-illustre">
       <h2>Aucun besoin trouvé</h2>
       <p>Essayez de modifier ou réinitialiser vos critères de recherche.</p>
     </div>

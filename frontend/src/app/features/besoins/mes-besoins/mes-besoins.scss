@@ -1,3 +1,4 @@
+/* Mes besoins : formulaire + liste. Cartes papier avec bande statut. */
 .mes-besoins-layout {
   display: grid;
   grid-template-columns: 1fr;
@@ -11,10 +12,12 @@
   }
 }
 
-.card h2,
 .list-heading {
   margin: 0 0 1rem;
   font-size: 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--color-forest);
 }
 
 .besoins-stack {
@@ -39,7 +42,10 @@
 
 .item-header h3 {
   margin: 0 0 0.25rem;
-  font-size: 1.1rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-forest);
 }
 
 .item-subtitle {

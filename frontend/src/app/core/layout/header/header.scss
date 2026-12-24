@@ -1,10 +1,15 @@
-/* Header institutionnel unifié : forêt profond + filet doré discret. */
+/* Header institutionnel — forêt profonde mate avec grain (grainy gradients).
+   Garde les classes et la structure du DOM attendues par header.spec.ts. */
 .site-header {
   position: relative;
   z-index: 100;
   background: linear-gradient(135deg, var(--color-forest) 0%, var(--color-forest-2) 100%);
+  background-image: var(--noise-grain);
+  background-size: 240px;
+  background-repeat: repeat;
   color: #ffffff;
   border-bottom: 2px solid var(--color-accent);
+  padding: 0.9rem 1rem;
 }
 
 .header-inner {
@@ -215,7 +220,7 @@
     justify-content: center;
   }
 
-  /* Panneau flottant clair à fort contraste sur desktop */
+  /* Panneau flottant — fluted glass sur desktop */
   .dropdown-menu {
     position: absolute;
     top: calc(100% + 0.45rem);
@@ -227,8 +232,9 @@
     padding: 0.4rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: #ffffff;
-    box-shadow: var(--shadow-md);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(14px) saturate(1.15);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
   }
 
   .dropdown-menu a {
@@ -250,5 +256,37 @@
   .dropdown-menu a:focus-visible {
     outline: 3px solid var(--color-primary);
     outline-offset: 1px;
+  }
+}
+
+/* Dropdown mobile — foncé mat (grain implicit) */
+@media (max-width: 899px) {
+  .nav-dropdown {
+    width: auto;
+  }
+  .nav-dropdown.open {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: var(--radius-md);
+    padding: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .nav-dropdown.open .dropdown-menu {
+    margin-top: 0.5rem;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: var(--radius-sm);
+    border-left: 2px solid var(--color-accent);
+    padding: 0.4rem;
+  }
+  .nav-dropdown.open .dropdown-menu a {
+    color: #ffffff;
+  }
+  .nav-dropdown.open .dropdown-menu a:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+  .nav-dropdown.open .dropdown-menu a.active {
+    background: #ffffff;
+    color: var(--color-forest);
+    font-weight: 700;
   }
 }

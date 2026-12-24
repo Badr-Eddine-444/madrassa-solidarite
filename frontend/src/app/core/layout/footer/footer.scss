@@ -1,10 +1,19 @@
-/* Pied de page institutionnel : forêt profond, liens clairs,
-   hover doré. Contenu et liens inchangés. */
+/* Pied de page — papier chaud + bandeau forêt profonde.
+   Fluted glass uniquement sur les liens (hover). */
 .site-footer {
   background: var(--color-forest);
   color: rgba(255, 255, 255, 0.88);
   font-size: 0.9rem;
   margin-top: auto;
+  padding: 2rem 1rem 2rem;
+  border-top: 1px solid var(--color-border);
+  background-image: var(--noise-paper);
+  background-size: 240px;
+}
+
+.site-footer,
+.footer-inner p {
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .footer-inner {
@@ -20,6 +29,8 @@
 
 .footer-inner p {
   margin: 0;
+  max-width: 62ch;
+  color: var(--color-text-muted);
 }
 
 .footer-inner strong {

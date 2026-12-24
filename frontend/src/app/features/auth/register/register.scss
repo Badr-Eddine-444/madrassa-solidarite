@@ -1,5 +1,54 @@
+/* Inscription : même traitement que la connexion (carte + filet granulé). */
+.auth-card {
+  max-width: 520px;
+  margin: 2rem auto;
+  padding: 2rem 1.75rem 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background-image: var(--noise-grain), linear-gradient(90deg, var(--color-accent), var(--color-forest-2));
+  background-size: 180px, cover;
+}
+
+.auth-card h1 {
+  margin: 0.5rem 0 0.5rem;
+  font-size: 1.65rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.auth-card p {
+  margin: 0 0 1.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.94rem;
+}
+
 .auth-footer {
   margin: 1.25rem 0 0;
   color: var(--color-text-muted);
-  font-size: 0.94rem;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.auth-footer a {
+  color: var(--color-forest);
+  font-weight: 600;
+}
+
+.auth-footer a:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
 }

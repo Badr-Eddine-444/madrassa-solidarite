@@ -1,4 +1,5 @@
-/* Cartes horizontales alignées sur /dons ; réutilise styles.scss (.page-header, .card, .modal-*). */
+/* Décisions d'affectation : cartes d'attente avec liseré ambre,
+   actions alignées à droite. Réutilise styles.scss (.card, .modal-*). */
 .affectations-list {
   display: flex;
   flex-direction: column;
@@ -12,12 +13,13 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem 1.5rem;
-  box-shadow: inset 4px 0 0 var(--color-warning);
-  transition: box-shadow 0.15s ease;
+  box-shadow: inset 4px 0 0 var(--color-accent);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .affectation-card:hover {
-  box-shadow: var(--shadow-md), inset 4px 0 0 var(--color-warning);
+  box-shadow: var(--shadow-md), inset 4px 0 0 var(--color-accent);
+  transform: translateY(-2px);
 }
 
 .affectation-info {
@@ -34,7 +36,9 @@
 
 .affectation-title {
   margin: 0;
-  font-size: 1.15rem;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 600;
   color: var(--color-forest);
   line-height: 1.3;
 }
@@ -58,55 +62,8 @@
   gap: 0.6rem;
 }
 
-.modal-panel-sm {
-  width: min(500px, 100%);
-}
-
-.modal-actions {
-  justify-content: flex-end;
-}
-
-.modal-recap {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin-bottom: 1rem;
-  padding: 0.75rem 0.9rem;
-  border-left: 3px solid var(--color-primary);
-  border-radius: var(--radius-sm);
-  background: #f6f9f7;
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
-}
-
-.modal-recap-danger {
-  border-left-color: var(--color-danger);
-  background: #fdf6f6;
-}
-
-.modal-recap strong {
-  color: var(--color-text);
-}
-
 .input-large {
   font-size: 1.05rem;
   font-weight: 600;
   padding: 0.8rem 0.95rem;
-}
-
-.empty-illustre {
-  text-align: center;
-  padding: 2.5rem 1.5rem;
-  border: 2px dashed var(--color-border);
-  background: var(--color-primary-soft);
-}
-
-.empty-illustre h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.2rem;
-}
-
-.empty-illustre p {
-  margin: 0;
-  color: var(--color-text-muted);
 }

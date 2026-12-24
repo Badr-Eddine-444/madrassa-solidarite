@@ -1,5 +1,108 @@
+/* Besoins — page d'accueil : hero « grainy gradient + topographie »,
+   cartes papier feuilletées. */
+
+/* Hero : bandeau forêt profonde mat avec grain + lignes topographiques. */
+.hero-band {
+  position: relative;
+  overflow: hidden;
+  margin: -1.25rem -1rem 1.75rem;
+  padding: 2.75rem 1.5rem 2.5rem;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background-image: var(--noise-grain),
+    linear-gradient(135deg, #082b21 0%, var(--color-forest) 45%, #145c46 100%);
+  background-size: 220px, cover;
+  color: #ffffff;
+}
+
+.hero-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  background-image: var(--topo-lines);
+  background-size: cover;
+  background-position: center;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
+  z-index: 1;
+}
+
+.hero-topo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: var(--topo-lines);
+  background-size: cover;
+  background-position: center;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
+}
+
+.hero-content {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hero-kicker {
+  margin: 0 0 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent-soft);
+}
+
+.hero-kicker::after {
+  content: '';
+  display: inline-block;
+  width: 34px;
+  height: 2px;
+  margin-left: 0.6rem;
+  vertical-align: middle;
+  background: var(--color-accent);
+  border-radius: 999px;
+}
+
+.hero-band h1 {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.hero-sub {
+  margin: 0;
+  max-width: 54ch;
+  font-size: 1.02rem;
+  color: rgba(244, 235, 217, 0.92);
+}
+
+.hero-actions {
+  margin-top: 1.4rem;
+}
+
+.btn-gold {
+  background: var(--color-accent);
+  color: #26210f;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: #d9b96f;
+  color: #26210f;
+  transform: translateY(-1px);
+}
+
+/* Filtres */
 .filters-card {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
 }
 
 .filters-grid {
@@ -24,6 +127,7 @@
   margin-top: 1rem;
 }
 
+/* Grille de cartes besoins — feuilles de papier */
 .besoins-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -46,6 +150,12 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.besoin-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
 }
 
 .card-badges {
@@ -57,8 +167,11 @@
 
 .besoin-title {
   margin: 0;
-  font-size: 1.15rem;
-  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 600;
+  color: var(--color-forest);
+  line-height: 1.25;
 }
 
 .besoin-description {
@@ -74,9 +187,10 @@
 }
 
 .besoin-meta dt {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.07em;
   color: var(--color-text-muted);
 }
 
@@ -84,12 +198,13 @@
   margin: 0;
   font-size: 0.94rem;
   font-weight: 600;
+  color: var(--color-text);
 }
 
 .coverage-block {
   margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--color-border);
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--color-border);
 }
 
 .coverage-header {
@@ -102,30 +217,41 @@
   margin-bottom: 0.5rem;
 }
 
+/* Barre de progression « cousue » : trait plein + finition hachurée. */
 .progress-track {
   width: 100%;
-  height: 10px;
+  height: 9px;
   border-radius: 999px;
-  background: #e5e7eb;
+  background: #ece5d2;
+  box-shadow: inset 0 1px 2px rgba(34, 48, 42, 0.12);
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
+  border-radius: 999px;
   background: var(--color-danger);
-  transition: width 0.2s ease;
+  transition: width 0.35s ease;
 }
 
 .progress-fill.fill-partial {
-  background: #d97706;
+  background: repeating-linear-gradient(
+    45deg,
+    #d97706 0 7px,
+    #c26a05 7px 14px
+  );
 }
 
 .progress-fill.fill-complete {
-  background: #16a34a;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-primary) 0 7px,
+    var(--color-primary-deep) 7px 14px
+  );
 }
 
 .pagination-bar {
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -136,4 +262,13 @@
 .pagination-info {
   font-size: 0.94rem;
   color: var(--color-text-muted);
+}
+
+/* Mobile : hero pleine largeur sans débord. */
+@media (max-width: 640px) {
+  .hero-band {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    padding: 2.25rem 1.25rem 2rem;
+  }
 }

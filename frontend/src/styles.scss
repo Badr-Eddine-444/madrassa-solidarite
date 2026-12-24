@@ -1,30 +1,29 @@
 /* ============================================================
-   MadrassaSolidarité — Design system collectif
-   Direction : Premium Modern SaaS — Education & Solidarity
-   Palette : vert forêt profond (institution), vert émeraude
-   (actions), vert sauge (surfaces), blanc cassé (fond),
-   gris ardoise (textes), doré discret (accents).
-   Sélecteurs inchangés — modernisation visuelle uniquement.
+   MadrassaSolidarité — Design system global
+   Direction « Cahier & Encre » : papier chaud (texture n°10),
+   dégradés granuleux mats (n°9), verre strié flottant (n°2),
+   motif topographique (n°11).
+   Noms de tokens conservés — les composants existants restent valides.
    ============================================================ */
 
 :root {
   /* Identité */
-  --color-forest: #0a3d31;
-  --color-forest-2: #0e5142;
-  --color-primary: #0e7a5f;
-  --color-primary-hover: #0a5a45;
-  --color-primary-soft: #e7f1eb;
-  --color-sage: #d8e6dd;
+  --color-forest: #0c3b2e;
+  --color-forest-2: #12503d;
+  --color-primary: #0f7a5c;
+  --color-primary-hover: #0b5c45;
+  --color-primary-soft: #e9f2ea;
+  --color-sage: #dde8df;
   --color-secondary: #1e3a5f;
-  --color-accent: #c6a15b;
-  --color-accent-soft: #f4ebd9;
+  --color-accent: #c9a24b;
+  --color-accent-soft: #f3e9d2;
 
-  /* Surfaces & textes */
-  --color-bg: #f7f6f1;
-  --color-surface: #ffffff;
-  --color-border: #d9e2dc;
-  --color-text: #1b2a26;
-  --color-text-muted: #55655f;
+  /* Surfaces & textes (papier chaud) */
+  --color-bg: #f4efe3;
+  --color-surface: #fffdf6;
+  --color-border: #e0d9c4;
+  --color-text: #22302a;
+  --color-text-muted: #64746c;
 
   /* États */
   --color-success: #166534;
@@ -37,12 +36,21 @@
   --color-info: #1e40af;
   --color-info-bg: #dbeafe;
 
-  /* Formes & ombres */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --shadow-sm: 0 1px 2px rgba(10, 61, 49, 0.05), 0 2px 6px rgba(10, 61, 49, 0.07);
-  --shadow-md: 0 4px 12px rgba(10, 61, 49, 0.1), 0 12px 32px rgba(10, 61, 49, 0.12);
+  /* Formes & ombres (papier posé) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(34, 48, 42, 0.06), 0 2px 6px rgba(34, 48, 42, 0.06);
+  --shadow-md: 0 2px 6px rgba(34, 48, 42, 0.08), 0 14px 34px rgba(34, 48, 42, 0.13);
+
+  /* Typographie */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Textures (data-URI, opacité cuite dans le SVG) */
+  --noise-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  --noise-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+  --topo-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 520' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23c9a24b' stroke-width='1.2'%3E%3Cpath stroke-opacity='0.28' d='M-20 60 C 120 20, 250 95, 400 70 S 660 15, 920 55'/%3E%3Cpath stroke-opacity='0.24' d='M-20 110 C 130 70, 260 145, 410 118 S 670 65, 920 105'/%3E%3Cpath stroke-opacity='0.20' d='M-20 165 C 140 125, 270 200, 420 172 S 680 120, 920 160'/%3E%3Cpath stroke-opacity='0.17' d='M-20 225 C 150 185, 280 255, 430 228 S 690 180, 920 218'/%3E%3Cpath stroke-opacity='0.14' d='M-20 290 C 160 250, 290 315, 440 288 S 700 245, 920 280'/%3E%3Cpath stroke-opacity='0.12' d='M-20 360 C 170 320, 300 380, 450 352 S 710 315, 920 348'/%3E%3Cpath stroke-opacity='0.10' d='M-20 435 C 180 395, 310 450, 460 422 S 720 390, 920 420'/%3E%3Cpath stroke-opacity='0.20' d='M600 430 c 45 -35 125 -25 150 20 c 25 45 -25 105 -80 112 c -55 7 -115 -28 -120 -70 c -4 -35 20 -42 50 -62 Z'/%3E%3Cpath stroke-opacity='0.14' d='M625 450 c 35 -25 95 -18 115 15 c 20 35 -20 80 -62 85 c -42 5 -87 -22 -91 -54 c -3 -27 15 -32 38 -46 Z'/%3E%3Cpath stroke-opacity='0.30' d='M90 455 c 30 -22 82 -16 98 13 c 16 30 -16 68 -50 73 c -35 5 -72 -18 -75 -46 c -2 -23 13 -27 27 -40 Z'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 *,
@@ -56,15 +64,31 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
   background-color: var(--color-bg);
+  /* Papier : couleur + grain fibreux (opacité cuite dans le SVG). */
+  background-image: var(--noise-paper);
+  background-size: 220px 220px;
   color: var(--color-text);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Titres éditoriaux : Fraunces, encre profonde. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+  color: var(--color-forest);
+  font-weight: 600;
+}
+
 ::selection {
-  background: var(--color-primary-soft);
+  background: var(--color-accent-soft);
   color: var(--color-forest);
 }
 
@@ -79,7 +103,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -101,6 +125,24 @@ a:hover {
   top: 0.5rem;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  word-break: break-all;
+}
+
 .app-shell {
   min-height: 100dvh;
   display: flex;
@@ -115,7 +157,7 @@ a:hover {
   padding: 2rem 1rem 3.5rem;
 }
 
-/* En-têtes de page : titre affirmé + filet doré discret (identité). */
+/* En-têtes de page : tampon doré + titre serif + filet. */
 .page-header {
   display: flex;
   flex-wrap: wrap;
@@ -126,9 +168,9 @@ a:hover {
 }
 
 .page-header h1 {
-  margin: 0 0 0.35rem;
-  font-size: 1.8rem;
-  line-height: 1.2;
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--color-forest);
 }
@@ -138,7 +180,7 @@ a:hover {
   display: block;
   width: 44px;
   height: 3px;
-  margin-top: 0.5rem;
+  margin-top: 0.55rem;
   border-radius: 999px;
   background: var(--color-accent);
 }
@@ -149,7 +191,7 @@ a:hover {
   color: var(--color-text-muted);
 }
 
-/* Cartes : surface nette, bord doux, ombre légère, apparition discrète. */
+/* Cartes : feuilles de papier — surface chaude, bord net, ombre posée. */
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -178,8 +220,9 @@ a:hover {
 
 .auth-card {
   max-width: 500px;
-  margin: 1rem auto;
+  margin: 1.5rem auto;
   border-top: 3px solid var(--color-accent);
+  padding-top: 2rem;
 }
 
 .form-grid {
@@ -216,9 +259,9 @@ a:hover {
 .form-field textarea {
   width: 100%;
   padding: 0.7rem 0.85rem;
-  border: 1.5px solid #b9c9c0;
+  border: 1.5px solid #cfc8b0;
   border-radius: var(--radius-sm);
-  background: #fdfdfc;
+  background: #fffefb;
   color: var(--color-text);
   font: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
@@ -227,7 +270,7 @@ a:hover {
 .form-field input:hover,
 .form-field select:hover,
 .form-field textarea:hover {
-  border-color: #93a89d;
+  border-color: #a8a288;
 }
 
 .form-field input:focus,
@@ -236,7 +279,7 @@ a:hover {
   outline: none;
   border-color: var(--color-primary);
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(14, 122, 95, 0.16);
+  box-shadow: 0 0 0 3px rgba(15, 122, 92, 0.16);
 }
 
 .form-field input[aria-invalid='true'],
@@ -269,7 +312,7 @@ a:hover {
   align-items: center;
 }
 
-/* Boutons : emeraude pour l'action principale, elevation discrète. */
+/* Boutons : émeraude mate granulée pour l'action principale. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -297,27 +340,29 @@ a:hover {
 }
 
 .btn-primary {
-  background: var(--color-primary);
+  background-color: var(--color-primary);
+  background-image: var(--noise-grain);
+  background-size: 220px 220px;
   color: #ffffff;
-  box-shadow: 0 1px 2px rgba(10, 61, 49, 0.18);
+  box-shadow: 0 1px 2px rgba(10, 61, 49, 0.2);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+  background-color: var(--color-primary-hover);
   color: #ffffff;
-  box-shadow: 0 3px 10px rgba(10, 61, 49, 0.22);
+  box-shadow: 0 3px 10px rgba(10, 61, 49, 0.24);
   transform: translateY(-1px);
 }
 
 .btn-secondary {
-  background: #ffffff;
+  background: var(--color-surface);
   color: var(--color-text);
-  border-color: #9fb2a8;
+  border-color: #b4ad92;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #eef3ef;
-  border-color: #7e958a;
+  background: var(--color-accent-soft);
+  border-color: #948d72;
   transform: translateY(-1px);
 }
 
@@ -382,51 +427,57 @@ a:hover {
   border-color: var(--color-info);
 }
 
-/* Badges : pastilles compactes, liseré translucide. */
+/* Badges : tampons d'encre — capitales fines, liseré teinté. */
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.22rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   white-space: nowrap;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .badge-success {
   background: var(--color-success-bg);
   color: var(--color-success);
+  border-color: rgba(22, 101, 52, 0.35);
 }
 
 .badge-warning {
   background: var(--color-warning-bg);
   color: var(--color-warning);
+  border-color: rgba(146, 64, 14, 0.35);
 }
 
 .badge-danger {
   background: var(--color-danger-bg);
   color: var(--color-danger);
+  border-color: rgba(153, 27, 27, 0.35);
 }
 
 .badge-info {
   background: var(--color-info-bg);
   color: var(--color-info);
+  border-color: rgba(30, 64, 175, 0.3);
 }
 
 .badge-neutral {
-  background: #e8edea;
-  color: #33473f;
+  background: #ece7d8;
+  color: #4d4a38;
+  border-color: rgba(77, 74, 56, 0.3);
 }
 
-/* Tableaux : en-têtes sauge en capitales fines, lignes aérées. */
+/* Tableaux : registre — filet double sous l'en-tête, lignes réglées. */
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #ffffff;
+  background: var(--color-surface);
   box-shadow: var(--shadow-sm);
 }
 
@@ -440,7 +491,7 @@ a:hover {
 .data-table th,
 .data-table td {
   padding: 0.9rem 1rem;
-  border-bottom: 1px solid #e7ede9;
+  border-bottom: 1px solid #ebe5d3;
   vertical-align: top;
   font-size: 0.92rem;
 }
@@ -449,10 +500,10 @@ a:hover {
   background: var(--color-sage);
   color: var(--color-forest);
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid #c3d5c9;
+  letter-spacing: 0.07em;
+  border-bottom: 3px double var(--color-forest);
 }
 
 .data-table tbody tr:last-child td {
@@ -460,12 +511,34 @@ a:hover {
 }
 
 .data-table tbody tr:hover {
-  background: #f3f8f4;
+  background: #f6f3e8;
 }
 
 .empty-state {
   text-align: center;
   padding: 2.5rem 1rem;
+  color: var(--color-text-muted);
+}
+
+/* Vide illustré : papier quadrillé pointillé. */
+.empty-illustre {
+  text-align: center;
+  padding: 2.75rem 1.5rem;
+  border: 2px dashed #c9c2a6;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  background-image: radial-gradient(#e3dcc6 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+.empty-illustre h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.25rem;
+  color: var(--color-forest);
+}
+
+.empty-illustre p {
+  margin: 0;
   color: var(--color-text-muted);
 }
 
@@ -477,10 +550,10 @@ a:hover {
 }
 
 .meta-list dt {
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.07em;
   color: var(--color-text-muted);
   margin-bottom: 0.2rem;
 }
@@ -493,16 +566,153 @@ a:hover {
   word-break: break-word;
 }
 
-/* Modales centrées réutilisables (création / édition). */
+/* Tuiles KPI : chiffre serif sur filet doré. */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpi-card {
+  padding-top: 1.15rem;
+  border-top: 3px solid var(--kpi-accent, var(--color-primary));
+  text-align: left;
+}
+
+.kpi-label {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.kpi-valeur {
+  margin: 0.25rem 0;
+  font-family: var(--font-display);
+  font-size: 2.15rem;
+  font-weight: 600;
+  color: var(--kpi-accent, var(--color-primary));
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* Barres de répartition (indicateurs). */
+.barres {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.barre-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.barre-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+  word-break: break-word;
+}
+
+.barre-track {
+  display: block;
+  height: 0.9rem;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barre-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.barre-fill--proposes {
+  background: var(--color-info);
+}
+
+.barre-fill--recus {
+  background: var(--color-primary);
+}
+
+.barre-valeur {
+  text-align: right;
+  color: var(--color-primary);
+}
+
+@media (max-width: 640px) {
+  .barre-row {
+    grid-template-columns: 1fr 3.5rem;
+  }
+
+  .barre-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+/* Barre de progression standard (piste cousue). */
+.progress-track {
+  height: 9px;
+  border-radius: 999px;
+  background: #ece5d2;
+  box-shadow: inset 0 1px 2px rgba(34, 48, 42, 0.12);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-danger);
+  transition: width 0.35s ease;
+}
+
+.progress-fill.fill-partial {
+  background: repeating-linear-gradient(45deg, #d97706 0 7px, #c26a05 7px 14px);
+}
+
+.progress-fill.fill-complete {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-primary) 0 7px,
+    var(--color-primary-hover) 7px 14px
+  );
+}
+
+/* Modales : fluted glass sur le voile, papier sur le panneau. */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1550;
-  background: rgba(17, 24, 39, 0.6);
+  background-color: rgba(12, 30, 24, 0.55);
+  backdrop-filter: blur(6px) saturate(1.05);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
+  animation: ds-fade-in 0.18s ease-out both;
+}
+
+@keyframes ds-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .modal-panel {
@@ -514,6 +724,11 @@ a:hover {
   border-radius: var(--radius-md);
   padding: 1.5rem;
   box-shadow: var(--shadow-md);
+  animation: ds-fade-up 0.22s ease-out both;
+}
+
+.modal-panel-sm {
+  width: min(500px, 100%);
 }
 
 .modal-header {
@@ -540,7 +755,7 @@ a:hover {
   height: 2.2rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: #ffffff;
+  background: var(--color-surface);
   color: var(--color-text-muted);
   font-size: 1.4rem;
   line-height: 1;
@@ -549,11 +764,73 @@ a:hover {
 }
 
 .modal-close:hover:not(:disabled) {
-  background: var(--color-primary-soft);
+  background: var(--color-accent-soft);
   color: var(--color-forest);
 }
 
 .modal-close:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.modal-actions {
+  justify-content: flex-end;
+}
+
+/* Récapitulatifs de modale. */
+.modal-recap,
+.don-recap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.modal-recap-danger {
+  border-left-color: var(--color-danger);
+  background: var(--color-danger-bg);
+}
+
+.modal-recap strong,
+.don-recap strong {
+  color: var(--color-text);
+}
+
+/* Chips filtres (dons). */
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chip {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.chip-active,
+.chip-active:hover {
+  background: var(--color-forest);
+  border-color: var(--color-forest);
+  color: #ffffff;
+  font-weight: 600;
 }

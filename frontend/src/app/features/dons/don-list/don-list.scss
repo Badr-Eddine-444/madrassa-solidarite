@@ -1,4 +1,6 @@
-/* Cartes horizontales pleine largeur ; réutilise styles.scss (.page-header, .card, .modal-*). */
+/* Dons : cartes pleine largeur sur papier, tuiles KPI serif,
+   métriques en registre. Réutilise styles.scss (.card, .kpi-*, .chip,
+   .modal-*, .progress-*). */
 .filters-card,
 .kpi-grid {
   margin-bottom: 1.5rem;
@@ -19,16 +21,14 @@
 }
 
 .filters-label,
-.kpi-label,
 .don-metric-label {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--color-text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.07em;
 }
 
-.chips-row,
 .don-badges,
 .don-card-actions {
   display: flex;
@@ -37,67 +37,101 @@
   gap: 0.5rem;
 }
 
-.chip {
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: 0.88rem;
-  padding: 0.35rem 0.9rem;
-  cursor: pointer;
-}
-
-.chip:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.chip-active,
-.chip-active:hover {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
-  font-weight: 600;
-}
-
 .meta-count,
 .pagination-info,
-.kpi-meta,
 .don-date,
 .don-description,
-.don-progress-label,
-.don-recap,
-.empty-illustre p { color: var(--color-text-muted); font-size: 0.88rem; }
+.don-progress-label {
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
 
-.meta-count { margin: 0 0 0.75rem; }
-.pagination-bar { margin-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; }
+.meta-count {
+  margin: 0 0 0.75rem;
+}
 
-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
-.kpi-card { padding-top: 1.1rem; border-top: 3px solid var(--kpi-accent, var(--color-primary)); }
-.kpi-actifs { --kpi-accent: var(--color-primary); }
-.kpi-proposee { --kpi-accent: var(--color-info); }
-.kpi-recue { --kpi-accent: var(--color-success); }
-.kpi-solde { --kpi-accent: var(--color-accent); }
-.kpi-label, .kpi-meta, .don-title, .empty-illustre p, .don-annulation-note { margin: 0; }
-.kpi-valeur { margin: 0.2rem 0; font-size: 2.1rem; font-weight: 800; color: var(--kpi-accent, var(--color-primary)); line-height: 1.1; font-variant-numeric: tabular-nums; }
-.kpi-tronque { margin: -0.5rem 0 1.5rem; }
+.pagination-bar {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
 
-.besoins-grid, .besoin-card, .don-metric, .don-recap { display: flex; flex-direction: column; }
-.besoins-grid { gap: 1rem; }
-.besoin-card { gap: 0.9rem; }
-.besoin-card:hover, .kpi-card:hover { box-shadow: var(--shadow-md); }
-.besoin-card:has(.statut-badge.badge-success) { box-shadow: inset 4px 0 0 var(--color-success); }
-.besoin-card:has(.statut-badge.badge-info) { box-shadow: inset 4px 0 0 var(--color-info); }
-.besoin-card:has(.statut-badge.badge-danger) { box-shadow: inset 4px 0 0 var(--color-danger); }
+.kpi-tronque {
+  margin: -0.5rem 0 1.5rem;
+}
 
-.don-card-identity { flex: 1 1 260px; min-width: 0; }
-.don-badges { margin-bottom: 0.35rem; }
-.don-title { font-size: 1.15rem; color: var(--color-forest); line-height: 1.3; }
-.don-description { margin: 0.25rem 0 0; }
-.don-date, .don-progress-label { white-space: nowrap; }
-.don-annulation-note { padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); background: var(--color-danger-bg); color: var(--color-danger); }
+.besoins-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
 
+.besoin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.besoin-card:hover,
+.kpi-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* Rail de statut : liseré gauche selon l'état du don. */
+.besoin-card:has(.statut-badge.badge-success) {
+  box-shadow: inset 4px 0 0 var(--color-success);
+}
+
+.besoin-card:has(.statut-badge.badge-info) {
+  box-shadow: inset 4px 0 0 var(--color-info);
+}
+
+.besoin-card:has(.statut-badge.badge-danger) {
+  box-shadow: inset 4px 0 0 var(--color-danger);
+}
+
+.don-card-identity {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.don-badges {
+  margin-bottom: 0.35rem;
+}
+
+.don-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: var(--color-forest);
+  line-height: 1.3;
+}
+
+.don-description {
+  margin: 0.25rem 0 0;
+}
+
+.don-date,
+.don-progress-label {
+  white-space: nowrap;
+}
+
+.don-annulation-note {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: 0.88rem;
+}
+
+/* Métriques : registre papier, solde sur fond doré. */
 .don-metrics {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -105,18 +139,24 @@
 }
 
 @media (min-width: 640px) {
-  .don-metrics { grid-template-columns: repeat(4, 1fr); }
+  .don-metrics {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .don-metric {
+  display: flex;
+  flex-direction: column;
   gap: 0.15rem;
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: #f6f9f7;
+  background: #faf7ec;
 }
 
-.don-metric-solde { background: var(--color-accent-soft); }
+.don-metric-solde {
+  background: var(--color-accent-soft);
+}
 
 .don-metric-value {
   font-size: 1rem;
@@ -132,42 +172,28 @@
   gap: 0.6rem 1rem;
 }
 
-.progress-track {
+.don-card-footer .progress-track {
   flex: 1 1 200px;
-  height: 10px;
-  border-radius: 999px;
-  background: #e5e7eb;
-  overflow: hidden;
 }
 
-.progress-fill {
-  height: 100%;
-  background: var(--color-danger);
-  border-radius: 999px;
-  transition: width 0.4s ease;
+.don-progress-label strong {
+  color: var(--color-primary);
 }
 
-.fill-partial { background: #d97706; }
-.fill-complete { background: #16a34a; }
-.don-progress-label strong { color: var(--color-primary); }
-
-/* Modale & état vide */
-.modal-panel-sm { width: min(500px, 100%); }
-.modal-actions { justify-content: flex-end; }
+/* Modale d'annulation : récap sur papier danger. */
 .don-recap {
+  display: flex;
+  flex-direction: column;
   gap: 0.2rem;
   margin-bottom: 1rem;
   padding: 0.75rem 0.9rem;
   border-left: 3px solid var(--color-danger);
   border-radius: var(--radius-sm);
-  background: #f9fafb;
+  background: var(--color-danger-bg);
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
 }
-.don-recap strong { color: var(--color-text); }
 
-.empty-illustre {
-  text-align: center;
-  padding: 2.5rem 1.5rem;
-  border: 2px dashed var(--color-border);
-  background: var(--color-primary-soft);
+.don-recap strong {
+  color: var(--color-text);
 }
-.empty-illustre h2 { margin: 0 0 0.35rem; font-size: 1.2rem; }
